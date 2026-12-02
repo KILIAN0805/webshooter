@@ -15,7 +15,8 @@
     "step": 1170319,
     "3mf": 357848,
     "obj": 804162
-   }
+   },
+   "key": "01_Oberschale_Halterung"
   },
   {
    "name": "Schieber",
@@ -31,7 +32,8 @@
     "step": 125306,
     "3mf": 158609,
     "obj": 416049
-   }
+   },
+   "key": "02_Schieber"
   },
   {
    "name": "Abzug (Zunge)",
@@ -47,7 +49,8 @@
     "step": 583236,
     "3mf": 1282023,
     "obj": 2876249
-   }
+   },
+   "key": "03_Abzug"
   },
   {
    "name": "Lasche",
@@ -63,7 +66,8 @@
     "step": 39054,
     "3mf": 17148,
     "obj": 48842
-   }
+   },
+   "key": "04_Lasche"
   },
   {
    "name": "Haube",
@@ -79,7 +83,8 @@
     "step": 474390,
     "3mf": 224313,
     "obj": 526677
-   }
+   },
+   "key": "05_Haube"
   },
   {
    "name": "Unterschale",
@@ -95,7 +100,8 @@
     "step": 794140,
     "3mf": 94507,
     "obj": 191839
-   }
+   },
+   "key": "06_Unterschale"
   }
  ],
  "hinweis": "Dazu kaufen: 4x M3x8 und 2x M3x5, Linsenkopf (ISO 7380). Scharnierstift: 1,75-mm-Filament, ca. 11 cm (109 mm), Enden leicht platt drücken.",

@@ -20,7 +20,7 @@ Direkt-Link zu einem Modell: `…/webshooter/#webshooter-mk1-ohne-schrauben`
 - Düse gemessen: Umfang 2,5 cm → 8 mm Durchmesser
 
 ## Downloads
-Unter der Teileliste auf der Seite: alle Druckteile der gewählten Version als STL, 3MF, STEP und OBJ, der Zusammenbau als STEP und alles zusammen als ZIP.
+Unter der Teileliste auf der Seite (Download-Symbol → Dateiformat wählen) und in der Detailansicht über „Herunterladen“: alle Druckteile der gewählten Version als STL, 3MF, STEP oder OBJ, der Zusammenbau als STEP und alles zusammen als ZIP.
 Dateien liegen in `downloads/<modellname>/` (gemeinsame MK1-Druckteile in `downloads/mk1-druckteile/`), beschrieben in `dateien.json`.
 
 ## Quellcode

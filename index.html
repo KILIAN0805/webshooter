@@ -67,10 +67,20 @@ input[type=file]{display:none}
 .dl{display:flex;flex-direction:column;gap:8px}.dl h2{margin:0}
 .dl .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .dl .big{background:var(--acc);border-color:var(--acc);color:#1a0d05}
-#dlList li{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 12px;cursor:default}
+#dlList li{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 8px 6px 12px;cursor:default}
 #dlList li:hover{background:transparent}
 #dlList .tn{font-size:14px;line-height:1.25}#dlList .tn span{color:var(--mut)}
-#dlList .fm{display:flex;flex-wrap:wrap;gap:6px}
+#dlList .get{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Archivo,sans-serif;cursor:pointer}
+#dlList .get:hover{border-color:var(--acc);color:var(--acc)}
+.dlbtn{position:absolute;right:14px;top:14px;background:var(--acc);color:#1a0d05;border:0;border-radius:10px;min-height:40px;padding:0 14px;font:700 14px Archivo,sans-serif;cursor:pointer}
+.dlbtn[hidden],.modal[hidden]{display:none}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,10,12,.55);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.sheet h3{margin:0;font-size:20px}.sheet .note{margin:0}
+#mF{display:flex;flex-direction:column;gap:8px}
+#mF a{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;min-height:52px}
+#mF a:hover,#mF a:focus-visible{border-color:var(--acc)}
+#mF b{font-size:16px}#mF span{font-size:13px;color:var(--mut)}#mF i{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
 #dlList .fm a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px;display:inline-flex;align-items:center;font:600 12px Archivo,sans-serif;color:var(--ink);text-decoration:none}
 #dlList .fm a:hover{border-color:var(--acc);color:var(--acc)}
 button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -84,6 +94,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
     <div class="loading" id="loading">Modell wird geladen …</div>
     <button class="back" id="back" hidden>← Zurück zur Gesamtansicht</button>
     <div class="drop" id="drop">Datei hier ablegen</div>
+    <button class="dlbtn" id="detDl" hidden>⬇ Herunterladen</button>
   </div>
   <aside>
     <div class="head"><h1>Webshooter</h1><p>Ziehen zum Drehen, scrollen oder zwei Finger zum Zoomen. Doppelklick auf ein Teil öffnet die Detailansicht.</p></div>
@@ -139,6 +150,14 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
       <p class="note">Neue Modelle legst du einfach in den Ordner „modelle“ im GitHub-Repo, dann erscheinen sie oben in der Auswahl. Webshooter-Pakete (.json) von Claude laufen mit allen Funktionen. Eigene Teile als STL, OBJ oder GLB, gern mehrere auf einmal (zum Beispiel jedes Teil einzeln aus Shapr3D exportiert): Dann gehen Explosion, Detailansicht und Ausblenden, aber kein Abzug. Du kannst Dateien auch aufs Bild ziehen.</p>
     </div>
   </aside>
+</div>
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT">
+    <h3 id="mT">Herunterladen</h3>
+    <p class="note" id="mS"></p>
+    <div id="mF"></div>
+    <button class="btn" id="mX">Abbrechen</button>
+  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -272,21 +291,36 @@ function natural(a,b){return a.name.localeCompare(b.name,'de',{numeric:true})}
 function fillPicker(list){MODELS=list.sort(natural);
  pickEl.innerHTML='';for(const m of MODELS){const o=document.createElement('option');o.value=m.file;o.textContent=m.name;pickEl.append(o)}
  pickEl.hidden=!MODELS.length}
+let DLM=null;
+const DLICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/></svg>';
+const FMT=[['stl','STL','für den Slicer (Standard)'],['3mf','3MF','für den Slicer, kleinere Datei'],['step','STEP','für CAD, z. B. Shapr3D'],['obj','OBJ','für andere 3D-Programme']];
+const PART2KEY={halter:'01',schieber:'02',abzug:'03',lasche:'04',haube:'05',unter:'06',pachse:'07',phint:'07',pvorn:'08'};
+function entryFor(id){if(!DLM||!PART2KEY[id])return null;return DLM.M.teile.find(t=>t.key&&t.key.startsWith(PART2KEY[id]+'_'))||null}
+function openDl(t){const m=document.getElementById('modal');document.getElementById('mT').textContent=t.name+' herunterladen';
+ document.getElementById('mS').textContent=t.anzahl>1?'Wird '+t.anzahl+'× gedruckt. Welches Dateiformat?':'Welches Dateiformat?';
+ const box=document.getElementById('mF');box.innerHTML='';
+ for(const[f,lab,desc]of FMT){if(!t.dateien[f])continue;const a=document.createElement('a');a.href=DLM.u(t.dateien[f]);a.setAttribute('download',t.dateien[f].split('/').pop());
+  const b1=document.createElement('b');b1.textContent=lab;const sp=document.createElement('span');sp.textContent=desc;const i=document.createElement('i');i.textContent=t.groesse?mb(t.groesse[f]):'';
+  a.append(b1,sp,i);a.onclick=()=>setTimeout(closeDl,150);box.append(a)}
+ m.hidden=false;box.querySelector('a')?.focus()}
+function closeDl(){document.getElementById('modal').hidden=true}
+document.getElementById('mX').onclick=closeDl;
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeDl()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDl()});
+function syncDetDl(){const b=document.getElementById('detDl');const t=detail?entryFor(detail.part):null;b.hidden=!t;if(t)b.onclick=()=>openDl(t)}
 const mb=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB';
-function showDownloads(file){const box=document.getElementById('dl');box.hidden=true;if(!file)return;
+function showDownloads(file){const box=document.getElementById('dl');box.hidden=true;DLM=null;syncDetDl();if(!file)return;
  const slug=file.split('/').pop().replace(/\.[^.]+$/,'');const base=new URL('downloads/'+slug+'/',location.href);
  fetch(new URL('dateien.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(M=>{
   const u=p=>new URL(p,base).href;
   const z=document.getElementById('dlZip');z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')';
   const a=document.getElementById('dlAsm');a.href=u(M.zusammenbau);a.setAttribute('download',slug+'_Zusammenbau.step');a.textContent='Zusammenbau (STEP, '+mb(M.zusammenbau_groesse||0)+')';
-  const ul=document.getElementById('dlList');ul.innerHTML='';
+  DLM={M,u};const ul=document.getElementById('dlList');ul.innerHTML='';
   for(const t of M.teile){const li=document.createElement('li');const tn=document.createElement('div');tn.className='tn';
    tn.textContent=t.name+' ';const c=document.createElement('span');c.textContent=t.anzahl+'×';tn.append(c);
-   const fm=document.createElement('div');fm.className='fm';
-   for(const f of ['stl','3mf','step','obj']){if(!t.dateien[f])continue;const l=document.createElement('a');l.href=u(t.dateien[f]);
-    l.setAttribute('download',t.dateien[f].split('/').pop());l.textContent=f.toUpperCase()+(t.groesse?' · '+mb(t.groesse[f]):'');fm.append(l)}
-   li.append(tn,fm);ul.append(li)}
-  document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false}).catch(()=>{})}
+   const b=document.createElement('button');b.className='get';b.setAttribute('aria-label',t.name+' herunterladen');b.title='Herunterladen';b.innerHTML=DLICON;b.onclick=()=>openDl(t);
+   li.append(tn,b);ul.append(li)}
+  document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false;syncDetDl();if(sel)select(sel)}).catch(()=>{})}
 function openModel(m){const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
  const ld=document.getElementById('loading');
  return fetch(m.file,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return m.file.toLowerCase().endsWith('.json')?r.json():r.blob()})
@@ -337,7 +371,8 @@ function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.
  const p=byId[id];const info=document.getElementById('info');info.innerHTML='';
  const h=document.createElement('h3');h.textContent=p.name;info.append(h);
  const m=document.createElement('div');m.className='meta';m.textContent=`Anzahl ${p.count} · Druck: ${p.print}`;info.append(m);
- for(const t of p.txt){const q=document.createElement('p');q.textContent=t;info.append(q)}update()}
+ for(const t of p.txt){const q=document.createElement('p');q.textContent=t;info.append(q)}
+ const de=entryFor(id);if(de){const b=document.createElement('button');b.className='btn';b.textContent='⬇ Herunterladen';b.style.marginTop='6px';b.onclick=()=>openDl(de);info.append(b)}update()}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 let lastTap={t:0,x:0,y:0};
@@ -370,8 +405,8 @@ function curDir(){return(tween?tween.to.clone().sub(tween.tt):cam.position.clone
 function setView(v,anim=true){aim(V(...VIEWS[v]),anim)}
 function frame(it,anim=true){aim(curDir(),anim)}
 function openDetail(id){const it=items.find(i=>i.part===id);if(!it)return;detail=it;select(id);
- document.getElementById('back').hidden=false;update();aim(curDir())}
-function closeDetail(){if(!detail)return;detail=null;document.getElementById('back').hidden=true;update();aim(curDir())}
+ document.getElementById('back').hidden=false;update();aim(curDir());syncDetDl()}
+function closeDetail(){if(!detail)return;detail=null;document.getElementById('back').hidden=true;update();aim(curDir());syncDetDl()}
 function autoFit(){if(tween||!items.length)return;const sp3=sphereOf(shown());if(!sp3)return;
  const d=cam.position.clone().sub(ctr.target);let dist=d.length();const dir=d.normalize();
  ctr.target.lerp(sp3.center,0.12);if(!userZoom)dist+= (fitDist(sp3.radius)-dist)*0.12;
