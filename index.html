@@ -22,6 +22,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 .stage{position:relative;background:radial-gradient(120% 90% at 50% 35%,#2a2c31 0%,#16171a 60%,#0f1012 100%);height:100%}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .head h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.who{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 4px 0 10px;min-height:40px;font:600 13px Archivo,sans-serif;color:var(--mut)}
+.who input{width:92px;border:0;background:transparent;font:600 15px Archivo,sans-serif;color:var(--ink);padding:8px 6px;outline:none}
+.who.need{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .head p{margin:6px 0 0;color:var(--mut);font-size:14px}
 .views{display:flex;flex-wrap:wrap;gap:6px}
 .views button{flex:1 1 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px;font:600 14px Archivo,sans-serif;cursor:pointer}
@@ -117,7 +121,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
 .measOut{position:absolute;left:14px;bottom:14px;background:rgba(20,21,24,.88);color:#fff;border-radius:12px;padding:10px 14px;font:600 15px Archivo,sans-serif;max-width:calc(100% - 28px)}
 .measOut[hidden]{display:none}
 .sum{position:sticky;top:44px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.sum div{display:flex;flex-direction:column}.sum b{font-size:19px;white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
+.sum div{display:flex;flex-direction:column}.sum b{font-size:clamp(15px,4.4vw,19px);white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
 .sum .cap{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .calc li{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:4px 6px;cursor:pointer}
 .calc li:hover{background:transparent}
@@ -183,6 +187,7 @@ h2{font-size:12px;letter-spacing:.01em}
 .swo{min-height:40px;border-radius:20px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Archivo,sans-serif;cursor:pointer}
 .swo[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .dotc{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.dotc.fil{width:20px;height:20px;margin:0 8px 0 0;vertical-align:-4px;float:left;cursor:pointer;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .chips small{color:var(--mut);font-weight:400;margin-left:2px}
 .cl{font-size:13px;margin:0}
 #cmpSel{margin:0}
@@ -205,7 +210,7 @@ ul{border-radius:14px}
     <div class="measOut" id="measOut" hidden></div>
   </div>
   <aside>
-    <div class="head"><h1>Webshooter</h1><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
+    <div class="head"><div class="hrow"><h1>Webshooter</h1><label class="who"><span>Ich bin</span><input id="who" maxlength="30" placeholder="Name" autocomplete="name" enterkeyhint="done"></label></div><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
     <div class="modelbar"><select id="pick" aria-label="Modell auswählen"></select><p class="note" id="srcNote"></p></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="ansehen" aria-selected="true">Ansehen</button>
@@ -233,7 +238,8 @@ ul{border-radius:14px}
     <details class="sec" data-k="farben" open><summary>Farben</summary><div class="body">
       <div><h2>Alle Teile einfärben</h2><div class="sw" id="swAll"></div></div>
       <div><h2>Nur eine Farbe zeigen</h2><div class="chips" id="colFilter"></div></div>
-      <p class="note">Einzelne Teile färbst du unter „Teile“: Teil antippen, dann Farbe wählen.</p>
+      <button class="btn" id="viewFromFil">Ansicht wie Filament färben</button>
+      <p class="note">Diese Farben sind nur zum Anschauen. Mit welcher Filamentfarbe du druckst, stellst du im Reiter „Drucken“ ein. Einzelne Teile: Teil antippen.</p>
     </div></details>
     <details class="sec" data-k="werkzeuge" open><summary>Werkzeuge</summary><div class="body">
       <div class="chips" id="toolChips">
@@ -267,9 +273,10 @@ ul{border-radius:14px}
     <details class="sec" data-k="rechner" open><summary>Druckrechner</summary><div class="body">
       <div class="sum" id="sum" aria-live="polite"></div>
       <div class="chips three"><button id="selAll">Alle</button><button id="selOpen">Noch offen</button><button id="selNone">Keine</button></div>
+      <div><h2>Filament für alle Teile</h2><div class="sw" id="filAll"></div></div>
       <div id="calcCol"></div>
       <ul id="calcList" class="calc"></ul>
-      <p class="note">Antippen wählt Teile für die Summe aus. Mit dem Knopf rechts hakst du ab, was schon gedruckt ist. Alle Werte sind Schätzungen aus dem echten Volumen, die genaue Zeit zeigt dein Slicer.</p>
+      <p class="note">Antippen wählt Teile für die Summe aus. Mit dem Knopf rechts hakst du ab, was schon gedruckt ist. Den Punkt vor dem Namen antippen ändert die Filamentfarbe. Alle Werte sind Schätzungen aus dem echten Volumen, die genaue Zeit zeigt dein Slicer.</p>
     </div></details>
     <details class="sec" data-k="druckset"><summary>Einstellungen</summary><div class="body">
       <div><h2>Material</h2><div class="seg"><button id="matPETG" aria-pressed="true">PETG</button><button id="matPLA" aria-pressed="false">PLA</button></div></div>
@@ -339,7 +346,7 @@ const d1=new THREE.DirectionalLight(0xffffff,1.25);d1.position.set(-200,300,250)
 const d2=new THREE.DirectionalLight(0xffd9c2,0.45);d2.position.set(260,80,-220);scene.add(d2);
 const d3=new THREE.DirectionalLight(0xc8d6ff,0.35);d3.position.set(0,-250,0);scene.add(d3);
 const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
-let blackModel=false,COLMAP={},colFilter=null;
+let blackModel=false,COLMAP={},FILMAP={},colFilter=null;
 const items=[];let K=null, sel=null, isolate=false, mode='I', detail=null, sprayOn=true;
 const imp=new THREE.Group();root.add(imp);
 const hidden=new Set();
@@ -541,7 +548,10 @@ function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.
  const hd=hidden.has(id);mk(hd?'Einblenden':'Ausblenden',hd?EYE:EYEOFF,()=>{hd?hidden.delete(id):hidden.add(id);buildList();select(id)},hd);
  const de=entryFor(id);if(de)mk('Download',ICDL,()=>openDl(de));
  info.append(act);
- if(PRINTABLE.includes(id)){const w2=el('div','notes');w2.append(el('label',null,'Farbe'));
+ if(PRINTABLE.includes(id)){const w2=el('div','notes');w2.append(el('label',null,'Filament zum Drucken'));
+  const sf=el('div','sw');sf.innerHTML=swatches(filOf(id),false);
+  bindSw(sf,c=>{FILMAP[id]=c;saveFil();select(id);renderCalc()});w2.append(sf);
+  w2.append(el('label',null,'Farbe in der Ansicht'));
   const sw=el('div','sw');sw.innerHTML=swatches(COLMAP[id]!=null?COLMAP[id]:null,true);
   bindSw(sw,c=>{if(c==null)delete COLMAP[id];else COLMAP[id]=c;saveColors();recolor()});w2.append(sw);info.append(w2)}
  const nb=el('div','nbwrap');nb.id='nbArea';info.append(nb);renderNoteArea(id);
@@ -656,7 +666,10 @@ const FIL=[['Orange',0xf0702a],['Schwarz',0x1b1c1e],['Grau',0x8d939c],['Weiß',0
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const colName=c=>{const f=FIL.find(x=>x[1]===c);return f?f[0]:({[GRA]:'Graphit',[MECH]:'Grau',[PINC]:'Gelb',[STEEL]:'Metall',[BOT]:'Klar'})[c]||hex(c)};
 const PRINTABLE=['halter','unter','haube','abzug','schieber','lasche','pachse','phint','pvorn'];
-function loadColors(){COLMAP=LS.get('ws-colors-'+slugCur,{})||{};colFilter=null}
+const FIL_STD=0x1b1c1e;
+const filOf=id=>FILMAP[id]!=null?FILMAP[id]:FIL_STD;
+function loadColors(){COLMAP=LS.get('ws-colors-'+slugCur,{})||{};FILMAP=LS.get('ws-fil-'+slugCur,{})||{};colFilter=null}
+function saveFil(){LS.set('ws-fil-'+slugCur,FILMAP)}
 function saveColors(){LS.set('ws-colors-'+slugCur,COLMAP)}
 function recolor(){for(const it of items)paint(it);
  const vis=items.filter(i=>PRINTABLE.includes(i.part));
@@ -676,6 +689,7 @@ function renderColorUI(){const a=document.getElementById('swAll');if(!a)return;
  f.innerHTML=[...used].map(([c,n])=>`<button data-c="${c}" aria-pressed="${colFilter===c}"><i class="dotc" style="--c:${hex(c)}"></i>${colName(c)} <small>${n}</small></button>`).join('')+`<button data-c="x" aria-pressed="${colFilter==null}">Alle</button>`;
  f.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;colFilter=c==='x'?null:(colFilter===+c?null:+c);userZoom=false;renderColorUI();update()})}
 
+document.getElementById('viewFromFil').onclick=()=>{for(const id of PRINTABLE)COLMAP[id]=filOf(id);saveColors();colFilter=null;recolor()};
 // ---- Druckrechner
 let SET=Object.assign({mat:'PETG',inf:20,eur:22,fast:false},LS.get('ws-druck-set',{}));
 const RHO={PETG:1.27,PLA:1.24},SUP={halter:0.10,haube:0.10,abzug:0.05,schieber:0.05};
@@ -694,16 +708,18 @@ function renderCalc(){const ul=document.getElementById('calcList'),sum=document.
  for(const id of ids){const e=est(id),c=cnt(id),on=calcSel.has(id),done=Math.min(printed[id]||0,c);
   if(on){G+=e.g*c;S+=e.s*c;E+=e.eur*c;n++;pcs+=c}
   const li=document.createElement('li');li.className=on?'on':'';li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked',on);
-  li.innerHTML=`<span class="ck">${on?CHK:''}</span><span class="ci"><b><i class="dotc" style="--c:${hex(colorOf(id))}"></i>${byId[id].name}${c>1?' · '+c+'×':''}</b><span>${fmtG(e.g*c)} · ${fmtT(e.s*c)} · ${fmtE(e.eur*c)}</span></span><button class="done${done>=c?' full':''}" aria-label="Gedruckt-Zähler">${done>=c?CHK+' fertig':done+'/'+c+' gedruckt'}</button>`;
-  li.onclick=ev=>{if(ev.target.closest('.done'))return;on?calcSel.delete(id):calcSel.add(id);saveCalc();renderCalc()};
+  li.innerHTML=`<span class="ck">${on?CHK:''}</span><span class="ci"><b><i class="dotc fil" role="button" aria-label="Filamentfarbe ändern" style="--c:${hex(filOf(id))}"></i>${byId[id].name}${c>1?' · '+c+'×':''}</b><span>${fmtG(e.g*c)} · ${fmtT(e.s*c)} · ${fmtE(e.eur*c)}</span></span><button class="done${done>=c?' full':''}" aria-label="Gedruckt-Zähler">${done>=c?CHK+' fertig':done+'/'+c+' gedruckt'}</button>`;
+  li.onclick=ev=>{if(ev.target.closest('.done'))return;if(ev.target.closest('.fil')){const i=FIL.findIndex(x=>x[1]===filOf(id));FILMAP[id]=FIL[(i+1)%FIL.length][1];saveFil();renderCalc();return}on?calcSel.delete(id):calcSel.add(id);saveCalc();renderCalc()};
   li.onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();li.click()}};
   li.querySelector('.done').onclick=()=>{printed[id]=(done+1)%(c+1);saveCalc();renderCalc()};ul.append(li)}
  const tot=ids.reduce((a,id)=>a+cnt(id),0),dn=ids.reduce((a,id)=>a+Math.min(printed[id]||0,cnt(id)),0);
  sum.innerHTML=`<div><b>${fmtG(G)}</b><span>Filament</span></div><div><b>${fmtT(S)}</b><span>Druckzeit</span></div><div><b>${fmtE(E)}</b><span>Kosten</span></div><div class="cap">${n} von ${ids.length} Teilen ausgewählt (${pcs} Stück) · ${dn} von ${tot} Stück gedruckt</div>`;
- const used=new Map();for(const id of ids){const c=colorOf(id);used.set(c,(used.get(c)||0)+1)}
+ const fa=document.getElementById('filAll'),fids=ids.map(id=>filOf(id)),fsame=fids.every(c=>c===fids[0])?fids[0]:-1;
+ fa.innerHTML=swatches(fsame,false);bindSw(fa,c=>{ids.forEach(id=>FILMAP[id]=c);saveFil();renderCalc();if(sel)select(sel)});
+ const used=new Map();for(const id of ids){const c=filOf(id);used.set(c,(used.get(c)||0)+1)}
  const cc=document.getElementById('calcCol');
- cc.innerHTML=used.size>1?'<h2>Nach Filamentfarbe auswählen</h2><div class="chips">'+[...used].map(([c,k])=>`<button data-c="${c}"><i class="dotc" style="--c:${hex(c)}"></i>${colName(c)} <small>${k}</small></button>`).join('')+'</div>':'';
- cc.querySelectorAll('button').forEach(b=>b.onclick=()=>{calcSel=new Set(ids.filter(id=>colorOf(id)===+b.dataset.c));saveCalc();renderCalc()})}
+ cc.innerHTML=used.size>1?'<h2>Alle Teile einer Filamentfarbe auswählen</h2><div class="chips">'+[...used].map(([c,k])=>`<button data-c="${c}"><i class="dotc" style="--c:${hex(c)}"></i>${colName(c)} <small>${k}</small></button>`).join('')+'</div>':'';
+ cc.querySelectorAll('button').forEach(b=>b.onclick=()=>{calcSel=new Set(ids.filter(id=>filOf(id)===+b.dataset.c));saveCalc();renderCalc()})}
 document.getElementById('selAll').onclick=()=>{calcSel=new Set(calcParts());saveCalc();renderCalc()};
 document.getElementById('selNone').onclick=()=>{calcSel=new Set();saveCalc();renderCalc()};
 document.getElementById('selOpen').onclick=()=>{calcSel=new Set(calcParts().filter(id=>(printed[id]||0)<cnt(id)));saveCalc();renderCalc()};
@@ -850,18 +866,16 @@ function renderNoteArea(id){const A=document.getElementById('nbArea');if(!A)retu
  const box=document.createElement('div');box.className='nbs';box.id='nbList';L.forEach(n=>box.append(noteEl(n,id,false)));A.append(box);
  if(NB.ok===false){const q=document.createElement('p');q.className='note';q.textContent='Gemeinsame Notizen sind noch nicht freigeschaltet (Server-Regel fehlt).';A.append(q);return}
  const form=document.createElement('div');form.className='nbform';
- if(!AUTOR){form.innerHTML='<label class="note" for="nbName">Wie heißt du? Steht dann unter deinen Notizen.</label><div class="numrow"><input id="nbName" maxlength="30" placeholder="Dein Name" autocomplete="name"><button class="btn primary" id="nbNameOk">Weiter</button></div>';
-  A.append(form);const go=()=>{const v=document.getElementById('nbName').value.trim();if(v){AUTOR=v;LS.set('ws-autor',v);renderNoteArea(id);renderMe()}};
-  document.getElementById('nbNameOk').onclick=go;document.getElementById('nbName').onkeydown=e=>{if(e.key==='Enter')go()};return}
- form.innerHTML='<textarea id="nbText" maxlength="800" placeholder="Notiz für alle, z. B. Druck-Erfahrung oder Verbesserungsidee …"></textarea><button class="btn primary" id="nbAdd">Notiz anheften</button><p class="note" id="nbMsg"></p>';
+  form.innerHTML='<textarea id="nbText" maxlength="800" placeholder="Notiz für alle, z. B. Druck-Erfahrung oder Verbesserungsidee …"></textarea><button class="btn primary" id="nbAdd">Notiz anheften</button><p class="note" id="nbMsg"></p>';
  A.append(form);
  document.getElementById('nbAdd').onclick=()=>{const ta=document.getElementById('nbText');const txt=ta.value.trim();if(!txt)return;
+  if(!AUTOR){const w=document.querySelector('.who');w.classList.add('need');document.getElementById('nbMsg').textContent='Trag oben bei „Ich bin“ deinen Namen ein, dann nochmal antippen.';document.querySelector('aside').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>document.getElementById('who').focus({preventScroll:true}),350);return}
   const body={autor:AUTOR,text:txt,zeit:Date.now(),uid:UID};const msg=document.getElementById('nbMsg');msg.textContent='Wird gespeichert …';
   fetch(nUrl(id),{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{applyNB(id+'/'+j.name,body);ta.value='';msg.textContent='';refreshNotes()})
    .catch(()=>{msg.textContent='Konnte nicht gespeichert werden. Ist der Notizen-Server freigeschaltet?'})}}
-function renderMe(){const m=document.getElementById('nbMe');if(!m)return;
- m.innerHTML=AUTOR?'<span class="note">Du schreibst als <b></b>.</span> <button class="mini" id="nbRen">Name ändern</button>':'';
- if(AUTOR){m.querySelector('b').textContent=AUTOR;document.getElementById('nbRen').onclick=()=>{AUTOR='';LS.set('ws-autor','');renderMe();if(sel)renderNoteArea(sel)}}}
+function renderMe(){const m=document.getElementById('nbMe');if(m)m.innerHTML='';const w=document.getElementById('who');if(w&&document.activeElement!==w)w.value=AUTOR}
+{const w=document.getElementById('who');w.value=AUTOR;const sv=()=>{AUTOR=w.value.trim().slice(0,30);LS.set('ws-autor',AUTOR);if(AUTOR)w.parentNode.classList.remove('need')};
+ w.addEventListener('input',sv);w.addEventListener('keydown',e=>{if(e.key==='Enter')w.blur()})}
 function refreshNotes(){const all=document.getElementById('nbAll');if(!all)return;all.innerHTML='';let n=0;
  const ids=Object.keys(NB.all||{});
  for(const id of ids){const L=notesOf(id);n+=L.length;L.slice().reverse().forEach(x=>all.append(noteEl(x,id,true)))}
