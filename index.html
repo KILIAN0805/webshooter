@@ -15,14 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121315);--ink:light-dark(#17181a,#ececea);--mut:light-dark(#62656b,#9a9da3);
 --line:light-dark(#dcdcd8,#2a2c30);--card:light-dark(#ffffff,#1a1b1e);--acc:#f0702a;--stage:#16171a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-/* Schwarz-Modus: alles schwarz */
-:root.black{color-scheme:dark;--bg:#000;--card:#0d0d0e;--line:#222326;--ink:#ededeb;--mut:#8f9297}
-:root.black .stage{background:radial-gradient(120% 90% at 50% 35%,#141416 0%,#050506 60%,#000 100%)}
-:root.black li:hover,:root.black li.sel{background:#1a1613}
-:root.black .modal{background:rgba(0,0,0,.7)}
-.head{position:relative;padding-right:52px}
-.themeBtn{position:absolute;right:0;top:2px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.themeBtn:hover{border-color:var(--acc)}
+.stage.blackbg{background:radial-gradient(120% 90% at 50% 35%,#f2f2f0 0%,#cfd0d2 60%,#a9abaf 100%)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,30vw,340px);height:clamp(520px,100vh,1100px)}
@@ -118,7 +111,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
     <button class="dlbtn" id="detDl" hidden>Herunterladen</button>
   </div>
   <aside>
-    <div class="head"><button class="themeBtn" id="themeBtn" aria-pressed="false" aria-label="Schwarz-Modus" title="Schwarz-Modus"></button><h1>Webshooter</h1><p>Ziehen zum Drehen, scrollen oder zwei Finger zum Zoomen. Doppelklick auf ein Teil öffnet die Detailansicht.</p></div>
+    <div class="head"><h1>Webshooter</h1><p>Ziehen zum Drehen, scrollen oder zwei Finger zum Zoomen. Doppelklick auf ein Teil öffnet die Detailansicht.</p></div>
     <details class="sec" data-k="modell" open><summary>Modell</summary><div class="body">
       <select id="pick" aria-label="Modell auswählen"></select>
       <p class="note" id="srcNote"></p>
@@ -132,6 +125,11 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
       <label for="ex">Explosion <span id="exv">0 %</span></label>
       <input id="ex" type="range" min="0" max="250" value="0">
     </div>
+    <div><h2 style="margin:0 0 6px">Farbe des Modells</h2>
+    <div class="seg" role="group" aria-label="Farbe des Modells">
+      <button id="colOrig" aria-pressed="true">Original</button>
+      <button id="colBlack" aria-pressed="false">Alles schwarz</button>
+    </div></div>
     <div class="seg" role="group" aria-label="Aufteilung">
       <button id="mI" aria-pressed="true">Einzelteile</button>
       <button id="mG" aria-pressed="false">Baugruppen</button>
@@ -216,6 +214,7 @@ const d1=new THREE.DirectionalLight(0xffffff,1.25);d1.position.set(-200,300,250)
 const d2=new THREE.DirectionalLight(0xffd9c2,0.45);d2.position.set(260,80,-220);scene.add(d2);
 const d3=new THREE.DirectionalLight(0xc8d6ff,0.35);d3.position.set(0,-250,0);scene.add(d3);
 const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+let blackModel=false;
 const items=[];let K=null, sel=null, isolate=false, mode='I', detail=null, sprayOn=true;
 const imp=new THREE.Group();root.add(imp);
 const hidden=new Set();
@@ -223,12 +222,16 @@ function b64(s,T){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i
 function geo(g){const q=b64(g.p,Int16Array),n=b64(g.n,Int8Array),i=b64(g.i,Uint32Array);
  const P=new Float32Array(q.length),N=new Float32Array(n.length);for(let k=0;k<q.length;k++)P[k]=q[k]*0.005;for(let k=0;k<n.length;k++)N[k]=n[k]/127;
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setIndex(new THREE.BufferAttribute(i,1));return G}
+function paint(it){const c=byId[it.part]?byId[it.part].col:0x888888;const mt=it.m.material;
+ if(blackModel){const glassy=c===BOT,steel=c===STEEL;mt.color.setHex(glassy?0x2a2b2e:steel?0x1c1d20:0x161718).convertSRGBToLinear();
+  mt.roughness=steel?0.35:glassy?0.25:0.5;mt.metalness=steel?0.7:0.05}
+ else{mt.color.setHex(c).convertSRGBToLinear();mt.roughness=c===STEEL?0.3:c===BOT?0.2:0.42;mt.metalness=c===STEEL?0.85:0.05}}
 function mat(c,id){const steel=c===STEEL,bot=c===BOT;
  return new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:steel?0.3:bot?0.2:0.42,metalness:steel?0.85:0.05,transparent:true,opacity:bot?0.8:1,side:THREE.DoubleSide})}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function add(part,G,parent,o){const m=new THREE.Mesh(G,mat(byId[part].col));m.userData.part=part;
  const g=new THREE.Group();g.add(m);(parent||root).add(g);
- const it=Object.assign({part,g,m,base:V(0,0,0),eI:V(0,0,0),eG:V(0,0,0),rz:0},o);
+ const it=Object.assign({part,g,m,base:V(0,0,0),eI:V(0,0,0),eG:V(0,0,0),rz:0},o);if(blackModel)paint(it);
  if(it.rz)g.rotation.z=it.rz; items.push(it);return it}
 let abz, sch;
 function clearAll(){for(const it of items)it.g.parent.remove(it.g);items.length=0;hidden.clear();detail=null;sel=null;
@@ -377,7 +380,7 @@ function update(){if(!items.length)return;
   const vis=detail?it===detail:!hidden.has(it.part);it.g.visible=vis;
   const dim=!detail&&isolate&&sel&&it.part!==sel;const bo=byId[it.part].col===BOT?0.8:1;
   it.m.material.opacity=dim?0.08:bo;it.m.material.depthWrite=!dim&&bo===1;
-  it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?0x3a1a08:0);}
+  it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?(blackModel?0x26292e:0x3a1a08):0);}
  if(detail&&!tween)frame(detail,false);
 }
 exEl.oninput=()=>{userZoom=false;update()};prEl.oninput=update;
@@ -485,11 +488,11 @@ function sprayStep(dt){
  const st=document.getElementById('spr');if(st)st.textContent=inten>0?('Sprühmenge '+Math.round(inten*100)+' %'):'';
 }
 let play=null;
-{const MOON=svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),SUN=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>');
- const tb=document.getElementById('themeBtn');
- const apply=on=>{document.documentElement.classList.toggle('black',on);tb.setAttribute('aria-pressed',on);tb.innerHTML=on?SUN:MOON;tb.title=tb.ariaLabel=on?'Heller Modus':'Schwarz-Modus'};
- let on=false;try{on=localStorage.getItem('ws-black')==='1'}catch(e){}apply(on);
- tb.onclick=()=>{on=!on;apply(on);try{localStorage.setItem('ws-black',on?'1':'0')}catch(e){}}}
+{const cb=document.getElementById('colBlack'),co=document.getElementById('colOrig');
+ const set=on=>{blackModel=on;cb.setAttribute('aria-pressed',on);co.setAttribute('aria-pressed',!on);stage.classList.toggle('blackbg',on);
+  for(const it of items)paint(it);try{localStorage.setItem('ws-black-model',on?'1':'0')}catch(e){}};
+ cb.onclick=()=>set(true);co.onclick=()=>set(false);
+ let on=false;try{on=localStorage.getItem('ws-black-model')==='1'}catch(e){}set(on)}
 document.getElementById('back').insertAdjacentHTML('afterbegin',ICBACK);document.getElementById('detDl').insertAdjacentHTML('afterbegin',ICDL);
 document.querySelectorAll('details.sec').forEach(d=>{const k='ws-sec-'+d.dataset.k;try{const v=localStorage.getItem(k);if(v!==null)d.open=v==='1'}catch(e){}
  d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(e){}})});
