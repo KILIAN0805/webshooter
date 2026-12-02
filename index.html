@@ -23,8 +23,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .head h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nbform .who{align-self:stretch}.who input{border:0!important;background:transparent!important;min-height:40px!important}.more .nbwrap{margin-top:4px}.tform .who{align-self:stretch}
 .who{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 4px 0 10px;min-height:40px;font:600 13px Archivo,sans-serif;color:var(--mut)}
-.who input{width:92px;border:0;background:transparent;font:600 15px Archivo,sans-serif;color:var(--ink);padding:8px 6px;outline:none}
+.who input{flex:1;width:auto;border:0;background:transparent;font:600 15px Archivo,sans-serif;color:var(--ink);padding:8px 6px;outline:none}
 .who.need{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .head p{margin:6px 0 0;color:var(--mut);font-size:14px}
 .views{display:flex;flex-wrap:wrap;gap:6px}
@@ -241,7 +242,7 @@ ul{border-radius:14px}
     <div class="toast" id="toast" hidden></div>
   </div>
   <aside>
-    <div class="head"><div class="hrow"><h1>Webshooter</h1><label class="who"><span>Ich bin</span><input id="who" maxlength="30" placeholder="Name" autocomplete="name" enterkeyhint="done"></label></div><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
+    <div class="head"><h1>Webshooter</h1><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
     <div class="modelbar"><select id="pick" aria-label="Modell auswählen"></select><p class="note" id="srcNote"></p></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="ansehen" aria-selected="true">Ansehen</button>
@@ -286,6 +287,8 @@ ul{border-radius:14px}
       <p class="note">Teil antippen: oben erscheinen alle Infos und Optionen dazu. Zweimal tippen öffnet es groß.</p>
     </div></details>
     <details class="sec" data-k="notizen" open><summary>Notizen <span class="nbc" id="nbCount"></span></summary><div class="body">
+      <div><h2>Allgemeine Notiz</h2><div id="nbGen"></div></div>
+      <div><h2>Alle Notizen</h2><div class="chips three" id="nbFil"><button data-f="alle" aria-pressed="true">Alle</button><button data-f="allg" aria-pressed="false">Allgemein</button><button data-f="teile" aria-pressed="false">Zu Teilen</button></div></div>
       <div id="nbAll"></div>
       <div class="nbme" id="nbMe"></div>
     </div></details>
@@ -587,14 +590,15 @@ function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.
  const hd=hidden.has(id);mk(hd?'Einblenden':'Ausblenden',hd?EYE:EYEOFF,()=>{hd?hidden.delete(id):hidden.add(id);buildList();select(id)},hd);
  const de=entryFor(id);if(de)mk('Download',ICDL,()=>openDl(de));
  info.append(act);
+ const fold=(k,title)=>{const d=el('details','more');d.dataset.k=k;d.open=LS.get('ws-pcf-'+k,false);d.addEventListener('toggle',()=>LS.set('ws-pcf-'+k,d.open));const sm=el('summary',null,title);d.append(sm);info.append(d);return d};
  if(PRINTABLE.includes(id)){const w2=el('div','notes');w2.append(el('label',null,'Filament zum Drucken'));
   const sf=el('div','sw');sf.innerHTML=swatches(filOf(id),false);
   bindSw(sf,c=>{FILMAP[id]=c;saveFil();select(id);renderCalc()});w2.append(sf);
   w2.append(el('label',null,'Farbe in der Ansicht'));
   const sw=el('div','sw');sw.innerHTML=swatches(COLMAP[id]!=null?COLMAP[id]:null,true);
-  bindSw(sw,c=>{if(c==null)delete COLMAP[id];else COLMAP[id]=c;saveColors();recolor()});w2.append(sw);info.append(w2)}
- const nb=el('div','nbwrap');nb.id='nbArea';info.append(nb);renderNoteArea(id);
- const more=el('details','more');more.append(el('summary',null,'Beschreibung'));for(const t of p.txt)more.append(el('p',null,t));info.append(more);update()}
+  bindSw(sw,c=>{if(c==null)delete COLMAP[id];else COLMAP[id]=c;saveColors();recolor()});w2.append(sw);fold('farbe','Farben').append(w2)}
+ const fn=fold('notizen','Notizen');fn.querySelector('summary').id='nbSum';const nb=el('div','nbwrap');nb.id='nbArea';fn.append(nb);renderNoteArea(id);
+ const more=fold('beschr','Beschreibung');for(const t of p.txt)more.append(el('p',null,t));update()}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 let lastTap={t:0,x:0,y:0};
@@ -905,34 +909,44 @@ const when=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'num
 function noteEl(n,part,showPart){const d=document.createElement('article');d.className='nb';
  const t=document.createElement('p');t.className='nbt';t.textContent=n.text||'';if(!n.text)t.hidden=true;
  const f=document.createElement('footer');const a=document.createElement('b');a.textContent=n.autor||'Unbekannt';
- const w=document.createElement('span');w.textContent=(showPart&&byId[part]?byId[part].name+' · ':'')+when(n.zeit||0);f.append(a,w);
+ const w=document.createElement('span');w.textContent=(showPart?(part===GEN?'Allgemein':byId[part]?byId[part].name:'Teil')+' · ':'')+when(n.zeit||0);f.append(a,w);
  if(n.uid===UID){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=e=>{e.stopPropagation();
   if(x.dataset.sure){fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{if(n.bild)fbSend('/webshooter/bilder/'+n.bild,'DELETE').catch(()=>{});applyNB(part+'/'+n.id,null);refreshNotes()}).catch(()=>{})}else{x.dataset.sure=1;x.textContent='Wirklich löschen?'}};f.append(x)}
- d.append(t);if(n.bild)d.append(thumbEl(n.bild));d.append(f);if(showPart)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
-function renderNoteArea(id){const A=document.getElementById('nbArea');if(!A)return;A.innerHTML='';
- const L=notesOf(id);const h=document.createElement('div');h.className='nbh';h.textContent=L.length?'Notizen ('+L.length+')':'Notizen';A.append(h);
- const box=document.createElement('div');box.className='nbs';box.id='nbList';L.forEach(n=>box.append(noteEl(n,id,false)));A.append(box);
- if(NB.ok===false){const q=document.createElement('p');q.className='note';q.textContent='Gemeinsame Notizen sind noch nicht freigeschaltet (Server-Regel fehlt).';A.append(q);return}
- const form=document.createElement('div');form.className='nbform';
-  form.innerHTML='<textarea id="nbText" maxlength="800" placeholder="Notiz für alle, z. B. Druck-Erfahrung oder Verbesserungsidee …"></textarea><button class="btn primary" id="nbAdd">Notiz anheften</button><p class="note" id="nbMsg"></p>';
- const pp=photoPicker();form.insertBefore(pp,form.querySelector('#nbAdd'));
- A.append(form);
- document.getElementById('nbAdd').onclick=()=>{const ta=document.getElementById('nbText');const txt=ta.value.trim();if(!txt&&!pp.get())return;
-  if(!AUTOR){const w=document.querySelector('.who');w.classList.add('need');document.getElementById('nbMsg').textContent='Trag oben bei „Ich bin“ deinen Namen ein, dann nochmal antippen.';document.querySelector('aside').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>document.getElementById('who').focus({preventScroll:true}),350);return}
-  const body={autor:AUTOR,zeit:Date.now(),uid:UID};if(txt)body.text=txt;const msg=document.getElementById('nbMsg');msg.textContent='Wird gespeichert …';
+ d.append(t);if(n.bild)d.append(thumbEl(n.bild));d.append(f);if(showPart&&part!==GEN)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
+const GEN='_allgemein';
+function nameField(){const l=document.createElement('label');l.className='who';l.innerHTML='<span>Name</span><input maxlength="30" placeholder="Dein Name" autocomplete="name" enterkeyhint="done">';
+ const i=l.querySelector('input');i.value=AUTOR;i.addEventListener('input',()=>{AUTOR=i.value.trim().slice(0,30);LS.set('ws-autor',AUTOR);l.classList.toggle('need',false);document.querySelectorAll('.who input').forEach(o=>{if(o!==i)o.value=AUTOR})});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()});l.need=()=>{l.classList.add('need');i.focus()};return l}
+function noteForm(id,ph){const form=document.createElement('div');form.className='nbform';
+ const nf=nameField();const ta=document.createElement('textarea');ta.maxLength=800;ta.placeholder=ph;
+ const pp=photoPicker();const bt=document.createElement('button');bt.className='btn primary';bt.textContent='Notiz anheften';const msg=document.createElement('p');msg.className='note';
+ form.append(nf,ta,pp,bt,msg);
+ bt.onclick=()=>{const txt=ta.value.trim();if(!txt&&!pp.get()){ta.focus();return}
+  if(!AUTOR){msg.textContent='Trag zuerst deinen Namen ein.';nf.need();return}
+  const body={autor:AUTOR,zeit:Date.now(),uid:UID};if(txt)body.text=txt;msg.textContent='Wird gespeichert …';bt.disabled=true;
   (pp.get()?upBild(pp.get()).then(b=>{body.bild=b}):Promise.resolve())
-  .then(()=>fetch(nUrl(id),{method:'POST',body:JSON.stringify(body)})).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{applyNB(id+'/'+j.name,body);ta.value='';pp.reset();msg.textContent='';refreshNotes()})
-   .catch(()=>{msg.textContent='Konnte nicht gespeichert werden. Ist der Notizen-Server freigeschaltet?'})}}
-function renderMe(){const m=document.getElementById('nbMe');if(m)m.innerHTML='';const w=document.getElementById('who');if(w&&document.activeElement!==w)w.value=AUTOR}
-{const w=document.getElementById('who');w.value=AUTOR;const sv=()=>{AUTOR=w.value.trim().slice(0,30);LS.set('ws-autor',AUTOR);if(AUTOR)w.parentNode.classList.remove('need')};
- w.addEventListener('input',sv);w.addEventListener('keydown',e=>{if(e.key==='Enter')w.blur()})}
+  .then(()=>fetch(nUrl(id),{method:'POST',body:JSON.stringify(body)})).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{applyNB(id+'/'+j.name,body);ta.value='';pp.reset();msg.textContent='';bt.disabled=false;refreshNotes()})
+   .catch(()=>{bt.disabled=false;msg.textContent='Konnte nicht gespeichert werden. Ist die Notizen-Datenbank erreichbar?'})};
+ return form}
+function renderNoteArea(id){const A=document.getElementById('nbArea');if(!A)return;A.innerHTML='';
+ const box=document.createElement('div');box.className='nbs';box.id='nbList';notesOf(id).forEach(n=>box.append(noteEl(n,id,false)));A.append(box);
+ if(NB.ok===false){const q=document.createElement('p');q.className='note';q.textContent='Gemeinsame Notizen sind gerade nicht erreichbar.';A.append(q);return}
+ A.append(noteForm(id,'Notiz zu diesem Teil, z. B. Druck-Erfahrung oder Verbesserungsidee …'));sumNotes(id)}
+function sumNotes(id){const s2=document.getElementById('nbSum');if(s2){const c=notesOf(id).length;s2.textContent=c?'Notizen ('+c+')':'Notizen'}}
+function renderGen(){const G=document.getElementById('nbGen');if(!G||G.dataset.k===nKey())return;G.dataset.k=nKey();G.innerHTML='';
+ G.append(noteForm(GEN,'Notiz zum ganzen Webshooter, z. B. Idee für die nächste Version …'))}
+let nbFil='alle';
+document.querySelectorAll('#nbFil button').forEach(b=>b.onclick=()=>{nbFil=b.dataset.f;document.querySelectorAll('#nbFil button').forEach(x=>x.setAttribute('aria-pressed',x===b));refreshNotes()});
+function renderMe(){renderGen()}
 function refreshNotes(){const all=document.getElementById('nbAll');if(!all)return;all.innerHTML='';let n=0;
  const ids=Object.keys(NB.all||{});
- for(const id of ids){const L=notesOf(id);n+=L.length;L.slice().reverse().forEach(x=>all.append(noteEl(x,id,true)))}
- if(!n)all.innerHTML=NB.ok===false?'<p class="note">Gemeinsame Notizen sind noch nicht freigeschaltet.</p>':'<p class="note">Noch keine Notizen. Wähle ein Teil aus und hefte eine Notiz an. Alle, die die Seite öffnen, sehen sie sofort.</p>';
+ const show=[];for(const id of ids){const L=notesOf(id);n+=L.length;if(nbFil==='allg'&&id!==GEN)continue;if(nbFil==='teile'&&id===GEN)continue;L.forEach(x=>show.push([x,id]))}
+ show.sort((a,b)=>(b[0].zeit||0)-(a[0].zeit||0)).forEach(([x,id])=>all.append(noteEl(x,id,true)));
+ if(n&&!show.length)all.innerHTML='<p class="note">Hier gibt es noch keine Notizen.</p>';
+ if(!n)all.innerHTML=NB.ok===false?'<p class="note">Gemeinsame Notizen sind noch nicht freigeschaltet.</p>':'<p class="note">Noch keine Notizen. Schreib oben eine allgemeine Notiz oder tipp ein Teil an. Alle, die die Seite öffnen, sehen sie sofort.</p>';
  document.getElementById('nbCount').textContent=n?n:'';
  document.querySelectorAll('#list li').forEach(li=>{const c=notesOf(li.dataset.id).length;let b=li.querySelector('.nbb');if(c){if(!b){b=document.createElement('span');b.className='nbb';li.querySelector('.nm').append(b)}b.textContent=c}else if(b)b.remove()});
- if(sel){const L=document.getElementById('nbList');if(L){L.innerHTML='';notesOf(sel).forEach(x=>L.append(noteEl(x,sel,false)));const h=document.querySelector('#nbArea .nbh');if(h)h.textContent=notesOf(sel).length?'Notizen ('+notesOf(sel).length+')':'Notizen'}}
+ if(sel){const L=document.getElementById('nbList');if(L){L.innerHTML='';notesOf(sel).forEach(x=>L.append(noteEl(x,sel,false)));sumNotes(sel)}}
  renderMe()}
 
 // ===================== Firebase allgemein, Fotos, Abhaken, Tests, Reihenfolge, Teilen =====================
@@ -1036,9 +1050,9 @@ function testFormEl(k){const f=document.createElement('div');f.className='tform'
   sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',tForm[q]===x.dataset.v))}));
  f.querySelector('#tWeite').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));tForm.weite=isFinite(v)&&v>=0?v:undefined};
  f.querySelector('#tText').oninput=e=>{tForm.text=e.target.value};
- const pp=photoPicker();f.append(pp);
+ const pp=photoPicker();f.append(pp);const nf=nameField();f.append(nf);
  const ok=document.createElement('button');ok.className='btn primary big2';ok.textContent='Test speichern';const msg=document.createElement('p');msg.className='note';
- ok.onclick=async()=>{if(!AUTOR){document.querySelector('.who').classList.add('need');msg.textContent='Trag oben bei „Ich bin“ deinen Namen ein.';document.querySelector('aside').scrollTo({top:0,behavior:'smooth'});return}
+ ok.onclick=async()=>{if(!AUTOR){msg.textContent='Trag zuerst deinen Namen ein.';nf.need();return}
   const body={autor:AUTOR,uid:UID,zeit:Date.now()};for(const [q] of TQ)if(tForm[q])body[q]=tForm[q];
   if(typeof tForm.weite==='number')body.weite=Math.round(tForm.weite);const tx=(tForm.text||'').trim();if(tx)body.text=tx;
   if(Object.keys(body).length<=3&&!pp.get()){msg.textContent='Füll mindestens eine Sache aus.';return}
