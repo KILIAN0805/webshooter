@@ -339,7 +339,7 @@ function syncDetDl(){const b=document.getElementById('detDl');const t=detail?ent
 const mb=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB';
 function showDownloads(file){const box=document.getElementById('dl');box.hidden=true;DLM=null;syncDetDl();if(!file)return;
  const slug=file.split('/').pop().replace(/\.[^.]+$/,'');const base=new URL('downloads/'+slug+'/',location.href);
- fetch(new URL('dateien.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(M=>{
+ fetch(new URL('dateien.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch(new URL('dateien.json?neu='+Date.now(),base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r})).then(r=>r.json()).then(M=>{
   const u=p=>new URL(p,base).href;
   const z=document.getElementById('dlZip');z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')';
   const a=document.getElementById('dlAsm');a.href=u(M.zusammenbau);a.setAttribute('download',slug+'_Zusammenbau.step');a.textContent='Zusammenbau (STEP, '+mb(M.zusammenbau_groesse||0)+')';
@@ -352,7 +352,8 @@ function showDownloads(file){const box=document.getElementById('dl');box.hidden=
   document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false;syncDetDl();if(sel)select(sel)}).catch(()=>{})}
 function openModel(m){const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
  const ld=document.getElementById('loading');
- return fetch(m.file,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return m.file.toLowerCase().endsWith('.json')?r.json():r.blob()})
+ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r});
+ return get(m.file).catch(()=>new Promise(ok=>setTimeout(ok,800)).then(()=>get(m.file+'?neu='+Date.now()))).then(r=>m.file.toLowerCase().endsWith('.json')?r.json():r.blob())
   .then(d=>{if(ld)ld.remove();
    if(d instanceof Blob){const f=new File([d],m.file.split('/').pop());return fileToMeshes(f).then(ms=>loadMeshes(ms,m.name))}
    if(!d.geo||!d.k)throw 0;loadPackage(d,m.name);showDownloads(m.file)})
