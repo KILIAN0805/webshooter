@@ -2,6 +2,9 @@ import sys, os, json, math, zipfile, shutil
 sys.path.insert(0,__import__("os").path.dirname(__file__))
 import cadquery as cq, trimesh
 import webshooter_mk1 as w
+VER=sys.argv[1] if len(sys.argv)>1 else 'mk1'
+if VER=='mk2':
+    import ws_mk2
 from export_mk1 import stift
 REPO="/home/claude/webshooter"
 P=w.parts()
@@ -27,7 +30,7 @@ def assembly(with_pins):
             for sc,x,y,z in ((stift(8),w.PIV_X,w.CH1,w.PIV_Z),(stift(5),w.PIV_X,w.CH1,w.LINK_Z),(stift(8),w.X_PIN,w.LK1,w.LINK_Z)):
                 i+=1; asm.add(place(sc,x,y,z,s),name=f"Steckstift_{i}")
     return asm
-SHARED="mk1-druckteile"
+SHARED=f"{VER}-druckteile"
 done=set()
 def build(slug,title,parts,with_pins,hw):
     d=f"{REPO}/downloads/{slug}"; shutil.rmtree(d,ignore_errors=True); os.makedirs(d)
@@ -60,8 +63,9 @@ def build(slug,title,parts,with_pins,hw):
     tot=sum(os.path.getsize(f"{d}/{f}") for f in os.listdir(d))
     print(slug, len(os.listdir(d)),"Dateien", round(tot/1e6,1),"MB, zip",round(os.path.getsize(z)/1e6,1),"MB")
 FIL="Scharnierstift: 1,75-mm-Filament, ca. 11 cm (109 mm), Enden leicht platt drücken."
-shutil.rmtree(f"{REPO}/downloads",ignore_errors=True)
-build("webshooter-mk1-mit-schrauben","Webshooter MK1 mit Schrauben",PRINT,False,
+shutil.rmtree(f"{REPO}/downloads/{SHARED}",ignore_errors=True)
+V=VER.upper()
+build(f"webshooter-{VER}-mit-schrauben",f"Webshooter {V} mit Schrauben",PRINT,False,
       "Dazu kaufen: 4x M3x8 und 2x M3x5, Linsenkopf (ISO 7380). "+FIL)
-build("webshooter-mk1-ohne-schrauben","Webshooter MK1 ohne Schrauben",PRINT+PINS,True,
+build(f"webshooter-{VER}-ohne-schrauben",f"Webshooter {V} ohne Schrauben",PRINT+PINS,True,
       "Keine Schrauben nötig, Steckstifte liegend auf der flachen Seite drucken. "+FIL)

@@ -26,3 +26,7 @@ Dateien liegen in `downloads/<modellname>/` (gemeinsame MK1-Druckteile in `downl
 ## Quellcode
 `quellcode/` enthält die CadQuery-Skripte: `webshooter_mk1.py` (Modell, alle Maße oben als Parameter),
 `export_mk1.py` (Pakete für die 3D-Ansicht), `make_downloads.py` (Download-Dateien).
+
+## MK2
+Wie MK1, aber: längere, einteilige Zunge (Druckpunkt 70 statt 55 mm vor dem Handgelenk, Fingerweg ca. 19 mm, weniger Kraft nötig)
+und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.

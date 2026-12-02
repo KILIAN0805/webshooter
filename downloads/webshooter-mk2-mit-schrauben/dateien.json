@@ -1,0 +1,112 @@
+{
+ "titel": "Webshooter MK2 mit Schrauben",
+ "teile": [
+  {
+   "name": "Oberschale / Halterung",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk2-druckteile/01_Oberschale_Halterung.stl",
+    "step": "../mk2-druckteile/01_Oberschale_Halterung.step",
+    "3mf": "../mk2-druckteile/01_Oberschale_Halterung.3mf",
+    "obj": "../mk2-druckteile/01_Oberschale_Halterung.obj"
+   },
+   "groesse": {
+    "stl": 1090984,
+    "step": 1170319,
+    "3mf": 357844,
+    "obj": 804162
+   },
+   "key": "01_Oberschale_Halterung"
+  },
+  {
+   "name": "Schieber",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk2-druckteile/02_Schieber.stl",
+    "step": "../mk2-druckteile/02_Schieber.step",
+    "3mf": "../mk2-druckteile/02_Schieber.3mf",
+    "obj": "../mk2-druckteile/02_Schieber.obj"
+   },
+   "groesse": {
+    "stl": 576284,
+    "step": 125306,
+    "3mf": 158603,
+    "obj": 416049
+   },
+   "key": "02_Schieber"
+  },
+  {
+   "name": "Abzug (Zunge)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk2-druckteile/03_Abzug.stl",
+    "step": "../mk2-druckteile/03_Abzug.step",
+    "3mf": "../mk2-druckteile/03_Abzug.3mf",
+    "obj": "../mk2-druckteile/03_Abzug.obj"
+   },
+   "groesse": {
+    "stl": 4210784,
+    "step": 1022080,
+    "3mf": 1455361,
+    "obj": 3217076
+   },
+   "key": "03_Abzug"
+  },
+  {
+   "name": "Lasche",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "../mk2-druckteile/04_Lasche.stl",
+    "step": "../mk2-druckteile/04_Lasche.step",
+    "3mf": "../mk2-druckteile/04_Lasche.3mf",
+    "obj": "../mk2-druckteile/04_Lasche.obj"
+   },
+   "groesse": {
+    "stl": 77084,
+    "step": 39054,
+    "3mf": 17153,
+    "obj": 48842
+   },
+   "key": "04_Lasche"
+  },
+  {
+   "name": "Haube",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk2-druckteile/05_Haube.stl",
+    "step": "../mk2-druckteile/05_Haube.step",
+    "3mf": "../mk2-druckteile/05_Haube.3mf",
+    "obj": "../mk2-druckteile/05_Haube.obj"
+   },
+   "groesse": {
+    "stl": 790934,
+    "step": 519606,
+    "3mf": 239159,
+    "obj": 565975
+   },
+   "key": "05_Haube"
+  },
+  {
+   "name": "Unterschale",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk2-druckteile/06_Unterschale.stl",
+    "step": "../mk2-druckteile/06_Unterschale.step",
+    "3mf": "../mk2-druckteile/06_Unterschale.3mf",
+    "obj": "../mk2-druckteile/06_Unterschale.obj"
+   },
+   "groesse": {
+    "stl": 265684,
+    "step": 794140,
+    "3mf": 94507,
+    "obj": 191839
+   },
+   "key": "06_Unterschale"
+  }
+ ],
+ "hinweis": "Dazu kaufen: 4x M3x8 und 2x M3x5, Linsenkopf (ISO 7380). Scharnierstift: 1,75-mm-Filament, ca. 11 cm (109 mm), Enden leicht platt drücken.",
+ "zusammenbau": "00_Zusammenbau.step",
+ "zip": "webshooter-mk2-mit-schrauben_alle_Dateien.zip",
+ "zip_groesse": 8108512,
+ "zusammenbau_groesse": 3832523
+}
