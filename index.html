@@ -240,6 +240,7 @@ ul{border-radius:14px}
     <div class="measOut" id="measOut" hidden></div>
     <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <div class="toast" id="toast" hidden></div>
+    <div class="toast" id="emptyHint" hidden>Kein Teil ausgewählt. Im Druckrechner Teile antippen.</div>
   </div>
   <aside>
     <div class="head"><h1>Webshooter</h1><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
@@ -373,7 +374,7 @@ const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.localClippingEnabled=true;
-const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);let idle=0,tool=null,step=null,stepT=1,stepPress=0,DRUCK=null,slugCur='';
+const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);let tab='ansehen';let idle=0,tool=null,step=null,stepT=1,stepPress=0,DRUCK=null,slugCur='';
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(32,1,1,60000);
@@ -540,6 +541,7 @@ function update(){idle=0;if(!items.length)return;
  const p=K?(step!==null?(curSteps()[step].press?stepPress:0):prEl.value/100):0;
  const stepNow=step!==null?curSteps()[step].parts:null,stepDone=step!==null?new Set(curSteps().slice(0,step).flatMap(x=>x.parts)):null;
  const amax=K?Math.asin(K.STROKE/K.ARM_S):0,a=p*amax,dx=K?K.ARM_S*Math.sin(a):0;
+ const printView=tab==='drucken'&&!!calcSel&&!stepNow;{const eh=document.getElementById('emptyHint');if(eh)eh.hidden=!(printView&&!detail&&calcSel.size===0)}
  document.getElementById('exv').textContent=Math.round(s*100)+' %';
  document.getElementById('prv').textContent=(dx).toFixed(1).replace('.',',')+' mm Hub';
  for(const it of items){const ord=byId[it.part].ord;let t=ease(s1*1.6-ord*0.15)*far;
@@ -551,7 +553,7 @@ function update(){idle=0;if(!items.length)return;
   if(it.mov==='link'){const xf=K.PIV_X+K.ARM_S*Math.sin(a),zf=K.PIV_Z+K.ARM_S*Math.cos(a),xr=K.X_PIN+dx;
    const tilt=Math.atan2(zf-K.LINK_Z,xf-xr);pos.add(V(xr,it.s>0?K.LK0:-K.LK1,K.LINK_Z));it.g.rotation.y=-tilt;}
   it.g.position.copy(pos);
-  let vis=detail?it===detail:!hidden.has(it.part);if(stepNow&&!detail)vis=stepNow.includes(it.part)||stepDone.has(it.part);if(colFilter!=null&&!detail&&!stepNow)vis=vis&&colorOf(it.part)===colFilter;it.g.visible=true;it.m.visible=vis;
+  let vis=detail?it===detail:!hidden.has(it.part);if(stepNow&&!detail)vis=stepNow.includes(it.part)||stepDone.has(it.part);if(colFilter!=null&&!detail&&!stepNow)vis=vis&&colorOf(it.part)===colFilter;if(printView&&!detail)vis=vis&&calcSel.has(it.part);it.g.visible=true;it.m.visible=vis;
   const dim=!detail&&isolate&&sel&&it.part!==sel;const bo=byId[it.part].col===BOT?0.8:1;
   it.m.material.opacity=dim?0.08:bo;it.m.material.depthWrite=!dim&&bo===1;
   it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?(blackModel?0x26292e:0x3a1a08):0);}
@@ -697,11 +699,11 @@ document.getElementById('anim').onclick=()=>{play={t:0}};
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const CHK=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
 // ---- Reiter
-let tab=LS.get('ws-tab','ansehen');
+tab=LS.get('ws-tab','ansehen');
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  document.querySelectorAll('.tab').forEach(d=>d.hidden=d.dataset.tab!==t);
  if(t!=='aufbau'&&step!==null){step=null;update();aim(curDir())}
- if(t==='drucken')renderCalc();if(t==='aufbau'){renderSteps();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
+ userZoom=false;if(t==='drucken')renderCalc();update();if(t==='aufbau'){renderSteps();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 // ---- Farben
@@ -743,10 +745,10 @@ const fmtT=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h ${m%
 const fmtG=g=>Math.round(g)+' g',fmtE=e=>e.toFixed(2).replace('.',',')+' €';
 let calcSel=null,printed={},calcSlug=null;
 const calcParts=()=>PRINTABLE.filter(id=>items.some(i=>i.part===id)&&DRUCK&&DRUCK[id]);
-function saveCalc(){LS.set('ws-calc-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed)}
+function saveCalc(){LS.set('ws-calc-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed);if(tab==='drucken'){userZoom=false;update()}}
 function renderCalc(){const ul=document.getElementById('calcList'),sum=document.getElementById('sum');if(!ul)return;const ids=calcParts();
  if(!ids.length){ul.innerHTML='';sum.innerHTML='<div class="cap">Für dieses Modell gibt es keine Druckdaten.</div>';document.getElementById('calcCol').innerHTML='';return}
- if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc-'+slugCur,null)||ids).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{})}
+ if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc-'+slugCur,null)||ids).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{});update()}
  let G=0,S=0,E=0,n=0,pcs=0;ul.innerHTML='';
  for(const id of ids){const e=est(id),c=cnt(id),on=calcSel.has(id),done=Math.min(printed[id]||0,c);
   if(on){G+=e.g*c;S+=e.s*c;E+=e.eur*c;n++;pcs+=c}
