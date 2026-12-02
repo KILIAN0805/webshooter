@@ -138,6 +138,8 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
 .pcard[hidden],.pcard>.btn{display:none}
 .ptop{display:flex;align-items:center;gap:8px}.ptop h3{margin:0;font-size:19px;flex:1}
 .ptop .x{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;margin:-6px -8px -6px 0}
+.ptop h3{cursor:pointer}.ptop .mn svg{transition:transform .2s}.pcard:not(.min) .ptop .mn svg{transform:rotate(180deg)}
+.pcard.min #info>*:not(.ptop){display:none}.pcard.min{padding-bottom:8px}
 .pcard .meta{color:var(--mut);font-size:13px;margin:2px 0 10px}
 .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.pstats div{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:6px 8px}
 .pstats b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.pstats span{font-size:11px;color:var(--mut)}
@@ -513,7 +515,7 @@ function update(){if(!items.length)return;
   if(it.mov==='link'){const xf=K.PIV_X+K.ARM_S*Math.sin(a),zf=K.PIV_Z+K.ARM_S*Math.cos(a),xr=K.X_PIN+dx;
    const tilt=Math.atan2(zf-K.LINK_Z,xf-xr);pos.add(V(xr,it.s>0?K.LK0:-K.LK1,K.LINK_Z));it.g.rotation.y=-tilt;}
   it.g.position.copy(pos);
-  let vis=detail?it===detail:!hidden.has(it.part);if(stepNow&&!detail)vis=stepNow.includes(it.part)||stepDone.has(it.part);if(colFilter!=null&&!detail&&!stepNow)vis=vis&&colorOf(it.part)===colFilter;it.g.visible=vis;
+  let vis=detail?it===detail:!hidden.has(it.part);if(stepNow&&!detail)vis=stepNow.includes(it.part)||stepDone.has(it.part);if(colFilter!=null&&!detail&&!stepNow)vis=vis&&colorOf(it.part)===colFilter;it.g.visible=true;it.m.visible=vis;
   const dim=!detail&&isolate&&sel&&it.part!==sel;const bo=byId[it.part].col===BOT?0.8:1;
   it.m.material.opacity=dim?0.08:bo;it.m.material.depthWrite=!dim&&bo===1;
   it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?(blackModel?0x26292e:0x3a1a08):0);}
@@ -531,13 +533,17 @@ function buildList(){const box=document.getElementById('list');
  box.querySelectorAll('li').forEach(li=>{const id=li.dataset.id;
   let lt=0;li.onclick=()=>{const n=performance.now();if(n-lt<500){lt=0;openDetail(id)}else{lt=n;select(id);const c=document.getElementById('pcard');if(c&&!c.hidden)setTimeout(()=>c.scrollIntoView({block:'start',behavior:'smooth'}),30)}};li.ondblclick=e=>{e.preventDefault()};li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}};
   li.querySelector('button').onclick=e=>{e.stopPropagation();hidden.has(id)?hidden.delete(id):hidden.add(id);li.classList.toggle('off',hidden.has(id));e.currentTarget.innerHTML=hidden.has(id)?EYEOFF:EYE;update()};});}
+let pcMin=false;try{pcMin=JSON.parse(localStorage.getItem('ws-pcmin'))===true}catch(e){}
 function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.classList.toggle('sel',li.dataset.id===id));
  const card=document.getElementById('pcard'),info=document.getElementById('info');info.innerHTML='';
  if(!id||!byId[id]){card.hidden=true;if(isolate){isolate=false}update();return}
  card.hidden=false;const p=byId[id];
  const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
  const top=el('div','ptop');const h=el('h3',null,p.name);const x=el('button','x');x.innerHTML=svg('<path d="M6 6l12 12M18 6L6 18"/>');x.setAttribute('aria-label','Auswahl aufheben');x.onclick=()=>select(null);
- top.append(h,x);info.append(top);
+ const mn=el('button','x mn');mn.innerHTML=svg('<path d="M6 9l6 6 6-6"/>');mn.setAttribute('aria-label','Karte ein- oder ausklappen');mn.setAttribute('aria-expanded',!pcMin);
+ mn.onclick=()=>{pcMin=!pcMin;LS.set('ws-pcmin',pcMin);card.classList.toggle('min',pcMin);mn.setAttribute('aria-expanded',!pcMin)};
+ h.onclick=()=>mn.click();card.classList.toggle('min',pcMin);
+ top.append(h,mn,x);info.append(top);
  info.append(el('div','meta',`${p.count!=='–'?'Anzahl '+p.count+' · ':''}${p.print==='Kaufteil'?'Kaufteil':p.print==='–'?'nicht drucken':'Druck: '+p.print}`));
  const e=est(id);if(e){const c=cnt(id);const st=el('div','pstats');
   st.innerHTML=`<div><b>${fmtG(e.g*c)}</b><span>Filament</span></div><div><b>${fmtT(e.s*c)}</b><span>Druckzeit</span></div><div><b>${fmtE(e.eur*c)}</b><span>Kosten</span></div>`;info.append(st)}
@@ -566,7 +572,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   lastTap={t:now,x:e.clientX,y:e.clientY}}if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
  const id=pick(e);if(id){select(id);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}else if(sel&&!detail)select(null)});
 function pick(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
- ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.g.visible&&i.m.material.opacity>0.5).map(i=>i.m));
+ ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.m.visible&&i.m.material.opacity>0.5).map(i=>i.m));
  return hits.length?hits[0].object.userData.part:null}
 const VIEWS={iso:[-0.75,0.55,1],side:[0,0.05,1],front:[1,0.25,0.12],top:[0.001,1,0.001],bottom:[-0.3,-1,0.5]};
 let tween=null;
@@ -574,12 +580,12 @@ let HOME=V(-25,8,0),homeDist=470;const fit=()=>1;
 // ---------- Kamera: immer mittig, passend gezoomt ----------
 let userZoom=false;
 function sphereOf(list){scene.updateMatrixWorld(true);const bx=new THREE.Box3();
- for(const it of list){if(!it.g.visible)continue;const g=it.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+ for(const it of list){if(!it.m.visible)continue;const g=it.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
   const sp2=g.boundingSphere.clone().applyMatrix4(it.m.matrixWorld);
   bx.expandByPoint(sp2.center.clone().addScalar(sp2.radius));bx.expandByPoint(sp2.center.clone().addScalar(-sp2.radius))}
  if(bx.isEmpty())return null;const s3=bx.getBoundingSphere(new THREE.Sphere());s3.radius*=(list.length===1?0.62:0.74);return s3}
 function fitDist(r){const fv=cam.fov*Math.PI/180,fh=2*Math.atan(Math.tan(fv/2)*cam.aspect);return Math.max(r/Math.sin(Math.min(fv,fh)/2)*1.08,22)}
-function shown(){return detail?[detail]:items.filter(i=>i.g.visible)}
+function shown(){return detail?[detail]:items.filter(i=>i.m.visible)}
 function go(pos,tgt,anim=true){
  if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(pos);ctr.target.copy(tgt);tween=null;return}
  tween={from:cam.position.clone(),to:pos,tf:ctr.target.clone(),tt:tgt,t:0}}
@@ -620,7 +626,7 @@ pts.frustumCulled=lines.frustumCulled=false;root.add(pts);root.add(lines);
 function sprayStep(dt){
  const p=prEl.value/100, inten=Math.max(0,Math.min(1,(p-0.08)/0.92));
  const kopf=items.find(i=>i.part==='kopf');
- const show=sprayOn&&!!K&&kopf&&kopf.g.visible&&(!detail||detail.part==='kopf');
+ const show=sprayOn&&!!K&&kopf&&kopf.m.visible&&(!detail||detail.part==='kopf');
  if(!show){pts.visible=lines.visible=false;return}
  pts.visible=lines.visible=show;
  const o=kopf?kopf.g.position.clone().add(TIP):TIP;
@@ -765,19 +771,27 @@ function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!too
   <p class="cl"><b>Angezeigt:</b> ${chOf(slugCur)}</p><p class="cl" id="clOther"></p>`:'<p class="note">Es gibt noch keine andere Version zum Vergleichen.</p>';
   const s2=document.getElementById('cmpSel');if(s2){s2.value=cmpFile||'';s2.onchange=()=>loadCompare(s2.value);
    const lab=()=>{const m=MODELS.find(x=>x.file===s2.value);document.getElementById('clOther').innerHTML='<b>Blau:</b> '+chOf(s2.value)+(m&&/ohne/.test(m.file)!==/ohne/.test(slugCur)?' Unterschied zusätzlich: '+(/ohne/.test(m.file)?'Steckstifte statt Schrauben.':'Schrauben statt Steckstifte.'):'')};lab();s2.addEventListener('change',lab)}}}
-function placeCut(){const s3=sphereOf(items.filter(i=>i.g.visible));if(!s3)return;
+function placeCut(){const s3=sphereOf(items.filter(i=>i.m.visible));if(!s3)return;
  const nC=cutAxis==='laengs'?V(0,1,0):cutAxis==='quer'?V(-1,0,0):V(0,0,-1);let n=V(nC.x,nC.z,-nC.y);if(cutFlip)n.negate();
  const c=n.dot(s3.center)+(cutPos/50-1)*s3.radius*(cutFlip?-1:1);cutPlane.set(n,-c)}
 // Messen
 let mpts=[];const mGroup=new THREE.Group();scene.add(mGroup);
+function mMark(label,pill){const cv=document.createElement('canvas'),x=cv.getContext('2d');const H=96;x.font='700 52px Archivo,system-ui,sans-serif';
+ const W=pill?Math.ceil(x.measureText(label).width)+56:H;cv.width=W;cv.height=H;x.font='700 52px Archivo,system-ui,sans-serif';
+ x.fillStyle='rgba(20,22,26,.92)';x.strokeStyle='#ffffff';x.lineWidth=7;const r=H/2-5;
+ x.beginPath();x.moveTo(5+r,5);x.lineTo(W-5-r,5);x.arc(W-5-r,H/2,r,-Math.PI/2,Math.PI/2);x.lineTo(5+r,H-5);x.arc(5+r,H/2,r,Math.PI/2,Math.PI*1.5);x.closePath();
+ if(!pill){x.fillStyle='#f0702a'}x.fill();x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(String(label),W/2,H/2+3);
+ const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,sizeAttenuation:false}));
+ const k=pill?0.05:0.04;sp.scale.set(k*W/H,k,1);if(pill)sp.center.set(0.5,-0.6);sp.renderOrder=12;return sp}
 function clearMeasure(){mpts=[];while(mGroup.children.length)mGroup.remove(mGroup.children[0])}
 function measOutText(){document.getElementById('measOut').textContent=!mpts.length?'Messen: ersten Punkt antippen':mpts.length===1?'Jetzt den zweiten Punkt antippen':'Abstand: '+mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm'}
 function measureTap(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
- ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.g.visible).map(i=>i.m));if(!hits.length)return;
+ ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.m.visible).map(i=>i.m));if(!hits.length)return;
  if(mpts.length>=2)clearMeasure();mpts.push(hits[0].point.clone());
- const rad=Math.max(0.6,cam.position.distanceTo(ctr.target)*0.005),mm=new THREE.MeshBasicMaterial({color:0xf0702a,depthTest:false});
- const dot=new THREE.Mesh(new THREE.SphereGeometry(rad,16,12),mm);dot.position.copy(mpts[mpts.length-1]);dot.renderOrder=10;mGroup.add(dot);
- if(mpts.length===2){const lg=new THREE.BufferGeometry().setFromPoints(mpts);const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xf0702a,depthTest:false}));ln.renderOrder=10;mGroup.add(ln)}
+ const dot=mMark(mpts.length);dot.position.copy(mpts[mpts.length-1]);mGroup.add(dot);
+ if(mpts.length===2){const lg=new THREE.BufferGeometry().setFromPoints(mpts);
+  const ln=new THREE.Line(lg,new THREE.LineDashedMaterial({color:0xffffff,dashSize:2,gapSize:1.2,depthTest:false,transparent:true}));ln.computeLineDistances();ln.renderOrder=11;mGroup.add(ln);
+  const mid=mMark(mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm',true);mid.position.copy(mpts[0].clone().add(mpts[1]).multiplyScalar(0.5));mGroup.add(mid)}
  measOutText()}
 // Arm und Hand
 function capsule(a,b,r,mt){const d=b.clone().sub(a),L=d.length(),g=new THREE.Group();
