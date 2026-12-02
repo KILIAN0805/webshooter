@@ -36,7 +36,7 @@ und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.
 - Reiter **Drucken**: Druckrechner (Teile auswählen, Gewicht, Zeit und Kosten werden addiert; abhaken, was gedruckt ist; Auswahl nach Filamentfarbe), Einstellungen, Downloads
 - Reiter **Aufbau**: Montageanleitung Schritt für Schritt
 - Teil antippen: Karte oben mit allen Infos und Optionen
-- Notizen liegen in Firebase (Projekt chemie-sync, Pfad `webshooter/notizen`), alle sehen alle Notizen mit Autor
+- Notizen liegen in Firebase (eigenes Projekt webshooter-sync (Realtime Database, europe-west1), Pfad `webshooter/notizen`), alle sehen alle Notizen mit Autor
 - Fotos an Notizen und Tests (werden verkleinert und in `webshooter/bilder` gespeichert)
 - Testprotokoll pro Version (`webshooter/tests`), Übersicht über alle Versionen
 - Abhaken im Druckrechner für alle gleich (`webshooter/gedruckt`)

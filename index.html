@@ -885,7 +885,7 @@ setTab(tab);syncSet();
 
 
 // ---- Gemeinsame Notizen (Firebase Realtime Database, wie Chemie-Lernseite)
-const FB_URL='https://chemie-sync-b1a5f-default-rtdb.europe-west1.firebasedatabase.app';
+const FB_URL='https://webshooter-sync-default-rtdb.europe-west1.firebasedatabase.app';
 const NB={all:{},es:null,ok:null,model:null};
 const nKey=()=>(slugCur||'x').replace(/[^a-z0-9-]/gi,'_');
 const nUrl=path=>FB_URL+'/webshooter/notizen/'+nKey()+(path?'/'+path:'')+'.json';
