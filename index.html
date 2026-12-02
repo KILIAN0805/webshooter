@@ -64,6 +64,15 @@ li.off .nm{color:var(--mut);text-decoration:line-through}
 .load .row{margin-top:8px}
 select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Archivo,sans-serif;padding:0 10px;margin-bottom:8px}
 input[type=file]{display:none}
+.dl{display:flex;flex-direction:column;gap:8px}.dl h2{margin:0}
+.dl .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.dl .big{background:var(--acc);border-color:var(--acc);color:#1a0d05}
+#dlList li{grid-template-columns:minmax(0,1fr);gap:6px;padding:8px 12px;cursor:default}
+#dlList li:hover{background:transparent}
+#dlList .tn{font-size:14px;line-height:1.25}#dlList .tn span{color:var(--mut)}
+#dlList .fm{display:flex;flex-wrap:wrap;gap:6px}
+#dlList .fm a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px;display:inline-flex;align-items:center;font:600 12px Archivo,sans-serif;color:var(--ink);text-decoration:none}
+#dlList .fm a:hover{border-color:var(--acc);color:var(--acc)}
 button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(max-width:560px){.wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:clamp(640px,100dvh,940px)}aside{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -111,6 +120,14 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
       <button class="btn" id="anim">Animation abspielen</button>
     </div>
     <p class="note">Das Sprühbild ist eine Veranschaulichung. Die echte Pumpe gibt pro Druck einen Sprühstoß ab, sobald der Kopf weit genug eingedrückt ist. Flasche und Sprühkopf sind nur Platzhalter und werden nicht gedruckt.</p>
+    <div class="dl" id="dl" hidden>
+      <h2>Downloads</h2>
+      <a class="btn big" id="dlZip" download>Alle Dateien als ZIP</a>
+      <a class="btn" id="dlAsm" download>Zusammenbau (STEP)</a>
+      <ul id="dlList"></ul>
+      <p class="note" id="dlNote"></p>
+      <p class="note">STL oder 3MF für den Slicer, STEP für CAD wie Shapr3D, OBJ für andere 3D-Programme.</p>
+    </div>
     <div class="load">
       <h2>Eigene Datei öffnen</h2>
       <div class="row">
@@ -230,7 +247,7 @@ function collect(obj,file,yup){const out=[];obj.updateMatrixWorld(true);
  obj.traverse(o=>{if(o.isMesh&&o.geometry){const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
   if(yup)g.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI/2));if(!g.attributes.normal)g.computeVertexNormals();
   out.push({name:o.name||file.replace(/\.[^.]+$/,''),file,geo:g})}});return out}
-function openFiles(files){files=[...files];if(!files.length)return;
+function openFiles(files){files=[...files];if(!files.length)return;showDownloads(null);
  const js=files.find(f=>f.name.toLowerCase().endsWith('.json'));
  const note=document.getElementById('srcNote');note.textContent='Lade …';
  if(js){js.text().then(t=>{const D=JSON.parse(t);if(!D.geo||!D.k)throw 0;loadPackage(D,js.name.replace(/\.json$/i,''))})
@@ -255,12 +272,27 @@ function natural(a,b){return a.name.localeCompare(b.name,'de',{numeric:true})}
 function fillPicker(list){MODELS=list.sort(natural);
  pickEl.innerHTML='';for(const m of MODELS){const o=document.createElement('option');o.value=m.file;o.textContent=m.name;pickEl.append(o)}
  pickEl.hidden=!MODELS.length}
+const mb=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+function showDownloads(file){const box=document.getElementById('dl');box.hidden=true;if(!file)return;
+ const slug=file.split('/').pop().replace(/\.[^.]+$/,'');const base=new URL('downloads/'+slug+'/',location.href);
+ fetch(new URL('dateien.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(M=>{
+  const u=p=>new URL(p,base).href;
+  const z=document.getElementById('dlZip');z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')';
+  const a=document.getElementById('dlAsm');a.href=u(M.zusammenbau);a.setAttribute('download',slug+'_Zusammenbau.step');a.textContent='Zusammenbau (STEP, '+mb(M.zusammenbau_groesse||0)+')';
+  const ul=document.getElementById('dlList');ul.innerHTML='';
+  for(const t of M.teile){const li=document.createElement('li');const tn=document.createElement('div');tn.className='tn';
+   tn.textContent=t.name+' ';const c=document.createElement('span');c.textContent=t.anzahl+'×';tn.append(c);
+   const fm=document.createElement('div');fm.className='fm';
+   for(const f of ['stl','3mf','step','obj']){if(!t.dateien[f])continue;const l=document.createElement('a');l.href=u(t.dateien[f]);
+    l.setAttribute('download',t.dateien[f].split('/').pop());l.textContent=f.toUpperCase()+(t.groesse?' · '+mb(t.groesse[f]):'');fm.append(l)}
+   li.append(tn,fm);ul.append(li)}
+  document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false}).catch(()=>{})}
 function openModel(m){const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
  const ld=document.getElementById('loading');
  return fetch(m.file,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return m.file.toLowerCase().endsWith('.json')?r.json():r.blob()})
   .then(d=>{if(ld)ld.remove();
    if(d instanceof Blob){const f=new File([d],m.file.split('/').pop());return fileToMeshes(f).then(ms=>loadMeshes(ms,m.name))}
-   if(!d.geo||!d.k)throw 0;loadPackage(d,m.name)})
+   if(!d.geo||!d.k)throw 0;loadPackage(d,m.name);showDownloads(m.file)})
   .catch(()=>{note.textContent=m.name+' konnte nicht geladen werden.';if(ld)ld.textContent='Modell konnte nicht geladen werden.'})}
 pickEl.onchange=()=>{const m=MODELS.find(x=>x.file===pickEl.value);if(m){openModel(m);try{history.replaceState(null,'','#'+m.file.split('/').pop().replace(/\.[^.]+$/,''))}catch(e){}}};
 listFromGitHub().catch(()=>listFromManifest()).catch(()=>[{name:'Webshooter MK1 ohne Schrauben',file:'modelle/webshooter-mk1-ohne-schrauben.json'},{name:'Webshooter MK1 mit Schrauben',file:'modelle/webshooter-mk1-mit-schrauben.json'}])

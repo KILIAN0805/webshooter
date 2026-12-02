@@ -1,0 +1,138 @@
+{
+ "titel": "Webshooter MK1 ohne Schrauben",
+ "teile": [
+  {
+   "name": "Oberschale / Halterung",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk1-druckteile/01_Oberschale_Halterung.stl",
+    "step": "../mk1-druckteile/01_Oberschale_Halterung.step",
+    "3mf": "../mk1-druckteile/01_Oberschale_Halterung.3mf",
+    "obj": "../mk1-druckteile/01_Oberschale_Halterung.obj"
+   },
+   "groesse": {
+    "stl": 1090984,
+    "step": 1170319,
+    "3mf": 357848,
+    "obj": 804162
+   }
+  },
+  {
+   "name": "Schieber",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk1-druckteile/02_Schieber.stl",
+    "step": "../mk1-druckteile/02_Schieber.step",
+    "3mf": "../mk1-druckteile/02_Schieber.3mf",
+    "obj": "../mk1-druckteile/02_Schieber.obj"
+   },
+   "groesse": {
+    "stl": 576284,
+    "step": 125306,
+    "3mf": 158609,
+    "obj": 416049
+   }
+  },
+  {
+   "name": "Abzug (Zunge)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk1-druckteile/03_Abzug.stl",
+    "step": "../mk1-druckteile/03_Abzug.step",
+    "3mf": "../mk1-druckteile/03_Abzug.3mf",
+    "obj": "../mk1-druckteile/03_Abzug.obj"
+   },
+   "groesse": {
+    "stl": 3770934,
+    "step": 583236,
+    "3mf": 1282023,
+    "obj": 2876249
+   }
+  },
+  {
+   "name": "Lasche",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "../mk1-druckteile/04_Lasche.stl",
+    "step": "../mk1-druckteile/04_Lasche.step",
+    "3mf": "../mk1-druckteile/04_Lasche.3mf",
+    "obj": "../mk1-druckteile/04_Lasche.obj"
+   },
+   "groesse": {
+    "stl": 77084,
+    "step": 39054,
+    "3mf": 17148,
+    "obj": 48842
+   }
+  },
+  {
+   "name": "Haube",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk1-druckteile/05_Haube.stl",
+    "step": "../mk1-druckteile/05_Haube.step",
+    "3mf": "../mk1-druckteile/05_Haube.3mf",
+    "obj": "../mk1-druckteile/05_Haube.obj"
+   },
+   "groesse": {
+    "stl": 735934,
+    "step": 474390,
+    "3mf": 224313,
+    "obj": 526677
+   }
+  },
+  {
+   "name": "Unterschale",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "../mk1-druckteile/06_Unterschale.stl",
+    "step": "../mk1-druckteile/06_Unterschale.step",
+    "3mf": "../mk1-druckteile/06_Unterschale.3mf",
+    "obj": "../mk1-druckteile/06_Unterschale.obj"
+   },
+   "groesse": {
+    "stl": 265684,
+    "step": 794140,
+    "3mf": 94507,
+    "obj": 191839
+   }
+  },
+  {
+   "name": "Steckstift 8 mm (Achse + Lasche hinten)",
+   "anzahl": 4,
+   "dateien": {
+    "stl": "07_Steckstift_8mm.stl",
+    "step": "07_Steckstift_8mm.step",
+    "3mf": "07_Steckstift_8mm.3mf",
+    "obj": "07_Steckstift_8mm.obj"
+   },
+   "groesse": {
+    "stl": 380284,
+    "step": 33098,
+    "3mf": 125792,
+    "obj": 259085
+   }
+  },
+  {
+   "name": "Steckstift 5 mm (Lasche vorne)",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "08_Steckstift_5mm.stl",
+    "step": "08_Steckstift_5mm.step",
+    "3mf": "08_Steckstift_5mm.3mf",
+    "obj": "08_Steckstift_5mm.obj"
+   },
+   "groesse": {
+    "stl": 380284,
+    "step": 33066,
+    "3mf": 125781,
+    "obj": 259084
+   }
+  }
+ ],
+ "hinweis": "Keine Schrauben nötig, Steckstifte liegend auf der flachen Seite drucken. Scharnierstift: 1,75-mm-Filament, ca. 11 cm (109 mm), Enden leicht platt drücken.",
+ "zusammenbau": "00_Zusammenbau.step",
+ "zip": "webshooter-mk1-ohne-schrauben_alle_Dateien.zip",
+ "zip_groesse": 7899324,
+ "zusammenbau_groesse": 3552260
+}

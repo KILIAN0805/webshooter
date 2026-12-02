@@ -18,3 +18,11 @@ Direkt-Link zu einem Modell: `…/webshooter/#webshooter-mk1-ohne-schrauben`
 - **ohne Schrauben:** gedruckte Steckstifte (4× 8 mm, 2× 5 mm, Schaft 3,0 mm), von der Haube gegen Herausrutschen gesichert
 - beide: Scharnierstift der Unterschale = 1,75-mm-Filament, ca. 11 cm lang, Enden leicht platt drücken
 - Düse gemessen: Umfang 2,5 cm → 8 mm Durchmesser
+
+## Downloads
+Unter der Teileliste auf der Seite: alle Druckteile der gewählten Version als STL, 3MF, STEP und OBJ, der Zusammenbau als STEP und alles zusammen als ZIP.
+Dateien liegen in `downloads/<modellname>/` (gemeinsame MK1-Druckteile in `downloads/mk1-druckteile/`), beschrieben in `dateien.json`.
+
+## Quellcode
+`quellcode/` enthält die CadQuery-Skripte: `webshooter_mk1.py` (Modell, alle Maße oben als Parameter),
+`export_mk1.py` (Pakete für die 3D-Ansicht), `make_downloads.py` (Download-Dateien).
