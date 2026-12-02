@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121315);--ink:light-dark(#17181a,#ececea);--mut:light-dark(#62656b,#9a9da3);
 --line:light-dark(#dcdcd8,#2a2c30);--card:light-dark(#ffffff,#1a1b1e);--acc:#f0702a;--stage:#16171a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-.stage.blackbg{background:radial-gradient(120% 90% at 50% 35%,#f2f2f0 0%,#cfd0d2 60%,#a9abaf 100%)}
+.stage.blackbg{background:radial-gradient(120% 90% at 50% 35%,#5c5f65 0%,#46494e 55%,#36383c 100%)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,30vw,340px);height:clamp(520px,100vh,1100px)}
@@ -61,6 +61,7 @@ li.off .nm{color:var(--mut);text-decoration:line-through}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font:600 14px Archivo,sans-serif;cursor:pointer}
 .btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .note{font-size:13px;color:var(--mut)}
+.btn:disabled{opacity:.45;cursor:default}
 .mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:30px;padding:0 12px;font:600 13px Archivo,sans-serif;cursor:pointer}
 .mini[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
@@ -261,7 +262,7 @@ function afterLoad(label,first,custom){
  document.getElementById('srcNote').textContent='Angezeigt: '+label+'.';
  document.getElementById('pressCtl').hidden=!K;document.getElementById('flip').hidden=!custom;
 
- prEl.value=0;exEl.value=0;buildList();select(first);update();setView('iso',false)}
+ prEl.value=0;exEl.value=0;buildList();select(null);update();setView('iso',false)}
 const PAL=[0xf0702a,0x8d939c,0x3d6fd8,0x2e9e6b,0xd8b23d,0xb0506d,0x5ab4c4,0xcfd4db];
 function loadMeshes(list,label){clearAll();K=null;
  PARTS=list.map((m,i)=>({id:'f'+i,grp:'E',name:m.name,count:'1×',col:PAL[i%PAL.length],ord:(i%5)*0.6,txt:['Importiert aus '+m.file+'.'],print:'–'}));
@@ -396,7 +397,9 @@ function buildList(){const box=document.getElementById('list');
   let lt=0;li.onclick=()=>{const n=performance.now();if(n-lt<500){lt=0;openDetail(id)}else{lt=n;select(id)}};li.ondblclick=e=>{e.preventDefault()};li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}};
   li.querySelector('button').onclick=e=>{e.stopPropagation();hidden.has(id)?hidden.delete(id):hidden.add(id);li.classList.toggle('off',hidden.has(id));e.currentTarget.innerHTML=hidden.has(id)?EYEOFF:EYE;update()};});}
 function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.classList.toggle('sel',li.dataset.id===id));
- const p=byId[id];const info=document.getElementById('info');info.innerHTML='';
+ const info=document.getElementById('info');info.innerHTML='';document.getElementById('detail').disabled=!id;
+ if(!id||!byId[id]){const q=document.createElement('p');q.className='note';q.textContent='Tippe ein Teil im Modell oder in der Liste an, um es auszuwählen.';info.append(q);update();return}
+ const p=byId[id];
  const h=document.createElement('h3');h.textContent=p.name;info.append(h);
  const m=document.createElement('div');m.className='meta';m.textContent=`Anzahl ${p.count} · Druck: ${p.print}`;info.append(m);
  for(const t of p.txt){const q=document.createElement('p');q.textContent=t;info.append(q)}
