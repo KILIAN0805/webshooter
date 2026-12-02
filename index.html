@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Webshooter Explosionsansicht</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: Werkstatt-Datenblatt, ruhig und präzise
    IDEA: Explosionszeichnung aus einer Montageanleitung, aber live
@@ -99,7 +99,99 @@ input[type=file]{display:none}
 #dlList .fm a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px;display:inline-flex;align-items:center;font:600 12px Archivo,sans-serif;color:var(--ink);text-decoration:none}
 #dlList .fm a:hover{border-color:var(--acc);color:var(--acc)}
 button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(max-width:560px){.wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:clamp(640px,100dvh,940px)}aside{border-left:0;border-top:1px solid var(--line)}}
+/* Touch zuerst: alles min. 44 px */
+.mini{min-height:40px}.seg button{min-height:44px}li{min-height:48px}.views button{min-height:44px}
+.modelbar select{margin-bottom:4px}
+.tabs{position:sticky;top:-16px;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:0 -2px}
+.tabs button{min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#1a0d05}
+.tab{display:flex;flex-direction:column;gap:6px}.tab[hidden]{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:1 1 calc(50% - 8px);min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.chips.three button{flex:1 1 0}
+.chips button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--ink)}
+.toolPanel{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:10px}
+.toolPanel[hidden]{display:none}
+.toolPanel .seg{grid-template-columns:repeat(3,1fr)}.toolPanel .seg.two{grid-template-columns:1fr 1fr}
+.measOut{position:absolute;left:14px;bottom:14px;background:rgba(20,21,24,.88);color:#fff;border-radius:12px;padding:10px 14px;font:600 15px Archivo,sans-serif;max-width:calc(100% - 28px)}
+.measOut[hidden]{display:none}
+.sum{position:sticky;top:44px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sum div{display:flex;flex-direction:column}.sum b{font-size:19px;white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
+.sum .cap{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.calc li{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:4px 6px;cursor:pointer}
+.calc li:hover{background:transparent}
+.calc .ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;margin-left:8px}
+.calc li.on .ck{background:var(--acc);border-color:var(--acc);color:#1a0d05}
+.calc .ci b{display:block;font-size:14px;font-weight:600;line-height:1.25}.calc .ci span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.calc .done{width:auto;min-width:64px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mut);font:600 12px Archivo,sans-serif;padding:0 8px}
+.calc .done.full{border-color:#2e9e6b;color:#2e9e6b}
+.numrow{display:flex;align-items:center;gap:10px}.numrow input{width:110px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 16px Archivo,sans-serif;padding:0 10px}
+.numrow span{color:var(--mut);font-size:14px}
+.notes{display:flex;flex-direction:column;gap:4px;margin-top:8px}.notes label{font-size:13px;font-weight:600;color:var(--mut)}
+.notes textarea{min-height:76px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:15px/1.4 Archivo,sans-serif;padding:8px 10px;resize:vertical}
+.pcard{position:relative;background:var(--card);border:1px solid var(--acc);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.pcard[hidden],.pcard>.btn{display:none}
+.ptop{display:flex;align-items:center;gap:8px}.ptop h3{margin:0;font-size:19px;flex:1}
+.ptop .x{width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer;margin:-6px -8px -6px 0}
+.pcard .meta{color:var(--mut);font-size:13px;margin:2px 0 10px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.pstats div{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:6px 8px}
+.pstats b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.pstats span{font-size:11px;color:var(--mut)}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.abtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 11px Archivo,sans-serif;cursor:pointer;padding:4px}
+.abtn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.more{margin-top:10px}.more>summary{min-height:40px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer;color:var(--mut)}
+.more p{font-size:14px;margin:0 0 6px}
+.nbc{margin-left:auto;margin-right:10px;background:var(--acc);color:#1a0d05;border-radius:999px;font-size:12px;padding:0 8px;line-height:20px}
+.nbc:empty{display:none}
+.nbwrap{margin-top:12px}.nbh{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.nbs{display:flex;flex-direction:column;gap:10px}
+.nb{position:relative;background:#fff6b3;color:#2b2618;border-radius:4px 4px 10px 4px;padding:16px 14px 10px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 6px 14px rgba(0,0,0,.12);
+ background-image:repeating-linear-gradient(to bottom,transparent 0 27px,rgba(80,110,160,.28) 27px 28px);background-position:0 12px;cursor:default}
+.nb::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;background:#f1d95c;border-radius:4px 4px 0 0}
+.nbt{margin:0;font:600 21px/28px Caveat,cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+.nb footer{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:6px;font:12px Archivo,sans-serif;color:#6b5f3a}
+.nb footer b{color:#2b2618}
+.nbx{margin-left:auto;min-height:36px;border:0;background:transparent;color:#8a5a1a;font:600 12px Archivo,sans-serif;cursor:pointer;padding:0 4px}
+#nbAll .nb{cursor:pointer}#nbAll{display:flex;flex-direction:column;gap:10px}
+.nbform{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.nbform textarea{min-height:84px;border:1px solid #e3cf6a;border-radius:8px;background:#fffbe0;color:#2b2618;font:600 20px/26px Caveat,cursive;padding:8px 10px;resize:vertical}
+.nbform input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
+.nbb{display:inline-block;margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:#f1d95c;color:#2b2618;font:700 11px/18px Archivo,sans-serif;text-align:center;padding:0 5px;vertical-align:1px}
+.nbme{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stepcard{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.stepcard .prog{display:flex;gap:4px}.stepcard .prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.stepcard .prog i.on{background:var(--acc)}
+.stepcard h3{margin:0;font-size:22px;line-height:1.15}.stepcard .k{font-size:13px;color:var(--mut);font-weight:600}
+.stepcard p{margin:0;font-size:15px}
+.stepcard .nav{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.stepcard .nav button{min-height:52px;font-size:16px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#1a0d05}
+.stepcard ul{border:0;background:transparent}.stepcard li{min-height:0;border:0;padding:2px 0;display:block;cursor:default;font-size:14px;color:var(--mut)}
+
+/* ---------- Design: ruhige Karten, klare Hierarchie ---------- */
+:root{--bg:light-dark(#eef0f2,#0f1012);--card:light-dark(#ffffff,#1a1b1e);--line:light-dark(#e1e3e6,#2a2c30)}
+aside{background:var(--bg);gap:10px;padding:16px 14px 28px}
+.head h1{font-size:26px}.head p{font-size:13px}
+.sec{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:0 14px}
+.sec>summary{min-height:50px;font-size:15px}
+.sec .body{gap:12px;padding:2px 0 14px}
+.tab>.note{padding:4px 6px}
+h2{font-size:12px;letter-spacing:.01em}
+.sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swb{width:40px;height:40px;border-radius:50%;background:var(--c);border:2px solid light-dark(rgba(0,0,0,.12),rgba(255,255,255,.18));cursor:pointer;padding:0}
+.swb[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.swo{min-height:40px;border-radius:20px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Archivo,sans-serif;cursor:pointer}
+.swo[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.dotc{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.chips small{color:var(--mut);font-weight:400;margin-left:2px}
+.cl{font-size:13px;margin:0}
+#cmpSel{margin:0}
+.big2{min-height:52px;font-size:16px}
+ul{border-radius:14px}
+.calc{background:var(--card)}
+#pick{font-size:15px}
+@media(max-width:560px){.head p,#srcNote{display:none}.head h1{font-size:22px}aside{gap:8px;padding-top:12px}
+.wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:clamp(640px,100dvh,940px)}aside{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -110,53 +202,55 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
     <button class="back" id="back" hidden>Zurück zur Gesamtansicht</button>
     <div class="drop" id="drop">Datei hier ablegen</div>
     <button class="dlbtn" id="detDl" hidden>Herunterladen</button>
+    <div class="measOut" id="measOut" hidden></div>
   </div>
   <aside>
-    <div class="head"><h1>Webshooter</h1><p>Ziehen zum Drehen, scrollen oder zwei Finger zum Zoomen. Doppelklick auf ein Teil öffnet die Detailansicht.</p></div>
-    <details class="sec" data-k="modell" open><summary>Modell</summary><div class="body">
-      <select id="pick" aria-label="Modell auswählen"></select>
-      <p class="note" id="srcNote"></p>
-    </div></details>
+    <div class="head"><h1>Webshooter</h1><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
+    <div class="modelbar"><select id="pick" aria-label="Modell auswählen"></select><p class="note" id="srcNote"></p></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="ansehen" aria-selected="true">Ansehen</button>
+      <button role="tab" data-tab="drucken" aria-selected="false">Drucken</button>
+      <button role="tab" data-tab="aufbau" aria-selected="false">Aufbau</button>
+    </div>
+
+    <section class="pcard" id="pcard" hidden aria-live="polite"><div id="info"></div>
+      <button class="btn" id="detail" hidden>Teil genau ansehen</button><button class="btn" id="iso" hidden aria-pressed="false">Nur Auswahl zeigen</button></section>
+    <div class="tab" data-tab="ansehen">
     <details class="sec" data-k="ansicht" open><summary>Ansicht und Bewegung</summary><div class="body">
-    <div class="views">
-      <button data-v="iso">Schräg</button><button data-v="side">Seite</button>
-      <button data-v="front">Vorne</button><button data-v="top">Oben</button><button data-v="bottom">Unten</button>
-    </div>
-    <div class="ctl">
-      <label for="ex">Explosion <span id="exv">0 %</span></label>
-      <input id="ex" type="range" min="0" max="250" value="0">
-    </div>
-    <div><h2 style="margin:0 0 6px">Farbe des Modells</h2>
-    <div class="seg" role="group" aria-label="Farbe des Modells">
-      <button id="colOrig" aria-pressed="true">Original</button>
-      <button id="colBlack" aria-pressed="false">Alles schwarz</button>
-    </div></div>
-    <div class="seg" role="group" aria-label="Aufteilung">
-      <button id="mI" aria-pressed="true">Einzelteile</button>
-      <button id="mG" aria-pressed="false">Baugruppen</button>
-    </div>
-    <div class="ctl" id="pressCtl">
-      <div class="lbl"><label for="pr">Abzug drücken <span id="prv">0 mm</span></label><button class="mini" id="sprayBtn" aria-pressed="true">Spray an</button></div>
-      <input id="pr" type="range" min="0" max="100" value="0">
-      <div class="note" id="spr" aria-live="polite"></div>
-    </div>
-    <button class="btn" id="anim">Animation abspielen</button>
+      <div class="views">
+        <button data-v="iso">Schräg</button><button data-v="side">Seite</button>
+        <button data-v="front">Vorne</button><button data-v="top">Oben</button><button data-v="bottom">Unten</button>
+      </div>
+      <div class="ctl"><label for="ex">Explosion <span id="exv">0 %</span></label><input id="ex" type="range" min="0" max="250" value="0"></div>
+      <div class="ctl" id="pressCtl">
+        <div class="lbl"><label for="pr">Abzug drücken <span id="prv">0 mm</span></label><button class="mini" id="sprayBtn" aria-pressed="true">Spray an</button></div>
+        <input id="pr" type="range" min="0" max="100" value="0">
+        <div class="note" id="spr" aria-live="polite"></div>
+      </div>
+      <div class="seg" role="group" aria-label="Aufteilung"><button id="mI" aria-pressed="true">Einzelteile</button><button id="mG" aria-pressed="false">Baugruppen</button></div>
+      <button class="btn" id="anim">Animation abspielen</button>
+    </div></details>
+    <details class="sec" data-k="farben" open><summary>Farben</summary><div class="body">
+      <div><h2>Alle Teile einfärben</h2><div class="sw" id="swAll"></div></div>
+      <div><h2>Nur eine Farbe zeigen</h2><div class="chips" id="colFilter"></div></div>
+      <p class="note">Einzelne Teile färbst du unter „Teile“: Teil antippen, dann Farbe wählen.</p>
+    </div></details>
+    <details class="sec" data-k="werkzeuge" open><summary>Werkzeuge</summary><div class="body">
+      <div class="chips" id="toolChips">
+        <button data-tool="schnitt" aria-pressed="false">Schnitt</button>
+        <button data-tool="mess" aria-pressed="false">Messen</button>
+        <button data-tool="arm" aria-pressed="false">Arm und Hand</button>
+        <button data-tool="vergleich" aria-pressed="false">Vergleichen</button>
+      </div>
+      <div id="toolPanel" class="toolPanel" hidden></div>
     </div></details>
     <details class="sec" data-k="teile" open><summary>Teile</summary><div class="body">
       <div id="list"></div>
-      <div class="info" id="info"></div>
-      <div class="row">
-        <button class="btn" id="detail">Teil genau ansehen</button>
-        <button class="btn" id="iso" aria-pressed="false">Nur Auswahl zeigen</button>
-      </div>
-      <p class="note">Das Sprühbild ist eine Veranschaulichung. Die echte Pumpe gibt pro Druck einen Sprühstoß ab, sobald der Kopf weit genug eingedrückt ist. Flasche und Sprühkopf sind nur Platzhalter und werden nicht gedruckt.</p>
+      <p class="note">Teil antippen: oben erscheinen alle Infos und Optionen dazu. Zweimal tippen öffnet es groß.</p>
     </div></details>
-    <details class="sec dl" data-k="downloads" id="dl" open hidden><summary>Downloads</summary><div class="body">
-      <a class="btn big" id="dlZip" download>Alle Dateien als ZIP</a>
-      <a class="btn" id="dlAsm" download>Zusammenbau (STEP)</a>
-      <ul id="dlList"></ul>
-      <p class="note" id="dlNote"></p>
-      <p class="note">Auf den Namen tippen öffnet das Teil in der Detailansicht. STL oder 3MF für den Slicer, STEP für CAD wie Shapr3D, OBJ für andere 3D-Programme.</p>
+    <details class="sec" data-k="notizen" open><summary>Notizen <span class="nbc" id="nbCount"></span></summary><div class="body">
+      <div id="nbAll"></div>
+      <div class="nbme" id="nbMe"></div>
     </div></details>
     <details class="sec" data-k="eigene"><summary>Eigene Datei öffnen</summary><div class="body">
       <div class="row">
@@ -164,8 +258,37 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
         <input id="file" type="file" multiple accept=".json,.stl,.obj,.glb,.gltf">
         <button class="btn" id="flip" hidden>Um 90° kippen</button>
       </div>
-      <p class="note">Neue Modelle legst du einfach in den Ordner „modelle“ im GitHub-Repo, dann erscheinen sie oben in der Auswahl. Webshooter-Pakete (.json) von Claude laufen mit allen Funktionen. Eigene Teile als STL, OBJ oder GLB, gern mehrere auf einmal (zum Beispiel jedes Teil einzeln aus Shapr3D exportiert): Dann gehen Explosion, Detailansicht und Ausblenden, aber kein Abzug. Du kannst Dateien auch aufs Bild ziehen.</p>
+      <p class="note">Neue Modelle kommen in den Ordner „modelle“ im GitHub-Repo und erscheinen dann oben in der Auswahl. Eigene Teile gehen als STL, OBJ oder GLB, gern mehrere auf einmal. Damit funktionieren Explosion, Detailansicht und Ausblenden, aber kein Abzug.</p>
     </div></details>
+    <p class="note">Das Sprühbild ist eine Veranschaulichung: Die echte Pumpe gibt pro Druck einen Sprühstoß ab. Flasche und Sprühkopf sind Platzhalter.</p>
+    </div>
+
+    <div class="tab" data-tab="drucken" hidden>
+    <details class="sec" data-k="rechner" open><summary>Druckrechner</summary><div class="body">
+      <div class="sum" id="sum" aria-live="polite"></div>
+      <div class="chips three"><button id="selAll">Alle</button><button id="selOpen">Noch offen</button><button id="selNone">Keine</button></div>
+      <div id="calcCol"></div>
+      <ul id="calcList" class="calc"></ul>
+      <p class="note">Antippen wählt Teile für die Summe aus. Mit dem Knopf rechts hakst du ab, was schon gedruckt ist. Alle Werte sind Schätzungen aus dem echten Volumen, die genaue Zeit zeigt dein Slicer.</p>
+    </div></details>
+    <details class="sec" data-k="druckset"><summary>Einstellungen</summary><div class="body">
+      <div><h2>Material</h2><div class="seg"><button id="matPETG" aria-pressed="true">PETG</button><button id="matPLA" aria-pressed="false">PLA</button></div></div>
+      <div><h2>Tempo</h2><div class="seg"><button id="spdN" aria-pressed="true">Normal</button><button id="spdF" aria-pressed="false">Schnell</button></div></div>
+      <div class="ctl"><label for="inf">Infill <span id="infv">20 %</span></label><input id="inf" type="range" min="10" max="60" step="5" value="20"></div>
+      <div class="ctl"><label for="eur">Filamentpreis</label><div class="numrow"><input id="eur" type="number" inputmode="decimal" min="5" max="80" step="1" value="22"><span>€ pro kg</span></div></div>
+    </div></details>
+    <details class="sec dl" data-k="downloads" id="dl" open hidden><summary>Downloads</summary><div class="body">
+      <a class="btn big" id="dlZip" download>Alle Dateien als ZIP</a>
+      <a class="btn" id="dlAsm" download>Zusammenbau (STEP)</a>
+      <ul id="dlList"></ul>
+      <p class="note" id="dlNote"></p>
+      <p class="note">Namen antippen öffnet das Teil groß. STL oder 3MF für den Slicer, STEP für CAD wie Shapr3D, OBJ für andere Programme.</p>
+    </div></details>
+    </div>
+
+    <div class="tab" data-tab="aufbau" hidden>
+      <div class="stepcard" id="stepCard"></div>
+    </div>
   </aside>
 </div>
 <div class="modal" id="modal" hidden>
@@ -204,7 +327,8 @@ let PARTS=BASE.slice();let byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.localClippingEnabled=true;
+const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);let tool=null,step=null,stepT=1,stepPress=0,DRUCK=null,slugCur='';
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(32,1,1,60000);
@@ -215,7 +339,7 @@ const d1=new THREE.DirectionalLight(0xffffff,1.25);d1.position.set(-200,300,250)
 const d2=new THREE.DirectionalLight(0xffd9c2,0.45);d2.position.set(260,80,-220);scene.add(d2);
 const d3=new THREE.DirectionalLight(0xc8d6ff,0.35);d3.position.set(0,-250,0);scene.add(d3);
 const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
-let blackModel=false;
+let blackModel=false,COLMAP={},colFilter=null;
 const items=[];let K=null, sel=null, isolate=false, mode='I', detail=null, sprayOn=true;
 const imp=new THREE.Group();root.add(imp);
 const hidden=new Set();
@@ -223,22 +347,22 @@ function b64(s,T){const bin=atob(s);const u=new Uint8Array(bin.length);for(let i
 function geo(g){const q=b64(g.p,Int16Array),n=b64(g.n,Int8Array),i=b64(g.i,Uint32Array);
  const P=new Float32Array(q.length),N=new Float32Array(n.length);for(let k=0;k<q.length;k++)P[k]=q[k]*0.005;for(let k=0;k<n.length;k++)N[k]=n[k]/127;
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setIndex(new THREE.BufferAttribute(i,1));return G}
-function paint(it){const c=byId[it.part]?byId[it.part].col:0x888888;const mt=it.m.material;
- if(blackModel){const glassy=c===BOT,steel=c===STEEL;mt.color.setHex(glassy?0x2a2b2e:steel?0x1c1d20:0x161718).convertSRGBToLinear();
-  mt.roughness=steel?0.35:glassy?0.25:0.5;mt.metalness=steel?0.7:0.05}
- else{mt.color.setHex(c).convertSRGBToLinear();mt.roughness=c===STEEL?0.3:c===BOT?0.2:0.42;mt.metalness=c===STEEL?0.85:0.05}}
+function colorOf(id){return (COLMAP&&COLMAP[id]!=null)?COLMAP[id]:(byId[id]?byId[id].col:0x888888)}
+function paint(it){const base=byId[it.part]?byId[it.part].col:0x888888;const c=colorOf(it.part);const mt=it.m.material;
+ const steel=base===STEEL&&c===STEEL,glassy=base===BOT&&c===BOT;mt.color.setHex(c).convertSRGBToLinear();
+ mt.roughness=steel?0.3:glassy?0.2:0.42;mt.metalness=steel?0.85:(c===0xcfd4db?0.6:0.05)}
 function mat(c,id){const steel=c===STEEL,bot=c===BOT;
- return new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:steel?0.3:bot?0.2:0.42,metalness:steel?0.85:0.05,transparent:true,opacity:bot?0.8:1,side:THREE.DoubleSide})}
+ return new THREE.MeshStandardMaterial({clippingPlanes:tool==='schnitt'?[cutPlane]:null,color:new THREE.Color(c).convertSRGBToLinear(),roughness:steel?0.3:bot?0.2:0.42,metalness:steel?0.85:0.05,transparent:true,opacity:bot?0.8:1,side:THREE.DoubleSide})}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function add(part,G,parent,o){const m=new THREE.Mesh(G,mat(byId[part].col));m.userData.part=part;
  const g=new THREE.Group();g.add(m);(parent||root).add(g);
- const it=Object.assign({part,g,m,base:V(0,0,0),eI:V(0,0,0),eG:V(0,0,0),rz:0},o);if(blackModel)paint(it);
+ const it=Object.assign({part,g,m,base:V(0,0,0),eI:V(0,0,0),eG:V(0,0,0),rz:0},o);paint(it);
  if(it.rz)g.rotation.z=it.rz; items.push(it);return it}
 let abz, sch;
 function clearAll(){for(const it of items)it.g.parent.remove(it.g);items.length=0;hidden.clear();detail=null;sel=null;
  document.getElementById('back').hidden=true;imp.rotation.set(0,0,0);for(let i=0;i<NP;i++)sp.l[i]=0}
 function loadPackage(D,label){clearAll();PARTS=BASE.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
- K=D.k;const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);
+ K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);
  add('halter',G.halter,null,{});
  add('unter',G.unter,null,{eI:V(0,-10,-62),eG:V(0,-10,-62)});
  add('haube',G.haube,null,{eI:V(0,0,85),eG:V(0,0,85)});
@@ -262,9 +386,9 @@ function afterLoad(label,first,custom){
  document.getElementById('srcNote').textContent='Angezeigt: '+label+'.';
  document.getElementById('pressCtl').hidden=!K;document.getElementById('flip').hidden=!custom;
 
- prEl.value=0;exEl.value=0;buildList();select(null);update();setView('iso',false)}
+ prEl.value=0;exEl.value=0;step=null;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null;cmpFile=null}if(tool==='vergleich')setTool('vergleich');buildList();select(null);recolor();applyTools();listenNotes();refreshNotes();update();setView('iso',false);renderCalc();renderSteps()}
 const PAL=[0xf0702a,0x8d939c,0x3d6fd8,0x2e9e6b,0xd8b23d,0xb0506d,0x5ab4c4,0xcfd4db];
-function loadMeshes(list,label){clearAll();K=null;
+function loadMeshes(list,label){clearAll();K=null;DRUCK=null;
  PARTS=list.map((m,i)=>({id:'f'+i,grp:'E',name:m.name,count:'1×',col:PAL[i%PAL.length],ord:(i%5)*0.6,txt:['Importiert aus '+m.file+'.'],print:'–'}));
  byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
  const box=new THREE.Box3();list.forEach(m=>{m.geo.computeBoundingBox();box.union(m.geo.boundingBox)});
@@ -350,7 +474,7 @@ function showDownloads(file){const box=document.getElementById('dl');box.hidden=
    const b=document.createElement('button');b.className='get';b.setAttribute('aria-label',t.name+' herunterladen');b.title='Herunterladen';b.innerHTML=DLICON;b.onclick=()=>openDl(t);
    li.append(tn,b);ul.append(li)}
   document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false;syncDetDl();if(sel)select(sel)}).catch(()=>{})}
-function openModel(m){const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
+function openModel(m){slugCur=m.file.split('/').pop().replace(/\.[^.]+$/,'');const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
  const ld=document.getElementById('loading');
  const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r});
  return get(m.file).catch(()=>new Promise(ok=>setTimeout(ok,800)).then(()=>get(m.file+'?neu='+Date.now()))).then(r=>m.file.toLowerCase().endsWith('.json')?r.json():r.blob())
@@ -367,11 +491,14 @@ listFromGitHub().catch(()=>listFromManifest()).catch(()=>[{name:'Webshooter MK1 
 const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3);
 const exEl=document.getElementById('ex'),prEl=document.getElementById('pr');
 function update(){if(!items.length)return;
- const s=exEl.value/100,p=K?prEl.value/100:0,s1=Math.min(s,1),far=Math.max(1,s);
+ const s=exEl.value/100,s1=Math.min(s,1),far=Math.max(1,s);
+ const p=K?(step!==null?(curSteps()[step].press?stepPress:0):prEl.value/100):0;
+ const stepNow=step!==null?curSteps()[step].parts:null,stepDone=step!==null?new Set(curSteps().slice(0,step).flatMap(x=>x.parts)):null;
  const amax=K?Math.asin(K.STROKE/K.ARM_S):0,a=p*amax,dx=K?K.ARM_S*Math.sin(a):0;
  document.getElementById('exv').textContent=Math.round(s*100)+' %';
  document.getElementById('prv').textContent=(dx).toFixed(1).replace('.',',')+' mm Hub';
- for(const it of items){const ord=byId[it.part].ord;const t=ease(s1*1.6-ord*0.15)*far;
+ for(const it of items){const ord=byId[it.part].ord;let t=ease(s1*1.6-ord*0.15)*far;
+  if(stepNow)t=stepNow.includes(it.part)?1-ease(stepT):0;
   const e=(mode==='I'?it.eI:it.eG).clone().multiplyScalar(t);
   const pos=it.base.clone().add(e);
   if(it.mov==='push')pos.x+=dx;
@@ -379,7 +506,7 @@ function update(){if(!items.length)return;
   if(it.mov==='link'){const xf=K.PIV_X+K.ARM_S*Math.sin(a),zf=K.PIV_Z+K.ARM_S*Math.cos(a),xr=K.X_PIN+dx;
    const tilt=Math.atan2(zf-K.LINK_Z,xf-xr);pos.add(V(xr,it.s>0?K.LK0:-K.LK1,K.LINK_Z));it.g.rotation.y=-tilt;}
   it.g.position.copy(pos);
-  const vis=detail?it===detail:!hidden.has(it.part);it.g.visible=vis;
+  let vis=detail?it===detail:!hidden.has(it.part);if(stepNow&&!detail)vis=stepNow.includes(it.part)||stepDone.has(it.part);if(colFilter!=null&&!detail&&!stepNow)vis=vis&&colorOf(it.part)===colFilter;it.g.visible=vis;
   const dim=!detail&&isolate&&sel&&it.part!==sel;const bo=byId[it.part].col===BOT?0.8:1;
   it.m.material.opacity=dim?0.08:bo;it.m.material.depthWrite=!dim&&bo===1;
   it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?(blackModel?0x26292e:0x3a1a08):0);}
@@ -393,26 +520,41 @@ const GROUPS=[['E','Eigene Dateien','importiert'],['G','Gehäuse','drucken'],['M
 function buildList(){const box=document.getElementById('list');
  box.innerHTML=GROUPS.map(([g,t,h])=>{const ps=PARTS.filter(p=>p.grp===g);if(!ps.length)return '';
   if(g==='K')h=ps.some(p=>p.id==='pachse')?'drucken + Filament':'kaufen + Filament';
-  return `<details class="grp" open><summary>${t}<span>${h}</span></summary><ul>`+ps.map(p=>`<li tabindex="0" data-id="${p.id}"><span class="dot" style="background:#${p.col.toString(16).padStart(6,'0')}"></span><span class="nm">${p.name}</span><span class="ct">${p.count}</span><button aria-label="Ein- oder ausblenden" title="Ein- oder ausblenden">${EYE}</button></li>`).join('')+'</ul></details>'}).join('');
+  return `<details class="grp" open><summary>${t}<span>${h}</span></summary><ul>`+ps.map(p=>`<li tabindex="0" data-id="${p.id}"><span class="dot" style="background:#${colorOf(p.id).toString(16).padStart(6,'0')}"></span><span class="nm">${p.name}</span><span class="ct">${p.count}</span><button aria-label="Ein- oder ausblenden" title="Ein- oder ausblenden">${EYE}</button></li>`).join('')+'</ul></details>'}).join('');
  box.querySelectorAll('li').forEach(li=>{const id=li.dataset.id;
-  let lt=0;li.onclick=()=>{const n=performance.now();if(n-lt<500){lt=0;openDetail(id)}else{lt=n;select(id)}};li.ondblclick=e=>{e.preventDefault()};li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}};
+  let lt=0;li.onclick=()=>{const n=performance.now();if(n-lt<500){lt=0;openDetail(id)}else{lt=n;select(id);const c=document.getElementById('pcard');if(c&&!c.hidden)setTimeout(()=>c.scrollIntoView({block:'start',behavior:'smooth'}),30)}};li.ondblclick=e=>{e.preventDefault()};li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}};
   li.querySelector('button').onclick=e=>{e.stopPropagation();hidden.has(id)?hidden.delete(id):hidden.add(id);li.classList.toggle('off',hidden.has(id));e.currentTarget.innerHTML=hidden.has(id)?EYEOFF:EYE;update()};});}
 function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.classList.toggle('sel',li.dataset.id===id));
- const info=document.getElementById('info');info.innerHTML='';document.getElementById('detail').disabled=!id;
- if(!id||!byId[id]){const q=document.createElement('p');q.className='note';q.textContent='Tippe ein Teil im Modell oder in der Liste an, um es auszuwählen.';info.append(q);update();return}
- const p=byId[id];
- const h=document.createElement('h3');h.textContent=p.name;info.append(h);
- const m=document.createElement('div');m.className='meta';m.textContent=`Anzahl ${p.count} · Druck: ${p.print}`;info.append(m);
- for(const t of p.txt){const q=document.createElement('p');q.textContent=t;info.append(q)}
- const de=entryFor(id);if(de){const b=document.createElement('button');b.className='btn';b.innerHTML=ICDL+' Herunterladen';b.style.display='inline-flex';b.style.alignItems='center';b.style.gap='6px';b.style.marginTop='6px';b.onclick=()=>openDl(de);info.append(b)}update()}
+ const card=document.getElementById('pcard'),info=document.getElementById('info');info.innerHTML='';
+ if(!id||!byId[id]){card.hidden=true;if(isolate){isolate=false}update();return}
+ card.hidden=false;const p=byId[id];
+ const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+ const top=el('div','ptop');const h=el('h3',null,p.name);const x=el('button','x');x.innerHTML=svg('<path d="M6 6l12 12M18 6L6 18"/>');x.setAttribute('aria-label','Auswahl aufheben');x.onclick=()=>select(null);
+ top.append(h,x);info.append(top);
+ info.append(el('div','meta',`${p.count!=='–'?'Anzahl '+p.count+' · ':''}${p.print==='Kaufteil'?'Kaufteil':p.print==='–'?'nicht drucken':'Druck: '+p.print}`));
+ const e=est(id);if(e){const c=cnt(id);const st=el('div','pstats');
+  st.innerHTML=`<div><b>${fmtG(e.g*c)}</b><span>Filament</span></div><div><b>${fmtT(e.s*c)}</b><span>Druckzeit</span></div><div><b>${fmtE(e.eur*c)}</b><span>Kosten</span></div>`;info.append(st)}
+ const act=el('div','acts');
+ const mk=(label,icon,fn,pressed)=>{const b=el('button','abtn');b.innerHTML=icon+'<span>'+label+'</span>';if(pressed!=null)b.setAttribute('aria-pressed',pressed);b.onclick=fn;act.append(b);return b};
+ mk('Groß ansehen',svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8v6M8 11h6"/>'),()=>detail?closeDetail():openDetail(id),!!detail);
+ mk('Nur dieses',svg('<circle cx="12" cy="12" r="3.5"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>'),()=>{isolate=!isolate;select(id)},isolate);
+ const hd=hidden.has(id);mk(hd?'Einblenden':'Ausblenden',hd?EYE:EYEOFF,()=>{hd?hidden.delete(id):hidden.add(id);buildList();select(id)},hd);
+ const de=entryFor(id);if(de)mk('Download',ICDL,()=>openDl(de));
+ info.append(act);
+ if(PRINTABLE.includes(id)){const w2=el('div','notes');w2.append(el('label',null,'Farbe'));
+  const sw=el('div','sw');sw.innerHTML=swatches(COLMAP[id]!=null?COLMAP[id]:null,true);
+  bindSw(sw,c=>{if(c==null)delete COLMAP[id];else COLMAP[id]=c;saveColors();recolor()});w2.append(sw);info.append(w2)}
+ const nb=el('div','nbwrap');nb.id='nbArea';info.append(nb);renderNoteArea(id);
+ const more=el('details','more');more.append(el('summary',null,'Beschreibung'));for(const t of p.txt)more.append(el('p',null,t));info.append(more);update()}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 let lastTap={t:0,x:0,y:0};
 renderer.domElement.addEventListener('pointerup',e=>{
+ if(tool==='mess'){if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8)measureTap(e);down=null;return}
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8){const now=performance.now();
   if(now-lastTap.t<500&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap.t=0;const id=pick(e);if(id){openDetail(id);down=null;return}}
   lastTap={t:now,x:e.clientX,y:e.clientY}}if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
- const id=pick(e);if(id)select(id);else if(sel&&!detail)select(null)});
+ const id=pick(e);if(id){select(id);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}else if(sel&&!detail)select(null)});
 function pick(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.g.visible&&i.m.material.opacity>0.5).map(i=>i.m));
  return hits.length?hits[0].object.userData.part:null}
@@ -437,8 +579,8 @@ function curDir(){return(tween?tween.to.clone().sub(tween.tt):cam.position.clone
 function setView(v,anim=true){aim(V(...VIEWS[v]),anim)}
 function frame(it,anim=true){aim(curDir(),anim)}
 function openDetail(id){const it=items.find(i=>i.part===id);if(!it)return;detail=it;select(id);
- document.getElementById('back').hidden=false;update();aim(curDir());syncDetDl()}
-function closeDetail(){if(!detail)return;detail=null;document.getElementById('back').hidden=true;update();aim(curDir());syncDetDl()}
+ document.getElementById('back').hidden=false;update();aim(curDir());syncDetDl();select(id)}
+function closeDetail(){if(!detail)return;detail=null;document.getElementById('back').hidden=true;update();aim(curDir());syncDetDl();if(sel)select(sel)}
 function autoFit(){if(tween||!items.length)return;const sp3=sphereOf(shown());if(!sp3)return;
  const d=cam.position.clone().sub(ctr.target);let dist=d.length();const dir=d.normalize();
  ctr.target.lerp(sp3.center,0.12);if(!userZoom)dist+= (fitDist(sp3.radius)-dist)*0.12;
@@ -492,16 +634,243 @@ function sprayStep(dt){
  const st=document.getElementById('spr');if(st)st.textContent=inten>0?('Sprühmenge '+Math.round(inten*100)+' %'):'';
 }
 let play=null;
-{const cb=document.getElementById('colBlack'),co=document.getElementById('colOrig');
- const set=on=>{blackModel=on;cb.setAttribute('aria-pressed',on);co.setAttribute('aria-pressed',!on);stage.classList.toggle('blackbg',on);
-  for(const it of items)paint(it);try{localStorage.setItem('ws-black-model',on?'1':'0')}catch(e){}};
- cb.onclick=()=>set(true);co.onclick=()=>set(false);
- let on=false;try{on=localStorage.getItem('ws-black-model')==='1'}catch(e){}set(on)}
+
 document.getElementById('back').insertAdjacentHTML('afterbegin',ICBACK);document.getElementById('detDl').insertAdjacentHTML('afterbegin',ICDL);
 document.querySelectorAll('details.sec').forEach(d=>{const k='ws-sec-'+d.dataset.k;try{const v=localStorage.getItem(k);if(v!==null)d.open=v==='1'}catch(e){}
  d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(e){}})});
 document.getElementById('sprayBtn').onclick=e=>{sprayOn=!sprayOn;const b=e.currentTarget;b.setAttribute('aria-pressed',sprayOn);b.textContent=sprayOn?'Spray an':'Spray aus';if(!sprayOn)for(let i=0;i<NP;i++)sp.l[i]=0};
 document.getElementById('anim').onclick=()=>{play={t:0}};
+// ===================== Reiter, Farben, Druckrechner, Werkzeuge, Anleitung =====================
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const CHK=svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+// ---- Reiter
+let tab=LS.get('ws-tab','ansehen');
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ document.querySelectorAll('.tab').forEach(d=>d.hidden=d.dataset.tab!==t);
+ if(t!=='aufbau'&&step!==null){step=null;update();aim(curDir())}
+ if(t==='drucken')renderCalc();if(t==='aufbau')renderSteps();LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+// ---- Farben
+const FIL=[['Orange',0xf0702a],['Schwarz',0x1b1c1e],['Grau',0x8d939c],['Weiß',0xefefeb],['Rot',0xc8312b],['Blau',0x2f5fd0],['Grün',0x2e9e6b],['Gelb',0xe6c65a],['Silber',0xcfd4db]];
+const hex=c=>'#'+c.toString(16).padStart(6,'0');
+const colName=c=>{const f=FIL.find(x=>x[1]===c);return f?f[0]:({[GRA]:'Graphit',[MECH]:'Grau',[PINC]:'Gelb',[STEEL]:'Metall',[BOT]:'Klar'})[c]||hex(c)};
+const PRINTABLE=['halter','unter','haube','abzug','schieber','lasche','pachse','phint','pvorn'];
+function loadColors(){COLMAP=LS.get('ws-colors-'+slugCur,{})||{};colFilter=null}
+function saveColors(){LS.set('ws-colors-'+slugCur,COLMAP)}
+function recolor(){for(const it of items)paint(it);
+ const vis=items.filter(i=>PRINTABLE.includes(i.part));
+ const dark=vis.filter(i=>{const c=new THREE.Color(colorOf(i.part));return c.r*0.3+c.g*0.59+c.b*0.11<0.2}).length;
+ blackModel=vis.length>0&&dark/vis.length>0.5;stage.classList.toggle('blackbg',blackModel);
+ buildList();if(sel)select(sel);renderColorUI();renderCalc();update()}
+function swatches(cur,withOrig){let h='';if(withOrig)h+=`<button class="swo" data-c="o" aria-pressed="${cur==null}">Original</button>`;
+ return h+FIL.map(([n,c])=>`<button class="swb" data-c="${c}" style="--c:${hex(c)}" aria-label="${n}" title="${n}" aria-pressed="${cur===c}"></button>`).join('')}
+function bindSw(el,f){el.querySelectorAll('button').forEach(b=>b.onclick=()=>f(b.dataset.c==='o'?null:+b.dataset.c))}
+function renderColorUI(){const a=document.getElementById('swAll');if(!a)return;
+ const ids=PRINTABLE.filter(id=>items.some(i=>i.part===id));
+ const same=ids.length&&ids.every(id=>COLMAP[id]!=null&&COLMAP[id]===COLMAP[ids[0]])?COLMAP[ids[0]]:(Object.keys(COLMAP).length?-1:null);
+ a.innerHTML=swatches(same,true);
+ bindSw(a,c=>{if(c==null)COLMAP={};else ids.forEach(id=>COLMAP[id]=c);saveColors();colFilter=null;recolor()});
+ const used=new Map();for(const id of ids){const c=colorOf(id);used.set(c,(used.get(c)||0)+1)}
+ const f=document.getElementById('colFilter');
+ f.innerHTML=[...used].map(([c,n])=>`<button data-c="${c}" aria-pressed="${colFilter===c}"><i class="dotc" style="--c:${hex(c)}"></i>${colName(c)} <small>${n}</small></button>`).join('')+`<button data-c="x" aria-pressed="${colFilter==null}">Alle</button>`;
+ f.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;colFilter=c==='x'?null:(colFilter===+c?null:+c);userZoom=false;renderColorUI();update()})}
+
+// ---- Druckrechner
+let SET=Object.assign({mat:'PETG',inf:20,eur:22,fast:false},LS.get('ws-druck-set',{}));
+const RHO={PETG:1.27,PLA:1.24},SUP={halter:0.10,haube:0.10,abzug:0.05,schieber:0.05};
+const cnt=id=>parseInt((byId[id]||{}).count)||1;
+function est(id){const d=DRUCK&&DRUCK[id];if(!d)return null;const shell=Math.min(d.v,d.a*1.2),fill=(d.v-shell)*SET.inf/100,sup=d.v*(SUP[id]||0);
+ const vol=shell+fill+sup,g=vol*RHO[SET.mat]/1000;return{g,s:vol/(SET.fast?8:4.5)*1.3+240,eur:g/1000*SET.eur}}
+const fmtT=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
+const fmtG=g=>Math.round(g)+' g',fmtE=e=>e.toFixed(2).replace('.',',')+' €';
+let calcSel=null,printed={},calcSlug=null;
+const calcParts=()=>PRINTABLE.filter(id=>items.some(i=>i.part===id)&&DRUCK&&DRUCK[id]);
+function saveCalc(){LS.set('ws-calc-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed)}
+function renderCalc(){const ul=document.getElementById('calcList'),sum=document.getElementById('sum');if(!ul)return;const ids=calcParts();
+ if(!ids.length){ul.innerHTML='';sum.innerHTML='<div class="cap">Für dieses Modell gibt es keine Druckdaten.</div>';document.getElementById('calcCol').innerHTML='';return}
+ if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc-'+slugCur,null)||ids).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{})}
+ let G=0,S=0,E=0,n=0,pcs=0;ul.innerHTML='';
+ for(const id of ids){const e=est(id),c=cnt(id),on=calcSel.has(id),done=Math.min(printed[id]||0,c);
+  if(on){G+=e.g*c;S+=e.s*c;E+=e.eur*c;n++;pcs+=c}
+  const li=document.createElement('li');li.className=on?'on':'';li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked',on);
+  li.innerHTML=`<span class="ck">${on?CHK:''}</span><span class="ci"><b><i class="dotc" style="--c:${hex(colorOf(id))}"></i>${byId[id].name}${c>1?' · '+c+'×':''}</b><span>${fmtG(e.g*c)} · ${fmtT(e.s*c)} · ${fmtE(e.eur*c)}</span></span><button class="done${done>=c?' full':''}" aria-label="Gedruckt-Zähler">${done>=c?CHK+' fertig':done+'/'+c+' gedruckt'}</button>`;
+  li.onclick=ev=>{if(ev.target.closest('.done'))return;on?calcSel.delete(id):calcSel.add(id);saveCalc();renderCalc()};
+  li.onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();li.click()}};
+  li.querySelector('.done').onclick=()=>{printed[id]=(done+1)%(c+1);saveCalc();renderCalc()};ul.append(li)}
+ const tot=ids.reduce((a,id)=>a+cnt(id),0),dn=ids.reduce((a,id)=>a+Math.min(printed[id]||0,cnt(id)),0);
+ sum.innerHTML=`<div><b>${fmtG(G)}</b><span>Filament</span></div><div><b>${fmtT(S)}</b><span>Druckzeit</span></div><div><b>${fmtE(E)}</b><span>Kosten</span></div><div class="cap">${n} von ${ids.length} Teilen ausgewählt (${pcs} Stück) · ${dn} von ${tot} Stück gedruckt</div>`;
+ const used=new Map();for(const id of ids){const c=colorOf(id);used.set(c,(used.get(c)||0)+1)}
+ const cc=document.getElementById('calcCol');
+ cc.innerHTML=used.size>1?'<h2>Nach Filamentfarbe auswählen</h2><div class="chips">'+[...used].map(([c,k])=>`<button data-c="${c}"><i class="dotc" style="--c:${hex(c)}"></i>${colName(c)} <small>${k}</small></button>`).join('')+'</div>':'';
+ cc.querySelectorAll('button').forEach(b=>b.onclick=()=>{calcSel=new Set(ids.filter(id=>colorOf(id)===+b.dataset.c));saveCalc();renderCalc()})}
+document.getElementById('selAll').onclick=()=>{calcSel=new Set(calcParts());saveCalc();renderCalc()};
+document.getElementById('selNone').onclick=()=>{calcSel=new Set();saveCalc();renderCalc()};
+document.getElementById('selOpen').onclick=()=>{calcSel=new Set(calcParts().filter(id=>(printed[id]||0)<cnt(id)));saveCalc();renderCalc()};
+function syncSet(){LS.set('ws-druck-set',SET);
+ const pr=(a,b,v)=>{document.getElementById(a).setAttribute('aria-pressed',v);document.getElementById(b).setAttribute('aria-pressed',!v)};
+ pr('matPETG','matPLA',SET.mat==='PETG');pr('spdF','spdN',SET.fast);
+ document.getElementById('inf').value=SET.inf;document.getElementById('infv').textContent=SET.inf+' %';document.getElementById('eur').value=SET.eur;renderCalc()}
+document.getElementById('matPETG').onclick=()=>{SET.mat='PETG';syncSet()};document.getElementById('matPLA').onclick=()=>{SET.mat='PLA';syncSet()};
+document.getElementById('spdN').onclick=()=>{SET.fast=false;syncSet()};document.getElementById('spdF').onclick=()=>{SET.fast=true;syncSet()};
+document.getElementById('inf').oninput=e=>{SET.inf=+e.target.value;syncSet()};
+document.getElementById('eur').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(v>0){SET.eur=v;LS.set('ws-druck-set',SET);renderCalc()}};
+
+// ---- Werkzeuge
+let cutAxis='laengs',cutPos=50,cutFlip=false,armPose=LS.get('ws-arm','bent'),cmpFile=null,cmpGroup=null,armGroup=null;
+document.querySelectorAll('#toolChips button').forEach(b=>b.onclick=()=>setTool(tool===b.dataset.tool?null:b.dataset.tool));
+function setTool(t){tool=t;document.querySelectorAll('#toolChips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
+ clearMeasure();if(t==='vergleich'&&!cmpFile){const o=MODELS.filter(m=>/\.json$/i.test(m.file)&&!m.file.includes(slugCur));if(o.length)loadCompare(o[o.length-1].file)}
+ if(t==='vergleich'||t==='arm'){exEl.value=0;prEl.value=0;userZoom=false}
+ applyTools();renderTool()}
+function applyTools(){for(const it of items){const want=tool==='schnitt';const has=!!(it.m.material.clippingPlanes&&it.m.material.clippingPlanes.length);
+  if(want!==has){it.m.material.clippingPlanes=want?[cutPlane]:null;it.m.material.needsUpdate=true}}
+ if(tool==='arm')showArm();else if(armGroup)armGroup.visible=false;
+ if(cmpGroup)cmpGroup.visible=tool==='vergleich';
+ document.getElementById('measOut').hidden=tool!=='mess';if(tool==='mess')measOutText();update()}
+const CH={mk1:'MK1: erstes Modell. Zunge bis zur Handflächenmitte (5,5 cm), Haube zum Abziehen, Schale rund um den Arm, Düse 8 mm.',
+ mk2:'MK2: längere, einteilige Zunge (Druckpunkt 7 statt 5,5 cm vor dem Handgelenk, etwa ein Viertel weniger Kraft, 19 mm Fingerweg) und eine Düsenblende vorne an der Haube.'};
+const chOf=f=>{const m=String(f).match(/mk(\d+)/i);return m?CH['mk'+m[1]]||'':''};
+function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!tool;if(!tool){P.innerHTML='';return}
+ if(tool==='schnitt'){P.innerHTML=`<div class="seg" id="cutAx"><button data-a="laengs">Längs</button><button data-a="quer">Quer</button><button data-a="waag">Waagrecht</button></div>
+  <div class="ctl"><label for="cutPos">Position <span id="cutV"></span></label><input id="cutPos" type="range" min="0" max="100" value="${cutPos}"></div>
+  <button class="btn" id="cutFlip">Andere Hälfte zeigen</button>`;
+  const sync=()=>{P.querySelectorAll('#cutAx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===cutAxis));document.getElementById('cutV').textContent=cutPos+' %'};
+  P.querySelectorAll('#cutAx button').forEach(b=>b.onclick=()=>{cutAxis=b.dataset.a;sync()});
+  document.getElementById('cutPos').oninput=e=>{cutPos=+e.target.value;sync()};document.getElementById('cutFlip').onclick=()=>{cutFlip=!cutFlip};sync()}
+ if(tool==='mess'){P.innerHTML=`<p class="note">Tippe zwei Punkte auf dem Modell an. Der Abstand steht unten im Bild. Ein dritter Tipp startet neu.</p><button class="btn" id="mReset">Neu messen</button>`;
+  document.getElementById('mReset').onclick=()=>{clearMeasure();measOutText()}}
+ if(tool==='arm'){P.innerHTML=`<div class="seg two" id="armP"><button data-p="straight">Hand gerade</button><button data-p="bent">Angewinkelt</button></div>
+  <p class="note">Durchschnittlicher Arm und Hand (16 und 21 cm Umfang). Angewinkelt ist die Haltung zum Schießen.</p>`;
+  const sync=()=>P.querySelectorAll('#armP button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===armPose));
+  P.querySelectorAll('#armP button').forEach(b=>b.onclick=()=>{armPose=b.dataset.p;LS.set('ws-arm',armPose);showArm();sync()});sync()}
+ if(tool==='vergleich'){const o=MODELS.filter(m=>/\.json$/i.test(m.file)&&!m.file.includes(slugCur));
+  P.innerHTML=o.length?`<label class="note" for="cmpSel">Durchsichtig blau darüber:</label><select id="cmpSel">${o.map(m=>`<option value="${m.file}">${m.name}</option>`).join('')}</select>
+  <p class="cl"><b>Angezeigt:</b> ${chOf(slugCur)}</p><p class="cl" id="clOther"></p>`:'<p class="note">Es gibt noch keine andere Version zum Vergleichen.</p>';
+  const s2=document.getElementById('cmpSel');if(s2){s2.value=cmpFile||'';s2.onchange=()=>loadCompare(s2.value);
+   const lab=()=>{const m=MODELS.find(x=>x.file===s2.value);document.getElementById('clOther').innerHTML='<b>Blau:</b> '+chOf(s2.value)+(m&&/ohne/.test(m.file)!==/ohne/.test(slugCur)?' Unterschied zusätzlich: '+(/ohne/.test(m.file)?'Steckstifte statt Schrauben.':'Schrauben statt Steckstifte.'):'')};lab();s2.addEventListener('change',lab)}}}
+function placeCut(){const s3=sphereOf(items.filter(i=>i.g.visible));if(!s3)return;
+ const nC=cutAxis==='laengs'?V(0,1,0):cutAxis==='quer'?V(-1,0,0):V(0,0,-1);let n=V(nC.x,nC.z,-nC.y);if(cutFlip)n.negate();
+ const c=n.dot(s3.center)+(cutPos/50-1)*s3.radius*(cutFlip?-1:1);cutPlane.set(n,-c)}
+// Messen
+let mpts=[];const mGroup=new THREE.Group();scene.add(mGroup);
+function clearMeasure(){mpts=[];while(mGroup.children.length)mGroup.remove(mGroup.children[0])}
+function measOutText(){document.getElementById('measOut').textContent=!mpts.length?'Messen: ersten Punkt antippen':mpts.length===1?'Jetzt den zweiten Punkt antippen':'Abstand: '+mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm'}
+function measureTap(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.g.visible).map(i=>i.m));if(!hits.length)return;
+ if(mpts.length>=2)clearMeasure();mpts.push(hits[0].point.clone());
+ const rad=Math.max(0.6,cam.position.distanceTo(ctr.target)*0.005),mm=new THREE.MeshBasicMaterial({color:0xf0702a,depthTest:false});
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(rad,16,12),mm);dot.position.copy(mpts[mpts.length-1]);dot.renderOrder=10;mGroup.add(dot);
+ if(mpts.length===2){const lg=new THREE.BufferGeometry().setFromPoints(mpts);const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xf0702a,depthTest:false}));ln.renderOrder=10;mGroup.add(ln)}
+ measOutText()}
+// Arm und Hand
+function capsule(a,b,r,mt){const d=b.clone().sub(a),L=d.length(),g=new THREE.Group();
+ const cy=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,20,1,true),mt);cy.position.copy(a.clone().add(b).multiplyScalar(0.5));
+ cy.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize());g.add(cy);
+ for(const p of [a,b]){const s2=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),mt);s2.position.copy(p);g.add(s2)}return g}
+function showArm(){if(!armGroup){const mt=new THREE.MeshStandardMaterial({color:new THREE.Color(0xe2b9a0).convertSRGBToLinear(),roughness:0.75,transparent:true,opacity:0.42,depthWrite:false});
+  armGroup=new THREE.Group();const segs=48,xs=[];for(let x=-165;x<=2;x+=5.5)xs.push(x);const pos=[],idx=[];
+  xs.forEach(x=>{const d=Math.max(0,-x),C=160+50*d/120,b=C/7.932,a=1.5*b,zc=-(b+1.5);for(let j=0;j<segs;j++){const t=j/segs*2*Math.PI;pos.push(x,a*Math.cos(t),zc+b*Math.sin(t))}});
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<segs;j++){const a0=i*segs+j,a1=i*segs+(j+1)%segs;idx.push(a0,a0+segs,a1,a1,a0+segs,a1+segs)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();armGroup.add(new THREE.Mesh(g,mt));
+  const pivot=new THREE.Group();pivot.position.set(-10,0,-18);const hand=new THREE.Group();hand.position.set(10,0,18);pivot.add(hand);
+  const ell=(cx,cy,cz,rx,ry,rz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,36,24),mt);m.position.set(cx,cy,cz);m.scale.set(rx,ry,rz);return m};
+  hand.add(ell(8,0,-20,16,30,19));hand.add(ell(55,0,-13,52,41,12));
+  [[25,66,7.6],[8.5,74,8.2],[-8.5,70,8],[-25,56,7.2]].forEach(([y,L,r])=>hand.add(capsule(V(102,y,-13),V(102+L,y,-15),r,mt)));
+  hand.add(capsule(V(28,36,-12),V(70,56,-6),9,mt));armGroup.add(pivot);armGroup.userData.pivot=pivot;root.add(armGroup)}
+ armGroup.userData.pivot.rotation.y=armPose==='bent'?THREE.MathUtils.degToRad(25):0;armGroup.visible=true}
+// Vergleich
+function loadCompare(file){cmpFile=file;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null}if(!file)return;
+ fetch(file,{cache:'no-store'}).then(r=>r.json()).then(D=>{if(cmpFile!==file)return;const k=D.k;
+  const mt=new THREE.MeshStandardMaterial({color:0x3d8bff,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide,roughness:0.6});
+  const g=new THREE.Group();const addm=(key,x=0,y=0,z=0,ry=0)=>{if(!D.geo[key])return;const ms=new THREE.Mesh(geo(D.geo[key]),mt);ms.position.set(x,y,z);ms.rotation.y=ry;g.add(ms)};
+  ['halter','unter','haube','schieber','fl_body','fl_head'].forEach(x=>addm(x));addm('abzug',k.PIV_X,0,k.PIV_Z);
+  const tilt=Math.atan2(k.PIV_Z+k.ARM_S-k.LINK_Z,k.PIV_X-k.X_PIN);addm('lasche',k.X_PIN,k.LK0,k.LINK_Z,-tilt);addm('lasche',k.X_PIN,-k.LK1,k.LINK_Z,-tilt);
+  g.visible=tool==='vergleich';cmpGroup=g;root.add(g)}).catch(()=>{})}
+
+// ---- Anleitung
+function curSteps(){const st=items.some(i=>i.part==='pachse');
+ const A=st?'Steckstift (8 mm)':'Schraube M3×8',F=st?'Steckstift (5 mm)':'Schraube M3×5';
+ return [
+ {t:'Oberschale bereitlegen',parts:['halter'],x:'Flaschenbett nach oben hinlegen. Stützmaterial im Flaschenbett und in der Tasche vorne sauber entfernen.'},
+ {t:'Unterschale anbauen',parts:['unter','pin'],x:'Scharnierglieder ineinanderstecken und das Stück Filament (1,75 mm, ca. 11 cm) durchschieben. Beide Enden kurz anwärmen und platt drücken.'},
+ {t:'Schieber einsetzen',parts:['schieber'],x:'Schieber hinten ins Flaschenbett legen, der Querbalken zeigt nach oben.'},
+ {t:'Laschen hinten befestigen',parts:['lasche',st?'phint':'shint'],x:`Laschen links und rechts an den Querbalken halten und je einen ${st?'Steckstift (8 mm)':'Schraube M3×8'.replace('einen ','')} durch die Lasche in den Schieber stecken.`.replace('je einen Schraube','je eine Schraube')},
+ {t:'Abzug ansetzen',parts:['abzug',st?'pachse':'sachse'],x:`Die Wangen des Abzugs außen an die Halterung führen. Als Drehachse je ${st?'einen':'eine'} ${A} durch die Wange in die Halterung.`},
+ {t:'Laschen vorne verbinden',parts:[st?'pvorn':'svorn'],x:`Das obere Loch der Wange auf die Lasche legen und je ${st?'einen':'eine'} ${F} durchstecken. Abzug einmal bewegen: Er muss leicht laufen.`},
+ {t:'Flasche einsetzen',parts:['flasche','kopf'],x:'Sprühkopf mit den Flügeln in die Tasche vorne stecken, dann die Flasche ins Bett drücken, bis sie einrastet.'},
+ {t:'Haube aufsetzen',parts:['haube'],x:'Haube gerade von oben aufdrücken, bis sie auf beiden Seiten hörbar einrastet.'},
+ {t:'Testen',parts:[],press:true,x:'Zuerst nur mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 7 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten.'}]
+ .filter(s=>s.press||s.parts.some(id=>items.some(i=>i.part===id)))}
+function goStep(i){if(detail)closeDetail();colFilter=null;step=i;stepT=0;stepPress=0;userZoom=false;update();renderSteps()}
+function renderSteps(){const C=document.getElementById('stepCard');if(!C)return;
+ if(!K){C.innerHTML='<p class="note">Eine Anleitung gibt es nur für die Webshooter-Modelle.</p>';return}
+ const S=curSteps();
+ if(step===null){C.innerHTML=`<h3>Zusammenbauen in ${S.length} Schritten</h3><p>Die Teile fahren nacheinander an ihren Platz, dazu steht jeweils, was zu tun ist.</p>
+  <ul>${S.map((s,i)=>`<li>${i+1}. ${s.t}</li>`).join('')}</ul><button class="btn primary big2" id="stStart">Anleitung starten</button>`;
+  document.getElementById('stStart').onclick=()=>goStep(0);return}
+ const s=S[step];
+ C.innerHTML=`<div class="prog">${S.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><div class="k">Schritt ${step+1} von ${S.length}</div><h3>${s.t}</h3><p>${s.x}</p>
+  <div class="nav"><button class="btn" id="stPrev" ${step===0?'disabled':''}>Zurück</button><button class="btn primary" id="stNext">${step===S.length-1?'Fertig':'Weiter'}</button></div>
+  <div class="row"><button class="btn" id="stAgain">Nochmal zeigen</button><button class="btn" id="stEnd">Beenden</button></div>`;
+ document.getElementById('stPrev').onclick=()=>goStep(Math.max(0,step-1));
+ document.getElementById('stNext').onclick=()=>step===S.length-1?endSteps():goStep(step+1);
+ document.getElementById('stAgain').onclick=()=>goStep(step);document.getElementById('stEnd').onclick=endSteps}
+function endSteps(){step=null;update();renderSteps();aim(curDir())}
+setTab(tab);syncSet();
+
+
+// ---- Gemeinsame Notizen (Firebase Realtime Database, wie Chemie-Lernseite)
+const FB_URL='https://chemie-sync-b1a5f-default-rtdb.europe-west1.firebasedatabase.app';
+const NB={all:{},es:null,ok:null,model:null};
+const nKey=()=>(slugCur||'x').replace(/[^a-z0-9-]/gi,'_');
+const nUrl=path=>FB_URL+'/webshooter/notizen/'+nKey()+(path?'/'+path:'')+'.json';
+const UID=(()=>{let u=LS.get('ws-uid',null);if(!u){u=Math.random().toString(36).slice(2,10);LS.set('ws-uid',u)}return u})();
+let AUTOR=LS.get('ws-autor','');
+function applyNB(path,data){const ps=path.split('/').filter(Boolean);if(!ps.length){NB.all=data||{};return}
+ let o=NB.all;for(let i=0;i<ps.length-1;i++){if(typeof o[ps[i]]!=='object'||!o[ps[i]])o[ps[i]]={};o=o[ps[i]]}
+ if(data==null)delete o[ps[ps.length-1]];else o[ps[ps.length-1]]=data}
+function listenNotes(){if(NB.model===nKey())return;NB.model=nKey();if(NB.es){NB.es.close();NB.es=null}NB.all={};NB.ok=null;refreshNotes();
+ fetch(nUrl(),{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{NB.ok=true;NB.all=j||{};refreshNotes()}).catch(()=>{NB.ok=false;refreshNotes()});
+ try{const es=new EventSource(nUrl());NB.es=es;
+  es.addEventListener('put',e=>{const m=JSON.parse(e.data);applyNB(m.path,m.data);NB.ok=true;refreshNotes()});
+  es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)applyNB(m.path.replace(/\/$/,'')+'/'+k,m.data[k]);refreshNotes()});
+  es.addEventListener('cancel',()=>{NB.ok=false;refreshNotes()})}catch(e){}}
+const notesOf=id=>Object.entries(NB.all[id]||{}).filter(([k,v])=>v&&v.text).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(a.zeit||0)-(b.zeit||0));
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
+function noteEl(n,part,showPart){const d=document.createElement('article');d.className='nb';
+ const t=document.createElement('p');t.className='nbt';t.textContent=n.text;
+ const f=document.createElement('footer');const a=document.createElement('b');a.textContent=n.autor||'Unbekannt';
+ const w=document.createElement('span');w.textContent=(showPart&&byId[part]?byId[part].name+' · ':'')+when(n.zeit||0);f.append(a,w);
+ if(n.uid===UID){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=e=>{e.stopPropagation();
+  if(x.dataset.sure){fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{applyNB(part+'/'+n.id,null);refreshNotes()}).catch(()=>{})}else{x.dataset.sure=1;x.textContent='Wirklich löschen?'}};f.append(x)}
+ d.append(t,f);if(showPart)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
+function renderNoteArea(id){const A=document.getElementById('nbArea');if(!A)return;A.innerHTML='';
+ const L=notesOf(id);const h=document.createElement('div');h.className='nbh';h.textContent=L.length?'Notizen ('+L.length+')':'Notizen';A.append(h);
+ const box=document.createElement('div');box.className='nbs';box.id='nbList';L.forEach(n=>box.append(noteEl(n,id,false)));A.append(box);
+ if(NB.ok===false){const q=document.createElement('p');q.className='note';q.textContent='Gemeinsame Notizen sind noch nicht freigeschaltet (Server-Regel fehlt).';A.append(q);return}
+ const form=document.createElement('div');form.className='nbform';
+ if(!AUTOR){form.innerHTML='<label class="note" for="nbName">Wie heißt du? Steht dann unter deinen Notizen.</label><div class="numrow"><input id="nbName" maxlength="30" placeholder="Dein Name" autocomplete="name"><button class="btn primary" id="nbNameOk">Weiter</button></div>';
+  A.append(form);const go=()=>{const v=document.getElementById('nbName').value.trim();if(v){AUTOR=v;LS.set('ws-autor',v);renderNoteArea(id);renderMe()}};
+  document.getElementById('nbNameOk').onclick=go;document.getElementById('nbName').onkeydown=e=>{if(e.key==='Enter')go()};return}
+ form.innerHTML='<textarea id="nbText" maxlength="800" placeholder="Notiz für alle, z. B. Druck-Erfahrung oder Verbesserungsidee …"></textarea><button class="btn primary" id="nbAdd">Notiz anheften</button><p class="note" id="nbMsg"></p>';
+ A.append(form);
+ document.getElementById('nbAdd').onclick=()=>{const ta=document.getElementById('nbText');const txt=ta.value.trim();if(!txt)return;
+  const body={autor:AUTOR,text:txt,zeit:Date.now(),uid:UID};const msg=document.getElementById('nbMsg');msg.textContent='Wird gespeichert …';
+  fetch(nUrl(id),{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{applyNB(id+'/'+j.name,body);ta.value='';msg.textContent='';refreshNotes()})
+   .catch(()=>{msg.textContent='Konnte nicht gespeichert werden. Ist der Notizen-Server freigeschaltet?'})}}
+function renderMe(){const m=document.getElementById('nbMe');if(!m)return;
+ m.innerHTML=AUTOR?'<span class="note">Du schreibst als <b></b>.</span> <button class="mini" id="nbRen">Name ändern</button>':'';
+ if(AUTOR){m.querySelector('b').textContent=AUTOR;document.getElementById('nbRen').onclick=()=>{AUTOR='';LS.set('ws-autor','');renderMe();if(sel)renderNoteArea(sel)}}}
+function refreshNotes(){const all=document.getElementById('nbAll');if(!all)return;all.innerHTML='';let n=0;
+ const ids=Object.keys(NB.all||{});
+ for(const id of ids){const L=notesOf(id);n+=L.length;L.slice().reverse().forEach(x=>all.append(noteEl(x,id,true)))}
+ if(!n)all.innerHTML=NB.ok===false?'<p class="note">Gemeinsame Notizen sind noch nicht freigeschaltet.</p>':'<p class="note">Noch keine Notizen. Wähle ein Teil aus und hefte eine Notiz an. Alle, die die Seite öffnen, sehen sie sofort.</p>';
+ document.getElementById('nbCount').textContent=n?n:'';
+ document.querySelectorAll('#list li').forEach(li=>{const c=notesOf(li.dataset.id).length;let b=li.querySelector('.nbb');if(c){if(!b){b=document.createElement('span');b.className='nbb';li.querySelector('.nm').append(b)}b.textContent=c}else if(b)b.remove()});
+ if(sel){const L=document.getElementById('nbList');if(L){L.innerHTML='';notesOf(sel).forEach(x=>L.append(noteEl(x,sel,false)));const h=document.querySelector('#nbArea .nbh');if(h)h.textContent=notesOf(sel).length?'Notizen ('+notesOf(sel).length+')':'Notizen'}}
+ renderMe()}
+
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);
 function loop(){requestAnimationFrame(loop);
@@ -509,6 +878,8 @@ function loop(){requestAnimationFrame(loop);
  if(play){play.t+=1/60;const T=play.t;let ex,pr;
   if(detail)closeDetail();if(!K&&T>=5){play=null}if(T<2){ex=T/2;pr=0}else if(T<3){ex=1;pr=0}else if(T<5){ex=1-(T-3)/2;pr=0}else if(T<6.5){ex=0;pr=Math.sin((T-5)/1.5*Math.PI)}else{ex=0;pr=0;play=null}
   exEl.value=Math.round(ex*100);prEl.value=Math.round(Math.max(0,pr)*100);update()}
+ if(step!==null){if(stepT<1){stepT=Math.min(1,stepT+1/55);update()}else if(curSteps()[step].press){stepPress=(Math.sin(performance.now()/450)+1)/2;update()}}
+ if(tool==='schnitt')placeCut();
  if(items.length)sprayStep(1/60);autoFit();ctr.update();renderer.render(scene,cam)}
 resize();loop();
 }

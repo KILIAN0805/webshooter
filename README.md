@@ -30,3 +30,10 @@ Dateien liegen in `downloads/<modellname>/` (gemeinsame MK1-Druckteile in `downl
 ## MK2
 Wie MK1, aber: längere, einteilige Zunge (Druckpunkt 70 statt 55 mm vor dem Handgelenk, Fingerweg ca. 19 mm, weniger Kraft nötig)
 und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.
+
+## Website-Funktionen
+- Reiter **Ansehen**: Ansicht, Explosion, Abzug, Farben (jedes Teil einfärben, nur eine Farbe zeigen), Werkzeuge (Schnitt, Messen, Arm und Hand, Versionen vergleichen), Teile, gemeinsame Notizen
+- Reiter **Drucken**: Druckrechner (Teile auswählen, Gewicht, Zeit und Kosten werden addiert; abhaken, was gedruckt ist; Auswahl nach Filamentfarbe), Einstellungen, Downloads
+- Reiter **Aufbau**: Montageanleitung Schritt für Schritt
+- Teil antippen: Karte oben mit allen Infos und Optionen
+- Notizen liegen in Firebase (Projekt chemie-sync, Pfad `webshooter/notizen`), alle sehen alle Notizen mit Autor
