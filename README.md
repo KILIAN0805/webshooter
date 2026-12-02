@@ -37,3 +37,8 @@ und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.
 - Reiter **Aufbau**: Montageanleitung Schritt für Schritt
 - Teil antippen: Karte oben mit allen Infos und Optionen
 - Notizen liegen in Firebase (Projekt chemie-sync, Pfad `webshooter/notizen`), alle sehen alle Notizen mit Autor
+- Fotos an Notizen und Tests (werden verkleinert und in `webshooter/bilder` gespeichert)
+- Testprotokoll pro Version (`webshooter/tests`), Übersicht über alle Versionen
+- Abhaken im Druckrechner für alle gleich (`webshooter/gedruckt`)
+- Druckreihenfolge: erst die Teile für den Funktionstest, nach Filamentfarbe sortiert
+- Teilen-Knopf unten rechts im Bild: Link mit genau dieser Ansicht

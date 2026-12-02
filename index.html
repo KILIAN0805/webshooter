@@ -197,6 +197,33 @@ h2{font-size:12px;letter-spacing:.01em}
 ul{border-radius:14px}
 .calc{background:var(--card)}
 #pick{font-size:15px}
+.sharebtn{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,21,24,.82);color:#f0f0ed;display:grid;place-items:center;cursor:pointer}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;max-width:calc(100% - 28px);text-align:center;z-index:5}
+.toast[hidden],.lb[hidden]{display:none}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(8,8,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.thumb{display:block;width:100%;aspect-ratio:4/3;margin-top:8px;border:0;border-radius:8px;background:#ddd center/cover no-repeat;cursor:zoom-in;padding:0}
+.thumb.gone{display:none}
+.photo{display:flex;flex-direction:column;gap:6px}.photo label{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}.photo label[hidden]{display:none}
+.photo .pv{display:flex;align-items:center;gap:10px}.photo .pv[hidden]{display:none}.photo .pv img{width:84px;height:64px;object-fit:cover;border-radius:8px}
+.seg.three{grid-template-columns:repeat(3,1fr)}.seg.three button{font-size:13px;padding:0 4px;line-height:1.15}
+.seg.three button.g[aria-pressed=true]{background:#2e9e6b;color:#fff}.seg.three button.m[aria-pressed=true]{background:#e6c65a;color:#2b2618}.seg.three button.b[aria-pressed=true]{background:#c8312b;color:#fff}
+.tform{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.tlist{display:flex;flex-direction:column;gap:10px}
+.tcard{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.tcard header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.tcard header b{color:var(--ink);font-size:14px}
+.tcard p{margin:6px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tc{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line)}
+.tc.g{background:color-mix(in srgb,#2e9e6b 18%,var(--card));border-color:#2e9e6b}.tc.m{background:color-mix(in srgb,#e6c65a 25%,var(--card));border-color:#c9a634}.tc.b{background:color-mix(in srgb,#c8312b 18%,var(--card));border-color:#c8312b}
+.tsum{width:100%;border-collapse:collapse;font-size:13px}.tsum th{text-align:left;color:var(--mut);font-weight:600;padding:4px 6px 4px 0}.tsum td{padding:6px 6px 6px 0;border-top:1px solid var(--line)}.tsum tr.me td{font-weight:700}
+.order{border:0;background:transparent;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.order li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);cursor:default;min-height:52px}
+.order li:hover{background:var(--card)}
+.order .on{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#1a0d05;display:grid;place-items:center;font-weight:800;font-size:13px}
+.order .ci b{display:block;font-size:14px;font-weight:600;line-height:1.25}.order .ci span{font-size:12px;color:var(--mut)}
+.order li.fw{display:block;border:1px dashed var(--line);background:transparent;min-height:0;padding:6px 10px;font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.osum{margin:0;font-size:14px}
 @media(max-width:560px){.head p,#srcNote{display:none}.head h1{font-size:22px}aside{gap:8px;padding-top:12px}
 .wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:clamp(640px,100dvh,940px)}aside{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -210,6 +237,8 @@ ul{border-radius:14px}
     <div class="drop" id="drop">Datei hier ablegen</div>
     <button class="dlbtn" id="detDl" hidden>Herunterladen</button>
     <div class="measOut" id="measOut" hidden></div>
+    <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+    <div class="toast" id="toast" hidden></div>
   </div>
   <aside>
     <div class="head"><div class="hrow"><h1>Webshooter</h1><label class="who"><span>Ich bin</span><input id="who" maxlength="30" placeholder="Name" autocomplete="name" enterkeyhint="done"></label></div><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
@@ -278,8 +307,10 @@ ul{border-radius:14px}
       <div><h2>Filament für alle Teile</h2><div class="sw" id="filAll"></div></div>
       <div id="calcCol"></div>
       <ul id="calcList" class="calc"></ul>
+      <p class="note" id="syncNote"></p>
       <p class="note">Antippen wählt Teile für die Summe aus. Mit dem Knopf rechts hakst du ab, was schon gedruckt ist. Den Punkt vor dem Namen antippen ändert die Filamentfarbe. Alle Werte sind Schätzungen aus dem echten Volumen, die genaue Zeit zeigt dein Slicer.</p>
     </div></details>
+    <details class="sec" data-k="reihe" open><summary>Druckreihenfolge</summary><div class="body" id="orderBox"></div></details>
     <details class="sec" data-k="druckset"><summary>Einstellungen</summary><div class="body">
       <div><h2>Material</h2><div class="seg"><button id="matPETG" aria-pressed="true">PETG</button><button id="matPLA" aria-pressed="false">PLA</button></div></div>
       <div><h2>Tempo</h2><div class="seg"><button id="spdN" aria-pressed="true">Normal</button><button id="spdF" aria-pressed="false">Schnell</button></div></div>
@@ -296,10 +327,12 @@ ul{border-radius:14px}
     </div>
 
     <div class="tab" data-tab="aufbau" hidden>
-      <div class="stepcard" id="stepCard"></div>
+      <details class="sec" data-k="anleitung" open><summary>Anleitung</summary><div class="body"><div class="stepcard" id="stepCard"></div></div></details>
+      <details class="sec" data-k="tests" open><summary>Testprotokoll <span class="nbc" id="tsCount"></span></summary><div class="body" id="testBox"></div></details>
     </div>
   </aside>
 </div>
+<div class="lb" id="lb" hidden><img id="lbImg" alt="Foto"></div>
 <div class="modal" id="modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mT">
     <h3 id="mT">Herunterladen</h3>
@@ -335,9 +368,9 @@ const BASE=[
 let PARTS=BASE.slice();let byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.localClippingEnabled=true;
-const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);let tool=null,step=null,stepT=1,stepPress=0,DRUCK=null,slugCur='';
+const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);let idle=0,tool=null,step=null,stepT=1,stepPress=0,DRUCK=null,slugCur='';
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(32,1,1,60000);
@@ -395,7 +428,7 @@ function afterLoad(label,first,custom){
  document.getElementById('srcNote').textContent='Angezeigt: '+label+'.';
  document.getElementById('pressCtl').hidden=!K;document.getElementById('flip').hidden=!custom;
 
- prEl.value=0;exEl.value=0;step=null;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null;cmpFile=null}if(tool==='vergleich')setTool('vergleich');buildList();select(null);recolor();applyTools();listenNotes();refreshNotes();update();setView('iso',false);renderCalc();renderSteps()}
+ prEl.value=0;exEl.value=0;step=null;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null;cmpFile=null}if(tool==='vergleich')setTool('vergleich');buildList();select(null);recolor();applyTools();listenNotes();refreshNotes();update();setView('iso',false);renderCalc();renderSteps();startShared();renderTests();applyPending()}
 const PAL=[0xf0702a,0x8d939c,0x3d6fd8,0x2e9e6b,0xd8b23d,0xb0506d,0x5ab4c4,0xcfd4db];
 function loadMeshes(list,label){clearAll();K=null;DRUCK=null;
  PARTS=list.map((m,i)=>({id:'f'+i,grp:'E',name:m.name,count:'1×',col:PAL[i%PAL.length],ord:(i%5)*0.6,txt:['Importiert aus '+m.file+'.'],print:'–'}));
@@ -499,7 +532,7 @@ listFromGitHub().catch(()=>listFromManifest()).catch(()=>[{name:'Webshooter MK1 
   if(first){pickEl.value=first.file;openModel(first)}});
 const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3);
 const exEl=document.getElementById('ex'),prEl=document.getElementById('pr');
-function update(){if(!items.length)return;
+function update(){idle=0;if(!items.length)return;
  const s=exEl.value/100,s1=Math.min(s,1),far=Math.max(1,s);
  const p=K?(step!==null?(curSteps()[step].press?stepPress:0):prEl.value/100):0;
  const stepNow=step!==null?curSteps()[step].parts:null,stepDone=step!==null?new Set(curSteps().slice(0,step).flatMap(x=>x.parts)):null;
@@ -664,7 +697,7 @@ let tab=LS.get('ws-tab','ansehen');
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  document.querySelectorAll('.tab').forEach(d=>d.hidden=d.dataset.tab!==t);
  if(t!=='aufbau'&&step!==null){step=null;update();aim(curDir())}
- if(t==='drucken')renderCalc();if(t==='aufbau')renderSteps();LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
+ if(t==='drucken')renderCalc();if(t==='aufbau'){renderSteps();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 // ---- Farben
@@ -717,7 +750,7 @@ function renderCalc(){const ul=document.getElementById('calcList'),sum=document.
   li.innerHTML=`<span class="ck">${on?CHK:''}</span><span class="ci"><b><i class="dotc fil" role="button" aria-label="Filamentfarbe ändern" style="--c:${hex(filOf(id))}"></i>${byId[id].name}${c>1?' · '+c+'×':''}</b><span>${fmtG(e.g*c)} · ${fmtT(e.s*c)} · ${fmtE(e.eur*c)}</span></span><button class="done${done>=c?' full':''}" aria-label="Gedruckt-Zähler">${done>=c?CHK+' fertig':done+'/'+c+' gedruckt'}</button>`;
   li.onclick=ev=>{if(ev.target.closest('.done'))return;if(ev.target.closest('.fil')){const i=FIL.findIndex(x=>x[1]===filOf(id));FILMAP[id]=FIL[(i+1)%FIL.length][1];saveFil();renderCalc();return}on?calcSel.delete(id):calcSel.add(id);saveCalc();renderCalc()};
   li.onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();li.click()}};
-  li.querySelector('.done').onclick=()=>{printed[id]=(done+1)%(c+1);saveCalc();renderCalc()};ul.append(li)}
+  li.querySelector('.done').onclick=()=>setPrinted(id,(done+1)%(c+1));ul.append(li)}
  const tot=ids.reduce((a,id)=>a+cnt(id),0),dn=ids.reduce((a,id)=>a+Math.min(printed[id]||0,cnt(id)),0);
  sum.innerHTML=`<div><b>${fmtG(G)}</b><span>Filament</span></div><div><b>${fmtT(S)}</b><span>Druckzeit</span></div><div><b>${fmtE(E)}</b><span>Kosten</span></div><div class="cap">${n} von ${ids.length} Teilen ausgewählt (${pcs} Stück) · ${dn} von ${tot} Stück gedruckt</div>`;
  const fa=document.getElementById('filAll'),fids=ids.map(id=>filOf(id)),fsame=fids.every(c=>c===fids[0])?fids[0]:-1;
@@ -725,7 +758,7 @@ function renderCalc(){const ul=document.getElementById('calcList'),sum=document.
  const used=new Map();for(const id of ids){const c=filOf(id);used.set(c,(used.get(c)||0)+1)}
  const cc=document.getElementById('calcCol');
  cc.innerHTML=used.size>1?'<h2>Alle Teile einer Filamentfarbe auswählen</h2><div class="chips">'+[...used].map(([c,k])=>`<button data-c="${c}"><i class="dotc" style="--c:${hex(c)}"></i>${colName(c)} <small>${k}</small></button>`).join('')+'</div>':'';
- cc.querySelectorAll('button').forEach(b=>b.onclick=()=>{calcSel=new Set(ids.filter(id=>filOf(id)===+b.dataset.c));saveCalc();renderCalc()})}
+ cc.querySelectorAll('button').forEach(b=>b.onclick=()=>{calcSel=new Set(ids.filter(id=>filOf(id)===+b.dataset.c));saveCalc();renderCalc()});renderOrder()}
 document.getElementById('selAll').onclick=()=>{calcSel=new Set(calcParts());saveCalc();renderCalc()};
 document.getElementById('selNone').onclick=()=>{calcSel=new Set();saveCalc();renderCalc()};
 document.getElementById('selOpen').onclick=()=>{calcSel=new Set(calcParts().filter(id=>(printed[id]||0)<cnt(id)));saveCalc();renderCalc()};
@@ -787,7 +820,8 @@ function clearMeasure(){mpts=[];while(mGroup.children.length)mGroup.remove(mGrou
 function measOutText(){document.getElementById('measOut').textContent=!mpts.length?'Messen: ersten Punkt antippen':mpts.length===1?'Jetzt den zweiten Punkt antippen':'Abstand: '+mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm'}
 function measureTap(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.m.visible).map(i=>i.m));if(!hits.length)return;
- if(mpts.length>=2)clearMeasure();mpts.push(hits[0].point.clone());
+ mAdd(hits[0].point.clone())}
+function mAdd(pt){if(mpts.length>=2)clearMeasure();mpts.push(pt);idle=0;
  const dot=mMark(mpts.length);dot.position.copy(mpts[mpts.length-1]);mGroup.add(dot);
  if(mpts.length===2){const lg=new THREE.BufferGeometry().setFromPoints(mpts);
   const ln=new THREE.Line(lg,new THREE.LineDashedMaterial({color:0xffffff,dashSize:2,gapSize:1.2,depthTest:false,transparent:true}));ln.computeLineDistances();ln.renderOrder=11;mGroup.add(ln);
@@ -816,7 +850,7 @@ function loadCompare(file){cmpFile=file;if(cmpGroup){root.remove(cmpGroup);cmpGr
   const g=new THREE.Group();const addm=(key,x=0,y=0,z=0,ry=0)=>{if(!D.geo[key])return;const ms=new THREE.Mesh(geo(D.geo[key]),mt);ms.position.set(x,y,z);ms.rotation.y=ry;g.add(ms)};
   ['halter','unter','haube','schieber','fl_body','fl_head'].forEach(x=>addm(x));addm('abzug',k.PIV_X,0,k.PIV_Z);
   const tilt=Math.atan2(k.PIV_Z+k.ARM_S-k.LINK_Z,k.PIV_X-k.X_PIN);addm('lasche',k.X_PIN,k.LK0,k.LINK_Z,-tilt);addm('lasche',k.X_PIN,-k.LK1,k.LINK_Z,-tilt);
-  g.visible=tool==='vergleich';cmpGroup=g;root.add(g)}).catch(()=>{})}
+  g.visible=tool==='vergleich';cmpGroup=g;root.add(g);idle=0}).catch(()=>{})}
 
 // ---- Anleitung
 function curSteps(){const st=items.some(i=>i.part==='pachse');
@@ -866,26 +900,28 @@ function listenNotes(){if(NB.model===nKey())return;NB.model=nKey();if(NB.es){NB.
   es.addEventListener('put',e=>{const m=JSON.parse(e.data);applyNB(m.path,m.data);NB.ok=true;refreshNotes()});
   es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)applyNB(m.path.replace(/\/$/,'')+'/'+k,m.data[k]);refreshNotes()});
   es.addEventListener('cancel',()=>{NB.ok=false;refreshNotes()})}catch(e){}}
-const notesOf=id=>Object.entries(NB.all[id]||{}).filter(([k,v])=>v&&v.text).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(a.zeit||0)-(b.zeit||0));
+const notesOf=id=>Object.entries(NB.all[id]||{}).filter(([k,v])=>v&&(v.text||v.bild)).map(([k,v])=>Object.assign({id:k},v)).sort((a,b)=>(a.zeit||0)-(b.zeit||0));
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})};
 function noteEl(n,part,showPart){const d=document.createElement('article');d.className='nb';
- const t=document.createElement('p');t.className='nbt';t.textContent=n.text;
+ const t=document.createElement('p');t.className='nbt';t.textContent=n.text||'';if(!n.text)t.hidden=true;
  const f=document.createElement('footer');const a=document.createElement('b');a.textContent=n.autor||'Unbekannt';
  const w=document.createElement('span');w.textContent=(showPart&&byId[part]?byId[part].name+' · ':'')+when(n.zeit||0);f.append(a,w);
  if(n.uid===UID){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=e=>{e.stopPropagation();
-  if(x.dataset.sure){fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{applyNB(part+'/'+n.id,null);refreshNotes()}).catch(()=>{})}else{x.dataset.sure=1;x.textContent='Wirklich löschen?'}};f.append(x)}
- d.append(t,f);if(showPart)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
+  if(x.dataset.sure){fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{if(n.bild)fbSend('/webshooter/bilder/'+n.bild,'DELETE').catch(()=>{});applyNB(part+'/'+n.id,null);refreshNotes()}).catch(()=>{})}else{x.dataset.sure=1;x.textContent='Wirklich löschen?'}};f.append(x)}
+ d.append(t);if(n.bild)d.append(thumbEl(n.bild));d.append(f);if(showPart)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
 function renderNoteArea(id){const A=document.getElementById('nbArea');if(!A)return;A.innerHTML='';
  const L=notesOf(id);const h=document.createElement('div');h.className='nbh';h.textContent=L.length?'Notizen ('+L.length+')':'Notizen';A.append(h);
  const box=document.createElement('div');box.className='nbs';box.id='nbList';L.forEach(n=>box.append(noteEl(n,id,false)));A.append(box);
  if(NB.ok===false){const q=document.createElement('p');q.className='note';q.textContent='Gemeinsame Notizen sind noch nicht freigeschaltet (Server-Regel fehlt).';A.append(q);return}
  const form=document.createElement('div');form.className='nbform';
   form.innerHTML='<textarea id="nbText" maxlength="800" placeholder="Notiz für alle, z. B. Druck-Erfahrung oder Verbesserungsidee …"></textarea><button class="btn primary" id="nbAdd">Notiz anheften</button><p class="note" id="nbMsg"></p>';
+ const pp=photoPicker();form.insertBefore(pp,form.querySelector('#nbAdd'));
  A.append(form);
- document.getElementById('nbAdd').onclick=()=>{const ta=document.getElementById('nbText');const txt=ta.value.trim();if(!txt)return;
+ document.getElementById('nbAdd').onclick=()=>{const ta=document.getElementById('nbText');const txt=ta.value.trim();if(!txt&&!pp.get())return;
   if(!AUTOR){const w=document.querySelector('.who');w.classList.add('need');document.getElementById('nbMsg').textContent='Trag oben bei „Ich bin“ deinen Namen ein, dann nochmal antippen.';document.querySelector('aside').scrollTo({top:0,behavior:'smooth'});setTimeout(()=>document.getElementById('who').focus({preventScroll:true}),350);return}
-  const body={autor:AUTOR,text:txt,zeit:Date.now(),uid:UID};const msg=document.getElementById('nbMsg');msg.textContent='Wird gespeichert …';
-  fetch(nUrl(id),{method:'POST',body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{applyNB(id+'/'+j.name,body);ta.value='';msg.textContent='';refreshNotes()})
+  const body={autor:AUTOR,zeit:Date.now(),uid:UID};if(txt)body.text=txt;const msg=document.getElementById('nbMsg');msg.textContent='Wird gespeichert …';
+  (pp.get()?upBild(pp.get()).then(b=>{body.bild=b}):Promise.resolve())
+  .then(()=>fetch(nUrl(id),{method:'POST',body:JSON.stringify(body)})).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{applyNB(id+'/'+j.name,body);ta.value='';pp.reset();msg.textContent='';refreshNotes()})
    .catch(()=>{msg.textContent='Konnte nicht gespeichert werden. Ist der Notizen-Server freigeschaltet?'})}}
 function renderMe(){const m=document.getElementById('nbMe');if(m)m.innerHTML='';const w=document.getElementById('who');if(w&&document.activeElement!==w)w.value=AUTOR}
 {const w=document.getElementById('who');w.value=AUTOR;const sv=()=>{AUTOR=w.value.trim().slice(0,30);LS.set('ws-autor',AUTOR);if(AUTOR)w.parentNode.classList.remove('need')};
@@ -899,9 +935,158 @@ function refreshNotes(){const all=document.getElementById('nbAll');if(!all)retur
  if(sel){const L=document.getElementById('nbList');if(L){L.innerHTML='';notesOf(sel).forEach(x=>L.append(noteEl(x,sel,false)));const h=document.querySelector('#nbArea .nbh');if(h)h.textContent=notesOf(sel).length?'Notizen ('+notesOf(sel).length+')':'Notizen'}}
  renderMe()}
 
+// ===================== Firebase allgemein, Fotos, Abhaken, Tests, Reihenfolge, Teilen =====================
+function fbLive(path,onChange){const st={all:{},ok:null,es:null};
+ st.apply=(p,d)=>{const ps=p.split('/').filter(Boolean);if(!ps.length){st.all=d||{};return}let o=st.all;
+  for(let i=0;i<ps.length-1;i++){if(typeof o[ps[i]]!=='object'||!o[ps[i]])o[ps[i]]={};o=o[ps[i]]}
+  if(d==null)delete o[ps[ps.length-1]];else o[ps[ps.length-1]]=d};
+ fetch(FB_URL+path+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{st.ok=true;st.all=j||{};onChange(true)}).catch(()=>{st.ok=false;onChange()});
+ try{const es=new EventSource(FB_URL+path+'.json');st.es=es;
+  es.addEventListener('put',e=>{const m=JSON.parse(e.data);st.apply(m.path,m.data);st.ok=true;onChange()});
+  es.addEventListener('patch',e=>{const m=JSON.parse(e.data);for(const k in m.data)st.apply(m.path.replace(/\/$/,'')+'/'+k,m.data[k]);onChange()});
+  es.addEventListener('cancel',()=>{st.ok=false;onChange()})}catch(e){}
+ st.close=()=>{if(st.es)st.es.close()};return st}
+const fbSend=(path,method,body)=>fetch(FB_URL+path+'.json',{method,body:body===undefined?undefined:JSON.stringify(body)}).then(r=>{if(!r.ok)throw r.status;return r.json()});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- Fotos (verkleinert als JPEG in der Datenbank, kein Storage nötig)
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{let M=1280,d='';for(let tries=0;tries<4;tries++){const k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));
+   const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   for(let q=0.78;q>0.4;q-=0.12){d=c.toDataURL('image/jpeg',q);if(d.length<420000)break}if(d.length<420000)break;M=Math.round(M*0.75)}
+  URL.revokeObjectURL(u);d.length<480000?res(d):rej()};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+const BILD={};
+const getBild=id=>BILD[id]||(BILD[id]=fetch(FB_URL+'/webshooter/bilder/'+id+'/data.json').then(r=>{if(!r.ok)throw 0;return r.json()}));
+function upBild(data){return fbSend('/webshooter/bilder','POST',{data,zeit:Date.now(),uid:UID}).then(j=>{BILD[j.name]=Promise.resolve(data);return j.name})}
+function thumbEl(id){const b=document.createElement('button');b.className='thumb';b.setAttribute('aria-label','Foto groß ansehen');
+ getBild(id).then(d=>{if(d)b.style.backgroundImage=`url(${d})`;else b.classList.add('gone')}).catch(()=>b.classList.add('gone'));
+ b.onclick=e=>{e.stopPropagation();getBild(id).then(d=>{if(!d)return;document.getElementById('lbImg').src=d;document.getElementById('lb').hidden=false})};return b}
+document.getElementById('lb').onclick=()=>{document.getElementById('lb').hidden=true;document.getElementById('lbImg').removeAttribute('src')};
+function photoPicker(){const w=document.createElement('div');w.className='photo';let data=null;
+ const id='ph'+Math.random().toString(36).slice(2,7);
+ w.innerHTML=`<label class="btn" for="${id}">${svg('<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2.5h4L15.5 6"/>')}<span>Foto hinzufügen</span></label><input id="${id}" type="file" accept="image/*"><div class="pv" hidden><img alt=""><button class="mini" type="button">Entfernen</button></div><span class="note"></span>`;
+ const inp=w.querySelector('input'),pv=w.querySelector('.pv'),msg=w.querySelector('.note'),lab=w.querySelector('label');
+ inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;msg.textContent='Foto wird verkleinert …';
+  shrink(f).then(d=>{data=d;pv.querySelector('img').src=d;pv.hidden=false;lab.hidden=true;msg.textContent=''}).catch(()=>{msg.textContent='Dieses Foto ging nicht. Versuch ein anderes.'});inp.value=''};
+ pv.querySelector('button').onclick=()=>{data=null;pv.hidden=true;lab.hidden=false};
+ w.get=()=>data;w.reset=()=>{data=null;pv.hidden=true;lab.hidden=false};return w}
+
+// ---- Abhaken für alle (Firebase), lokal als Ersatz
+let GD=null,GDkey=null;
+function startShared(){const key=nKey();if(GDkey===key)return;GDkey=key;if(GD)GD.close();
+ const local=Object.assign({},printed);
+ GD=fbLive('/webshooter/gedruckt/'+key,first=>{if(GDkey!==key)return;
+  if(GD.ok){if(first&&!Object.keys(GD.all).length&&Object.keys(local).length){for(const id in local)if(local[id]>0){GD.all[id]=local[id];fbSend('/webshooter/gedruckt/'+key+'/'+id,'PUT',local[id]).catch(()=>{})}}
+   calcSlug=slugCur;if(!calcSel)calcSel=new Set(LS.get('ws-calc-'+slugCur,null)||calcParts());printed=Object.assign({},GD.all);LS.set('ws-printed-'+slugCur,printed)}
+  renderCalc()})}
+function setPrinted(id,v){printed[id]=v;if(!v)delete printed[id];saveCalc();renderCalc();
+ if(GD&&GD.ok)fbSend('/webshooter/gedruckt/'+nKey()+'/'+id,v?'PUT':'DELETE',v?v:undefined).catch(()=>{})}
+function syncLine(){const e=document.getElementById('syncNote');if(!e)return;
+ e.textContent=GD&&GD.ok?'Abgehakt wird für alle gleich gespeichert, Quirin sieht deinen Stand sofort.':GD&&GD.ok===false?'Abhaken wird gerade nur auf diesem Gerät gespeichert (Server-Regel fehlt).':''}
+
+// ---- Druckreihenfolge
+const PH1=['halter','abzug','lasche','schieber','pachse','pvorn','phint'],BIG=90*60;
+function renderOrder(){const B=document.getElementById('orderBox');if(!B)return;syncLine();const ids=calcParts();
+ if(!ids.length){B.innerHTML='<p class="note">Für dieses Modell gibt es keine Druckdaten.</p>';return}
+ const rest=ids.filter(id=>calcSel&&calcSel.has(id)).map(id=>({id,n:cnt(id)-Math.min(printed[id]||0,cnt(id)),e:est(id),f:filOf(id)})).filter(r=>r.n>0);
+ if(!rest.length){B.innerHTML='<p class="note">Alles, was im Rechner ausgewählt ist, ist schon gedruckt.</p>';return}
+ const tot=L=>L.reduce((a,r)=>a+r.e.s*r.n,0);
+ const phases=[{t:'Zuerst: für den ersten Funktionstest',x:'Damit kannst du Abzug, Hub und Sprühen schon ohne Hülle ausprobieren.',r:rest.filter(r=>PH1.includes(r.id))},
+  {t:'Danach: Hülle',x:'',r:rest.filter(r=>!PH1.includes(r.id))}].filter(p=>p.r.length);
+ let last=null;const jobs=[];
+ for(const ph of phases){const byF=new Map();for(const r of ph.r){if(!byF.has(r.f))byF.set(r.f,[]);byF.get(r.f).push(r)}
+  const cols=[...byF.keys()].sort((a,b)=>(a===last?-1:b===last?1:0)||tot(byF.get(b))-tot(byF.get(a)));
+  for(const f of cols){const L=byF.get(f),big=L.filter(r=>r.e.s>BIG),small=L.filter(r=>r.e.s<=BIG);
+   for(const r of big)for(let k=0;k<r.n;k++)jobs.push({ph,f,parts:[[r.id,1]],s:r.e.s,g:r.e.g});
+   if(small.length)jobs.push({ph,f,parts:small.map(r=>[r.id,r.n]),s:tot(small),g:small.reduce((a,r)=>a+r.e.g*r.n,0)});last=f}}
+ let h='',cur=null,pf=null,wech=0;const S=jobs.reduce((a,j)=>a+j.s,0);
+ jobs.forEach((j,i)=>{if(j.ph!==cur){if(cur)h+='</ol>';cur=j.ph;h+=`<h2>${j.ph.t}</h2>${j.ph.x?`<p class="note">${j.ph.x}</p>`:''}<ol class="order">`}
+  if(pf!=null&&pf!==j.f){wech++;h+=`<li class="fw">Filament wechseln: ${colName(pf)} auf ${colName(j.f)}</li>`}pf=j.f;
+  h+=`<li><span class="on">${i+1}</span><span class="ci"><b><i class="dotc" style="--c:${hex(j.f)}"></i>${j.parts.map(([id,n])=>esc(byId[id].name)+(n>1?' '+n+'×':'')).join(', ')}</b><span>${colName(j.f)} · ${fmtT(j.s)} · ${fmtG(j.g)}${j.parts.length>1||j.parts[0][1]>1?' · zusammen auf eine Platte':''}</span></span></li>`});
+ B.innerHTML=`<p class="osum"><b>${jobs.length} ${jobs.length===1?'Druck':'Drucke'}</b> · ${wech} ${wech===1?'Farbwechsel':'Farbwechsel'} · ${fmtT(S)}</p>`+h+'</ol><p class="note">Nur was im Rechner ausgewählt und noch nicht abgehakt ist. Kleine Teile einer Farbe kommen zusammen auf eine Platte.</p>'}
+
+// ---- Testprotokoll
+const TQ=[['passt','Zusammenbau',[['ja','passt','g'],['teils','nacharbeiten','m'],['nein','passt nicht','b']]],
+ ['lauf','Abzug läuft',[['leicht','leicht','g'],['zaeh','zäh','m'],['klemmt','klemmt','b']]],
+ ['kraft','Kraft am Abzug',[['wenig','wenig','g'],['mittel','mittel','m'],['viel','viel','b']]],
+ ['spray','Sprühstoß',[['gut','gut','g'],['schwach','schwach','m'],['nichts','kommt nichts','b']]]];
+let TS=null,tForm=null;
+function startTests(){if(TS)return;TS=fbLive('/webshooter/tests',renderTests)}
+const keyOf=f=>f.split('/').pop().replace(/\.[^.]+$/,'').replace(/[^a-z0-9-]/gi,'_');
+const modelName=k=>{const m=MODELS.find(m=>keyOf(m.file)===k);return m?m.name.replace(/^Webshooter /,''):k};
+function testsOf(k){return Object.entries((TS&&TS.all&&TS.all[k])||{}).filter(([i,v])=>v&&v.zeit).map(([i,v])=>Object.assign({id:i},v)).sort((a,b)=>b.zeit-a.zeit)}
+function renderTests(){const B=document.getElementById('testBox');if(!B)return;const k=nKey(),L=testsOf(k);
+ document.getElementById('tsCount').textContent=L.length||'';
+ if(TS&&TS.ok===false){B.innerHTML='<p class="note">Das Testprotokoll ist noch nicht freigeschaltet (Server-Regel fehlt).</p>';return}
+ let h='';const all=Object.keys((TS&&TS.all)||{}).filter(x=>testsOf(x).length);
+ if(all.length){h+='<div><h2>Alle Versionen</h2><table class="tsum"><tr><th>Version</th><th>Tests</th><th>Ø Weite</th><th>Zuletzt</th></tr>'+all.map(x=>{const T=testsOf(x),W=T.filter(t=>typeof t.weite==='number');
+   const p=TQ[0][2].find(o=>o[0]===T[0].passt);return `<tr${x===k?' class="me"':''}><td>${esc(modelName(x))}</td><td>${T.length}</td><td>${W.length?Math.round(W.reduce((a,t)=>a+t.weite,0)/W.length)+' cm':'–'}</td><td>${p?`<span class="tc ${p[2]}">${p[1]}</span>`:'–'}</td></tr>`}).join('')+'</table></div>'}
+ B.innerHTML=h;
+ const nb=document.createElement('button');nb.className='btn primary big2';nb.textContent=tForm?'Abbrechen':'Neuen Test eintragen';nb.onclick=()=>{tForm=tForm?null:{};renderTests()};B.append(nb);
+ if(tForm)B.append(testFormEl(k));
+ const box=document.createElement('div');box.className='tlist';
+ if(!L.length)box.innerHTML=`<p class="note">Für ${esc(modelName(k))} gibt es noch keinen Test. Nach dem ersten Druck hier eintragen, was passt und was nicht.</p>`;
+ L.forEach(t=>box.append(testEl(t,k)));B.append(box)}
+function testFormEl(k){const f=document.createElement('div');f.className='tform';
+ f.innerHTML=`<p class="note">Version: <b>${esc(modelName(k))}</b></p>`+TQ.map(([key,lab,opts])=>`<div><h2>${lab}</h2><div class="seg three" data-q="${key}">${opts.map(o=>`<button type="button" data-v="${o[0]}" class="${o[2]}" aria-pressed="${tForm[key]===o[0]}">${o[1]}</button>`).join('')}</div></div>`).join('')+
+  `<div class="ctl"><label for="tWeite">Sprühweite</label><div class="numrow"><input id="tWeite" type="number" inputmode="numeric" min="0" max="2000" placeholder="z. B. 150" value="${tForm.weite??''}"><span>cm</span></div></div>
+  <div class="notes"><label for="tText">Was war gut, was muss besser werden?</label><textarea id="tText" maxlength="1500">${esc(tForm.text||'')}</textarea></div>`;
+ f.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=sg.dataset.q;tForm[q]=tForm[q]===b.dataset.v?undefined:b.dataset.v;
+  sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',tForm[q]===x.dataset.v))}));
+ f.querySelector('#tWeite').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));tForm.weite=isFinite(v)&&v>=0?v:undefined};
+ f.querySelector('#tText').oninput=e=>{tForm.text=e.target.value};
+ const pp=photoPicker();f.append(pp);
+ const ok=document.createElement('button');ok.className='btn primary big2';ok.textContent='Test speichern';const msg=document.createElement('p');msg.className='note';
+ ok.onclick=async()=>{if(!AUTOR){document.querySelector('.who').classList.add('need');msg.textContent='Trag oben bei „Ich bin“ deinen Namen ein.';document.querySelector('aside').scrollTo({top:0,behavior:'smooth'});return}
+  const body={autor:AUTOR,uid:UID,zeit:Date.now()};for(const [q] of TQ)if(tForm[q])body[q]=tForm[q];
+  if(typeof tForm.weite==='number')body.weite=Math.round(tForm.weite);const tx=(tForm.text||'').trim();if(tx)body.text=tx;
+  if(Object.keys(body).length<=3&&!pp.get()){msg.textContent='Füll mindestens eine Sache aus.';return}
+  ok.disabled=true;msg.textContent='Wird gespeichert …';
+  try{if(pp.get())body.bild=await upBild(pp.get());const j=await fbSend('/webshooter/tests/'+k,'POST',body);TS.apply(k+'/'+j.name,body);tForm=null;renderTests()}
+  catch(e){ok.disabled=false;msg.textContent='Konnte nicht gespeichert werden. Ist das Testprotokoll freigeschaltet?'}};
+ f.append(ok,msg);return f}
+function testEl(t,k){const d=document.createElement('article');d.className='tcard';
+ const ch=TQ.map(([q,lab,opts])=>{const o=opts.find(o=>o[0]===t[q]);return o?`<span class="tc ${o[2]}">${lab}: ${o[1]}</span>`:''}).join('')+(typeof t.weite==='number'?`<span class="tc">Weite: ${t.weite} cm</span>`:'');
+ d.innerHTML=`<header><b></b><span>${when(t.zeit)}</span></header>${ch?`<div class="tcs">${ch}</div>`:''}${t.text?'<p></p>':''}`;
+ d.querySelector('header b').textContent=t.autor||'Unbekannt';if(t.text)d.querySelector('p').textContent=t.text;
+ if(t.bild)d.append(thumbEl(t.bild));
+ if(t.uid===UID){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Wirklich löschen?';return}
+  fbSend('/webshooter/tests/'+k+'/'+t.id,'DELETE').then(()=>{if(t.bild)fbSend('/webshooter/bilder/'+t.bild,'DELETE').catch(()=>{});TS.apply(k+'/'+t.id,null);renderTests()}).catch(()=>{})};d.querySelector('header').append(x)}
+ return d}
+
+// ---- Ansicht teilen
+let PENDING=null;
+function viewState(){const d=cam.position.clone().sub(ctr.target);const o={m:slugCur,mo:mode,c:[d.x,d.y,d.z].map(v=>+v.toFixed(1))};
+ if(sel)o.s=sel;if(detail)o.d=1;if(isolate)o.i=1;if(hidden.size)o.h=[...hidden];if(+exEl.value)o.e=+exEl.value;if(+prEl.value)o.p=+prEl.value;if(userZoom)o.z=1;
+ if(tool)o.t=tool;if(tool==='schnitt')o.x=[cutAxis,cutPos,cutFlip?1:0];if(tool==='vergleich'&&cmpFile)o.v=cmpFile;
+ if(mpts.length)o.mp=mpts.map(p=>[p.x,p.y,p.z].map(v=>+v.toFixed(2)));if(colFilter!=null)o.f=colFilter;return o}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function shareLink(){return location.origin+location.pathname+'#'+slugCur+'?ansicht='+b64e(JSON.stringify(viewState()))}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
+document.getElementById('shareBtn').onclick=()=>{const url=shareLink();
+ if(navigator.share)navigator.share({title:'Webshooter',text:'Schau dir das an:',url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('Link kopiert. Wer ihn öffnet, sieht genau diese Ansicht.')).catch(()=>prompt('Link kopieren:',url));
+ else prompt('Link kopieren:',url)};
+try{const q=location.hash.split('?')[1]||'';const m=q.match(/ansicht=([^&]+)/);if(m)PENDING=JSON.parse(b64d(m[1]))}catch(e){PENDING=null}
+function applyPending(){if(!PENDING||PENDING.m!==slugCur)return;const o=PENDING;PENDING=null;
+ try{if(o.mo&&o.mo!==mode)setMode(o.mo);hidden.clear();(o.h||[]).forEach(id=>hidden.add(id));buildList();
+  exEl.value=o.e||0;prEl.value=o.p||0;colFilter=o.f??null;
+  if(o.t){if(o.x){cutAxis=o.x[0];cutPos=o.x[1];cutFlip=!!o.x[2]}if(o.v)cmpFile=null;setTool(o.t);if(o.v)loadCompare(o.v)}
+  if(o.s&&byId[o.s]){isolate=!!o.i;select(o.s);if(o.d)openDetail(o.s)}
+  if(o.mp)o.mp.forEach(p=>mAdd(V(...p)));
+  renderColorUI();update();tween=null;userZoom=!!o.z;const sp3=sphereOf(shown());if(sp3)ctr.target.copy(sp3.center);
+  if(o.c)cam.position.copy(ctr.target.clone().add(V(...o.c)));ctr.update();idle=0;
+  history.replaceState(null,'','#'+slugCur)}catch(e){}}
+
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);
+function sprayBusy(){if(prEl.value>0&&sprayOn)return true;for(let i=0;i<NP;i++)if(sp.l[i]>0)return true;return false}
 function loop(){requestAnimationFrame(loop);
+ if(document.hidden)return;
+ if(tween||play||step!==null||(items.length&&sprayBusy()))idle=0;
+ if(++idle>90)return;
  if(tween){tween.t=Math.min(1,tween.t+0.04);const k=ease(tween.t);cam.position.lerpVectors(tween.from,tween.to,k);ctr.target.lerpVectors(tween.tf,tween.tt,k);if(tween.t>=1)tween=null}
  if(play){play.t+=1/60;const T=play.t;let ex,pr;
   if(detail)closeDetail();if(!K&&T>=5){play=null}if(T<2){ex=T/2;pr=0}else if(T<3){ex=1;pr=0}else if(T<5){ex=1-(T-3)/2;pr=0}else if(T<6.5){ex=0;pr=Math.sin((T-5)/1.5*Math.PI)}else{ex=0;pr=0;play=null}
@@ -909,7 +1094,9 @@ function loop(){requestAnimationFrame(loop);
  if(step!==null){if(stepT<1){stepT=Math.min(1,stepT+1/55);update()}else if(curSteps()[step].press){stepPress=(Math.sin(performance.now()/450)+1)/2;update()}}
  if(tool==='schnitt')placeCut();
  if(items.length)sprayStep(1/60);autoFit();ctr.update();renderer.render(scene,cam)}
-resize();loop();
+for(const ev of ['pointerdown','pointermove','wheel','keydown','input','click','touchstart'])addEventListener(ev,()=>{idle=0},{passive:true,capture:true});
+ctr.addEventListener('change',()=>{idle=0});new ResizeObserver(()=>{idle=0}).observe(stage);
+startTests();resize();loop();
 }
 </script>
 </body>
