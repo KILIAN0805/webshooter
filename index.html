@@ -411,7 +411,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8){const now=performance.now();
   if(now-lastTap.t<500&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap.t=0;const id=pick(e);if(id){openDetail(id);down=null;return}}
   lastTap={t:now,x:e.clientX,y:e.clientY}}if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
- const id=pick(e);if(id)select(id)});
+ const id=pick(e);if(id)select(id);else if(sel&&!detail)select(null)});
 function pick(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.g.visible&&i.m.material.opacity>0.5).map(i=>i.m));
  return hits.length?hits[0].object.userData.part:null}
