@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 802034,
-    "step": 1150301,
-    "3mf": 258348,
-    "obj": 585255
+    "stl": 945034,
+    "step": 1143661,
+    "3mf": 302981,
+    "obj": 688973
    }
   },
   {
@@ -30,9 +30,9 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 101884,
-    "step": 172288,
-    "3mf": 23846,
-    "obj": 67276
+    "step": 172290,
+    "3mf": 23765,
+    "obj": 67279
    }
   },
   {
@@ -46,10 +46,10 @@
    },
    "key": "03_Abzug",
    "groesse": {
-    "stl": 2551184,
-    "step": 1882653,
-    "3mf": 871946,
-    "obj": 1920345
+    "stl": 2604484,
+    "step": 1560133,
+    "3mf": 858750,
+    "obj": 1962550
    }
   },
   {
@@ -63,10 +63,10 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 570334,
-    "step": 584799,
-    "3mf": 171090,
-    "obj": 407640
+    "stl": 630434,
+    "step": 585686,
+    "3mf": 193178,
+    "obj": 452399
    }
   },
   {
@@ -80,14 +80,14 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 212684,
-    "step": 790152,
-    "3mf": 75888,
-    "obj": 152017
+    "stl": 194684,
+    "step": 560138,
+    "3mf": 68643,
+    "obj": 138675
    }
   },
   {
-   "name": "Steckstift Achse 11 mm",
+   "name": "Steckstift Achse 10 mm",
    "anzahl": 2,
    "dateien": {
     "stl": "07_Steckstift_Achse.stl",
@@ -98,9 +98,9 @@
    "key": "07_Steckstift_Achse",
    "groesse": {
     "stl": 53284,
-    "step": 22841,
-    "3mf": 15931,
-    "obj": 34118
+    "step": 22824,
+    "3mf": 15914,
+    "obj": 33912
    }
   },
   {
@@ -116,7 +116,7 @@
    "groesse": {
     "stl": 53284,
     "step": 22807,
-    "3mf": 15914,
+    "3mf": 15905,
     "obj": 33807
    }
   },
@@ -133,14 +133,14 @@
    "groesse": {
     "stl": 120884,
     "step": 138499,
-    "3mf": 34230,
+    "3mf": 34234,
     "obj": 77708
    }
   }
  ],
  "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Steckstifte liegend auf der flachen Seite drucken. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken. Haube ist optional.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 4791470,
+ "zusammenbau_groesse": 4228729,
  "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
- "zip_groesse": 6297280
+ "zip_groesse": 6172531
 }

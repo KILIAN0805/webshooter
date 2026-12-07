@@ -8,7 +8,7 @@ H=w.halterung(); S=w.schieber(); U=w.unterschale(); HB=w.haube(); K=w.flasche_ko
 def stifte(angle=0):
     out=[]
     for s in (1,-1):
-        y0,y1=w.sym(12.5-0.0, w.CH1, s)
+        y0,y1=w.sym(13.5, w.CH1, s)
         out.append(w.ycyl(w.D_PIN/2,y0,y1,w.PIV_X,w.PIV_Z))
         y0,y1=w.sym(w.LK0, w.CH1, s)
         c=w.ycyl(w.D_PIN/2,y0,y1,w.PIV_X,w.LINK_Z)

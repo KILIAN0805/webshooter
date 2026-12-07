@@ -29,9 +29,10 @@ WRIST_C, FORE_C, FORE_D = 168.0, 218.0, 120.0
 R_ARM = 50.0
 S_X0, S_X1 = -112.0, -14.0
 S_CL, S_T = 1.5, 2.8
+U_X1 = -40.0               # Unterschale endet 4 cm vor dem Handgelenk (Oberschale: 1,4 cm)
 # ---------------- Abzug ----------------
 PAD_X, PAD_Z = 55.0, -3.0
-PIV_X, PIV_Z = -8.0, 4.0
+PIV_X, PIV_Z = -8.0, 10.0        # Drehpunkt 6 mm hoeher -> Zunge weg vom Handballen
 # ---------------- abgeleitet ----------------
 CL = 0.3
 R = D_BOTTLE / 2 + CL
@@ -52,7 +53,7 @@ PUSH_T = 8.0
 LEER = 4.5                 # Leerweg nach hinten
 X_REAR = X_BOT - PUSH_T - LEER
 X_END = X_REAR - 3.0
-LINK_Z = RAIL_TOP + 8.0
+LINK_Z = RAIL_TOP + 14.0
 ARM_S = LINK_Z - PIV_Z
 X_PIN = X_BOT - PUSH_T / 2
 CH0, CH1 = 19.9, 24.1      # Abzug-Wangen (4,2 mm statt 2,5)
@@ -60,7 +61,7 @@ LK0, LK1 = 16.9, 19.4      # Laschen
 # Haube
 W_IN_F, W_IN_R = 24.4, 21.4
 H_T = 2.4
-H_TOP_IN = 35.4
+H_TOP_IN = 41.4
 H_XF = 7.0
 DXH = -11.0                # Flasche 11 mm laenger als bei MK1/2
 H_XR = -98.0 + DXH
@@ -214,7 +215,7 @@ def halterung():
     body = body.cut(box(-3.1, 0.1, -rn, rn, AZ, TOP + 10))
     for s in (1, -1):
         body = body.cut(box(-17, 1.5, *sym(LK0 - 0.3, LK1 + 0.3, s), LINK_Z - 5.6, 60))   # Kanal Schieberarme
-        body = body.cut(ycyl_td(H_FIX / 2, *sym(12.5, HWF + 0.1, s), PIV_X, PIV_Z))      # Achse (Steckstift)
+        body = body.cut(ycyl_td(H_FIX / 2, *sym(13.5, HWF + 0.1, s), PIV_X, PIV_Z))      # Achse (Steckstift)
     return body
 
 
@@ -261,10 +262,11 @@ def sec_rr(w, h, r):
     return cq.Sketch().rect(w, h).vertices().fillet(min(r, w / 2 - 0.01, h / 2 - 0.01))
 
 
+GUSS_X = 20.0             # so weit laufen die Wangen als Rippen auf die Zunge
 ZB = PIV_Z - 5.0          # flache Unterseite des ganzen Abzugs (liegt beim Drucken auf)
-PAD_X = 70.0
+PAD_X = 62.0
 # x, Dicke  (Unterseite ueberall ZB)
-ZPROF = [(2.5, 7.0), (10, 6.2), (20, 5.4), (30, 5.0), (40, 5.0), (55, 5.0), (72, 5.0), (88, 5.0)]
+ZPROF = [(2.5, 4.8), (10, 4.8), (20, 4.8), (30, 5.0), (40, 5.0), (55, 5.0), (70, 5.0), (80, 5.0)]   # vorne flach unter der Duese
 
 
 def _zband():
@@ -274,9 +276,10 @@ def _zband():
 
 
 def _plan():
-    half = [(2.5, CH1), (8, CH1 - 0.8), (14, 20.6), (22, 16.8), (32, 13.4), (42, 12.0), (52, 12.6),
-            (62, 14.2), (72, 14.4), (80, 12.0), (85, 7.0)]
-    pts = half + [(87.0, 0.0)] + [(x, -y) for x, y in reversed(half)]
+    k = (79.0 - 14) / (87.0 - 14)                 # 8 mm kuerzer als MK2/MK3a
+    half = [(2.5, CH1), (12, CH1), (GUSS_X, CH1 - 0.3), (27, 18.0)] + [(14 + (x - 14) * k, y) for x, y in
+            ((36, 13.4), (44, 12.0), (52, 12.6), (62, 14.2), (72, 14.4), (80, 12.0), (85, 7.0))]
+    pts = half + [(79.0, 0.0)] + [(x, -y) for x, y in reversed(half)]
     return cq.Workplane("XY").workplane(offset=-30).spline(pts, includeCurrent=False).close().extrude(60)
 
 
@@ -301,8 +304,8 @@ def wange(s):
     y0, y1 = sym(CH0, CH1, s)
     # breiter, dicker Drehpunkt; Unterseite flach (Druckbett)
     prof = (cq.Workplane("XZ").workplane(offset=-y1)
-            .moveTo(PIV_X - 6.5, ZB).lineTo(6.5, ZB).lineTo(6.5, ZB + 7.0)
-            .lineTo(PIV_X + 11, ZB + 9.5)
+            .moveTo(PIV_X - 6.5, ZB).lineTo(GUSS_X, ZB).lineTo(GUSS_X, ZB + 4.8)     # Rippe laeuft auf die Zunge
+            .lineTo(6.5, ZB + 9.0).lineTo(PIV_X + 11, ZB + 11.0)
             .threePointArc((PIV_X + 6.0, LINK_Z - 11), (PIV_X + 4.6, LINK_Z))
             .threePointArc((PIV_X, LINK_Z + 4.6), (PIV_X - 4.6, LINK_Z))
             .lineTo(PIV_X - 6.5, PIV_Z + 4).close().extrude(y1 - y0))
@@ -388,7 +391,7 @@ def haube(lift=0.0):
     sl = eloft(S_X0 - 6, 12, "ao", "bo", grow=0.4)
     h = h.cut(sl).cut(box(-160, 20, -60, 60, -80, -6))
     # Maul vorne (Abzug + Duese, Haube nach oben abnehmbar)
-    h = h.cut(rbox(-1, 20, -24.6, 24.6, -30, 10.5, 1.5, "|X"))
+    h = h.cut(rbox(-1, 25, -24.6, 24.6, -30, ZB + 11.5, 1.5, "|X"))
     h = h.cut(box(-1, 20, -7.6, 7.6, 0, AZ)).cut(xcyl(7.6, -1, 20, 0, AZ))
     # Niederhalter Platte + Flasche
     h = h.union(box(-4.8, -3.4, -12, 12, AZ + FL_H / 2 + 0.4, H_TOP_IN + CROWN + 0.6))
@@ -418,6 +421,13 @@ def unterschale(angle=0.0):
         c = c.union(ring_band(g, LIP_T - 0.05).intersect(band(z0, z1, 1)))
     c = c.cut(eloft(S_X0 - 1, S_X1 + 1, "ai", "bi"))
     c = c.cut(axis_cyl(1.0, -0.05, 1.05))
+    c = c.cut(box(U_X1, 60, -200, 200, -300, 300))      # vorne kuerzer: mehr Freiheit fuers Handgelenk
+    try:
+        f = c.faces(">X").edges().fillet(0.8)
+        if f.val().isValid():
+            c = f
+    except Exception:
+        pass
     if angle:
         a, b = hinge_axis()
         c = c.rotate(a.toTuple(), b.toTuple(), -angle)
@@ -490,7 +500,7 @@ def stift(L):
     return s_.cut(box(-5, 5, -L - 1, 3, -10, -1.25))
 
 
-L_ACHSE = round(CH1 - 12.5 - 0.5)          # Wange + Gehaeusewand
+L_ACHSE = round(CH1 - 13.5 - 0.5)          # Wange + Gehaeusewand
 L_VORN = round(CH1 - LK0 - 0.3)            # Wange + Schieberarm
 
 

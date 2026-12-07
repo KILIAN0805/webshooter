@@ -793,7 +793,7 @@ function applyTools(){for(const it of items){const want=tool==='schnitt';const h
  document.getElementById('measOut').hidden=tool!=='mess';if(tool==='mess')measOutText();update()}
 const CH={mk1:'MK1: erstes Modell. Zunge bis zur Handflächenmitte (5,5 cm), Haube zum Abziehen, Schale rund um den Arm, Düse 8 mm.',
  mk2:'MK2: längere, einteilige Zunge (Druckpunkt 7 statt 5,5 cm vor dem Handgelenk, etwa ein Viertel weniger Kraft, 19 mm Fingerweg) und eine Düsenblende vorne an der Haube.',
- mk3:'MK3: echte Flaschenmaße (Flasche 1 cm länger, Platte 2 mm statt 1 mm), 4 mm Hub statt 7, Schieber und Laschen ein Teil, Drehpunkt dicker, Zunge 5 mm weiter vom Arm, Unterschale kürzer und dünner, Stiftlöcher mit mehr Spiel, Plattenschlitz und Löcher ohne Support druckbar.'};
+ mk3:'MK3: echte Flaschenmaße (Flasche 1 cm länger, Platte 2 mm statt 1 mm), 4 mm Hub statt 7, Schieber und Laschen ein Teil, Drehpunkt dicker und 6 mm höher, Wangen laufen als Rippen auf die Zunge, Zunge 8 mm kürzer und 11 mm weiter vom Arm als bei MK2, Unterschale 4 cm vor dem Handgelenk zu Ende und dünner, Stiftlöcher mit mehr Spiel, Plattenschlitz und Löcher ohne Support druckbar.'};
 const chOf=f=>{const m=String(f).match(/mk(\d+)/i);return m?CH['mk'+m[1]]||'':''};
 function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!tool;if(!tool){P.innerHTML='';return}
  if(tool==='schnitt'){P.innerHTML=`<div class="seg" id="cutAx"><button data-a="laengs">Längs</button><button data-a="quer">Quer</button><button data-a="waag">Waagrecht</button></div>
