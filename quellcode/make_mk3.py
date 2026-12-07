@@ -52,26 +52,26 @@ def enc(wp):
 TEILE = {
  "halter": {"txt": ["Obere Hälfte der Armschale mit Flaschenbett, senkrechtem Schlitz für die Platte des Sprühkopfs, Achse des Abzugs und zwei Kanälen für die Schieberarme.",
                     "Das Flaschenbett umfasst die Flasche etwas mehr als halb: Sie rastet ein und hält auch ohne Haube."],
-            "print": "PETG, aufrecht. Plattenschlitz und Achslöcher brauchen keinen Support"},
- "unter": {"txt": ["Klappt auf der Kleinfingerseite am Scharnier auf. Kürzer und dünner als bei MK2, damit sie nicht drückt."]},
+            "print": "PETG, 25 % Infill (Gyroid), 3 Wände, aufrecht. Plattenschlitz und Achslöcher ohne Support, nur unter der Armrundung Support"},
+ "unter": {"txt": ["Klappt auf der Kleinfingerseite am Scharnier auf. Endet wie die Oberschale 4 cm vor dem Handgelenk, dadurch bleibt das Handgelenk frei."], "print": "PETG, 20 % Infill, 3 Wände, aufrecht, Support unter der Rundung"},
  "abzug": {"txt": ["Finger drücken die Zunge Richtung Handfläche. Sie dreht sich um die vordere Achse und zieht dabei die Schieberarme nach vorne.",
                    "Drehpunkt deutlich dicker als bei MK2 (Wangen 4,2 statt 2,5 mm). Die ganze Zunge liegt 5 mm weiter vom Arm weg."],
-           "print": "PETG, flach auf der Unterseite liegend, ohne Support"},
+           "print": "PETG, 60 % Infill (Gyroid), 5 Wände, flach auf der Unterseite liegend, ohne Support. Das am stärksten belastete Teil"},
  "schieber": {"name": "Schieber mit Armen", "txt": ["Druckplatte hinter dem Flaschenboden und zwei Arme bis vorne zum Abzug, alles ein Teil (früher Schieber + 2 Laschen).",
                     "Vorne hat jeder Arm ein Langloch für den Stift des Abzugs. Die Flasche fährt 4 mm nach vorne, genau der Hub der Pumpe."],
-              "print": "PETG, kopfüber (flache Oberseite aufs Bett), ohne Support"},
+              "print": "PETG, 50 % Infill, 4 Wände, kopfüber (flache Oberseite aufs Bett), ohne Support"},
  "haube": {"name": "Haube (optional)", "txt": ["Wird für die Funktion nicht gebraucht: Die Flasche rastet im Bett ein und die Platte steckt im Schlitz.",
-                    "Wer sie druckt, steckt sie von oben auf. Sie verdeckt die Mechanik und hält die Flasche zusätzlich."]},
+                    "Wer sie druckt, steckt sie von oben auf. Sie verdeckt die Mechanik und hält die Flasche zusätzlich."], "print": "PETG, 15 % Infill, 2 Wände, auf der Seite liegend, mit Support"},
  "flasche": {"name": "Flasche (nachgemessen)", "txt": ["10-ml-Glasflasche: Ø 25,5 mm, Deckel Ø 23,6 mm, darüber ein Ring Ø 18,1 mm.",
                     "Fährt beim Drücken 4 mm nach vorne. Nicht drucken."]},
  "kopf": {"name": "Sprühkopf (nachgemessen)", "txt": ["Ovale Platte 30 × 15 × 2 mm, Düse 23 mm lang (unten Ø 12,7, oben Ø 6,4 mm).",
                     "Steckt fest im Schlitz vorne und bewegt sich nicht."]},
  "pachse": {"name": f"Steckstift Achse ({w.L_ACHSE} mm)", "count": "2×",
             "txt": [f"Gedruckter Stift, Schaft 3,0 mm, {w.L_ACHSE} mm lang, Kopf 6 mm.",
-                    "Sitzt fest in der Halterung (Loch 3,25 mm) und dreht frei im Abzug (Loch 3,5 mm)."], "print": "PETG, liegend auf der flachen Seite"},
+                    "Sitzt fest in der Halterung (Loch 3,25 mm) und dreht frei im Abzug (Loch 3,5 mm)."], "print": "PETG, 100 % Infill, liegend auf der flachen Seite"},
  "pvorn": {"name": f"Steckstift vorne ({w.L_VORN} mm)", "count": "2×",
            "txt": [f"Gedruckter Stift, 3,0 mm, {w.L_VORN} mm lang. Sitzt fest im oberen Loch der Wange und läuft im Langloch des Schieberarms."],
-           "print": "PETG, liegend auf der flachen Seite"},
+           "print": "PETG, 100 % Infill, liegend auf der flachen Seite"},
 }
 STEPS = [
  {"t": "Testteil prüfen", "parts": [], "x": "Zuerst das Toleranz-Testteil drucken und einen Steckstift probieren. Das Loch mit 3,25 mm (drittes von der Fase aus) muss stramm gehen, das mit 3,5 mm (fünftes) locker. Die Platte des Sprühkopfs muss in den Schlitz mit 2,4 mm (mittlerer) passen. Wenn nicht: Bescheid sagen, dann werden die Maße angepasst."},
@@ -106,8 +106,10 @@ def pack(path):
 
 def downloads():
     d = f"{REPO}/downloads/{SLUG}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
-    hw = ("Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Steckstifte liegend auf der flachen Seite drucken. "
-          "Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken. Haube ist optional.")
+    hw = ("Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Material PETG (PLA geht auch). "
+          "Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Steckstifte 100 % (liegend auf der flachen Seite), "
+          "Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Haube 15 % (optional), Testteil 20 %. "
+          "Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.")
     man = {"titel": "Webshooter MK3 ohne Schrauben", "teile": [], "hinweis": hw}
     for key, name, count, p in PRINT:
         stl = f"{d}/{key}.stl"; cq.exporters.export(p, stl, tolerance=0.05, angularTolerance=0.1)

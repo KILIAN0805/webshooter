@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 945034,
-    "step": 1143661,
-    "3mf": 302981,
-    "obj": 688973
+    "stl": 817484,
+    "step": 1154874,
+    "3mf": 260823,
+    "obj": 595614
    }
   },
   {
@@ -29,10 +29,10 @@
    },
    "key": "02_Schieber_mit_Armen",
    "groesse": {
-    "stl": 101884,
-    "step": 172290,
-    "3mf": 23765,
-    "obj": 67279
+    "stl": 108284,
+    "step": 211674,
+    "3mf": 27146,
+    "obj": 72108
    }
   },
   {
@@ -46,10 +46,10 @@
    },
    "key": "03_Abzug",
    "groesse": {
-    "stl": 2604484,
-    "step": 1560133,
-    "3mf": 858750,
-    "obj": 1962550
+    "stl": 3044884,
+    "step": 1640246,
+    "3mf": 1007549,
+    "obj": 2309812
    }
   },
   {
@@ -63,10 +63,10 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 630434,
-    "step": 585686,
-    "3mf": 193178,
-    "obj": 452399
+    "stl": 630634,
+    "step": 548042,
+    "3mf": 187155,
+    "obj": 452362
    }
   },
   {
@@ -80,10 +80,10 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 194684,
-    "step": 560138,
-    "3mf": 68643,
-    "obj": 138675
+    "stl": 201384,
+    "step": 572552,
+    "3mf": 72003,
+    "obj": 143886
    }
   },
   {
@@ -99,7 +99,7 @@
    "groesse": {
     "stl": 53284,
     "step": 22824,
-    "3mf": 15914,
+    "3mf": 15921,
     "obj": 33912
    }
   },
@@ -116,7 +116,7 @@
    "groesse": {
     "stl": 53284,
     "step": 22807,
-    "3mf": 15905,
+    "3mf": 15910,
     "obj": 33807
    }
   },
@@ -133,14 +133,14 @@
    "groesse": {
     "stl": 120884,
     "step": 138499,
-    "3mf": 34234,
+    "3mf": 34231,
     "obj": 77708
    }
   }
  ],
- "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Steckstifte liegend auf der flachen Seite drucken. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken. Haube ist optional.",
+ "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Steckstifte 100 % (liegend auf der flachen Seite), Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Haube 15 % (optional), Testteil 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 4228729,
+ "zusammenbau_groesse": 4334817,
  "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
- "zip_groesse": 6172531
+ "zip_groesse": 6473027
 }

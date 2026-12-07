@@ -23,11 +23,11 @@ T_FL, FL_W, FL_H = 2.0, 30.0, 15.0      # Platte oval 30 x 15 x 2
 D_NOZZLE = 40 / math.pi     # Duese unten U 4,0 cm (+ Ring fuer Schutzkappe)
 D_TIP = 20 / math.pi        # Duese oben U 2,0 cm
 L_NOZ = 23.0
-PUSH_MAX = STROKE + 0.6     # Mechanik schafft etwas mehr als den Hub
+PUSH_MAX = STROKE + 0.3     # Mechanik schafft etwas mehr als den Hub
 # ---------------- Arm (16 / 21 cm) ----------------
 WRIST_C, FORE_C, FORE_D = 168.0, 218.0, 120.0
 R_ARM = 50.0
-S_X0, S_X1 = -112.0, -14.0
+S_X0, S_X1 = -112.0, -40.0      # Armroehre (beide Haelften) endet 4 cm vor dem Handgelenk
 S_CL, S_T = 1.5, 2.8
 U_X1 = -40.0               # Unterschale endet 4 cm vor dem Handgelenk (Oberschale: 1,4 cm)
 # ---------------- Abzug ----------------
@@ -53,7 +53,7 @@ PUSH_T = 8.0
 LEER = 4.5                 # Leerweg nach hinten
 X_REAR = X_BOT - PUSH_T - LEER
 X_END = X_REAR - 3.0
-LINK_Z = RAIL_TOP + 14.0
+LINK_Z = RAIL_TOP + 9.0           # 5 mm tiefer als vorher, Arme nur noch 6 mm hoch
 ARM_S = LINK_Z - PIV_Z
 X_PIN = X_BOT - PUSH_T / 2
 CH0, CH1 = 19.9, 24.1      # Abzug-Wangen (4,2 mm statt 2,5)
@@ -61,11 +61,11 @@ LK0, LK1 = 16.9, 19.4      # Laschen
 # Haube
 W_IN_F, W_IN_R = 24.4, 21.4
 H_T = 2.4
-H_TOP_IN = 41.4
+H_TOP_IN = 37.4
 H_XF = 7.0
 DXH = -11.0                # Flasche 11 mm laenger als bei MK1/2
-H_XR = -98.0 + DXH
-POSTS = (-82.0 + DXH, -30.0)
+H_XR = -105.0                # Haube endet buendig mit dem Gehaeuse, kein Ueberstand hinten
+POSTS = (-82.0 + DXH, -52.0)      # beide Rastnasen auf der Armroehre
 
 
 def xcyl(r, x0, x1, y=0.0, z=0.0):
@@ -214,7 +214,7 @@ def halterung():
     body = body.cut(xcyl(rn, -3.1, 0.1, 0, AZ))
     body = body.cut(box(-3.1, 0.1, -rn, rn, AZ, TOP + 10))
     for s in (1, -1):
-        body = body.cut(box(-17, 1.5, *sym(LK0 - 0.3, LK1 + 0.3, s), LINK_Z - 5.6, 60))   # Kanal Schieberarme
+        body = body.cut(box(-17, 2.0, *sym(LK0 - 0.3, LK1 + 0.3, s), LINK_Z - 5.6, 60))   # Kanal Schieberarme
         body = body.cut(ycyl_td(H_FIX / 2, *sym(13.5, HWF + 0.1, s), PIV_X, PIV_Z))      # Achse (Steckstift)
     return body
 
@@ -237,16 +237,25 @@ ARM_X1 = PIV_X + 4.5
 
 
 def schieber():
-    """Druckplatte + Querjoch + zwei Arme bis zum Abzug. Oberseite ganz flach:
-    kopfueber drucken, kein Support. Arme ziehen (Zug), knicken also nicht."""
+    """Runde Druckscheibe (Kraft gleichmaessig auf den Flaschenboden) + Querjoch + zwei Arme.
+    Oberseite ganz flach: kopfueber drucken, kein Support. Ecken mit Dreiecks-Verstaerkungen."""
     x0, x1 = X_BOT - PUSH_T, X_BOT
-    zt = LINK_Z + 4
-    p = rbox(x0, x1, -8, 8, AZ - 9, zt, 1.5, "|X")
-    p = p.union(rbox(x0, x1, -LK1, LK1, LINK_Z - 4, zt, 1.5, "|X"))
+    zb, zt = LINK_Z - 3, LINK_Z + 3
+    rd = R - 0.45
+    c45 = rd * 0.7071
+    p = xcyl(rd, x0, x1, 0, AZ)
+    p = p.union(wedge(x0, x1, [(-c45, AZ + c45), (c45, AZ + c45), (c45 + (zb - AZ - c45) + 0.3, zb + 0.3),
+                               (-(c45 + (zb - AZ - c45) + 0.3), zb + 0.3)]))           # 45-Grad-Uebergang
+    p = p.union(rbox(x0, x1, -LK1, LK1, zb, zt, 1.5, "|X"))
     for s in (1, -1):
-        p = p.union(rbox(x0, ARM_X1, *sym(LK0, LK1, s), LINK_Z - 4, zt, 1.0, "|Y"))
+        p = p.union(rbox(x0, ARM_X1, *sym(LK0, LK1, s), zb, zt, 1.0, "|Y"))
+        p = p.union(ycyl(5.0, *sym(LK0, LK1, s), PIV_X, LINK_Z))                       # Auge um das Langloch
+        p = p.union(box(PIV_X - 12, PIV_X, *sym(LK0, LK1, s), LINK_Z - 5.0, zt))         # Auge sauber anbinden
+        tri = (cq.Workplane("XY").workplane(offset=zb)
+               .polyline([(x1 - 0.5, s * LK0), (x1 + 14, s * LK0), (x1 - 0.5, s * (LK0 - 8))]).close().extrude(zt - zb))
+        p = p.union(tri)                                                                 # Ecke Joch/Arm
         p = p.cut(slot_y(*sym(LK0 - 1, LK1 + 1, s), PIV_X, LINK_Z, H_ROT, H_ROT + 1.4))
-    return p
+    return p.cut(box(x0 - 5, 20, -40, 40, zt, zt + 20))
 
 
 def lasche():
@@ -367,8 +376,8 @@ def hood_solid(off):
     wp = hood_sec(wp, w_in(xm) + wt, top, r, CROWN)
     wp = hood_sec(wp.workplane(offset=-14 - xm), W_IN_F + wt, top, r, CROWN)
     mid = wp.loft(ruled=True)
-    tail_secs = [(-116.5 + DXH + off * 0.8, 8.5 - off, 13 - off, 0.3), (-112 + DXH + off * 0.6, 15 - off, 22 - off, 1.0),
-                 (-106 + DXH + off * 0.4, 19.5 - off, 30.5 - off, 1.8), (H_XR, w_in(H_XR) + wt, top - 0.4, CROWN),
+    tail_secs = [(-111.5 + off * 0.8, 9.5 - off, 16 - off, 0.3), (-109.5 + off * 0.6, 15 - off, 24 - off, 1.0),
+                 (-107.5 + off * 0.4, 19.5 - off, 31 - off, 1.8), (H_XR, w_in(H_XR) + wt, top - 0.4, CROWN),
                  (xm, w_in(xm) + wt, top, CROWN)]
     wp = cq.Workplane("YZ").workplane(offset=tail_secs[0][0])
     prev = tail_secs[0][0]
