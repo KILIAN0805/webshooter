@@ -27,7 +27,7 @@ PUSH_MAX = STROKE + 0.3     # Mechanik schafft etwas mehr als den Hub
 # ---------------- Arm (16 / 21 cm) ----------------
 WRIST_C, FORE_C, FORE_D = 168.0, 218.0, 120.0
 R_ARM = 50.0
-S_X0, S_X1 = -112.0, -40.0      # Armroehre (beide Haelften) endet 4 cm vor dem Handgelenk
+S_X0, S_X1 = -106.0, -40.0      # Armroehre (beide Haelften) endet 4 cm vor dem Handgelenk
 S_CL, S_T = 1.5, 2.8
 U_X1 = -40.0               # Unterschale endet 4 cm vor dem Handgelenk (Oberschale: 1,4 cm)
 # ---------------- Abzug ----------------
@@ -49,8 +49,8 @@ T_SLOT = T_FL + 0.4
 D_PIN, H_FIX, H_ROT = 3.0, 3.25, 3.5    # Steckstift, Loch fest / drehend
 X_CAP = X_FL_BACK - GAP
 X_BOT = X_CAP - L_CAP - L_BODY
-PUSH_T = 8.0
-LEER = 4.5                 # Leerweg nach hinten
+PUSH_T = 6.0
+LEER = 1.0                 # kaum Luft hinter dem Schieber (Flasche wird von oben eingeklickt)
 X_REAR = X_BOT - PUSH_T - LEER
 X_END = X_REAR - 3.0
 LINK_Z = RAIL_TOP + 9.0           # 5 mm tiefer als vorher, Arme nur noch 6 mm hoch
@@ -64,8 +64,8 @@ H_T = 2.4
 H_TOP_IN = 37.4
 H_XF = 7.0
 DXH = -11.0                # Flasche 11 mm laenger als bei MK1/2
-H_XR = -105.0                # Haube endet buendig mit dem Gehaeuse, kein Ueberstand hinten
-POSTS = (-82.0 + DXH, -52.0)      # beide Rastnasen auf der Armroehre
+H_XR = X_END + 0.5           # Haube endet buendig mit dem Gehaeuse, kein Ueberstand hinten
+POSTS = (X_END + 12.0, -52.0)      # beide Rastnasen auf der Armroehre
 
 
 def xcyl(r, x0, x1, y=0.0, z=0.0):
@@ -370,14 +370,14 @@ def hood_solid(off):
     wt = H_T - off
     top = H_TOP_IN + wt
     r = 7 - off
-    xm = -90.0 + DXH
+    xm = H_XR + 8.0
     front = hood_sec(cq.Workplane("YZ").workplane(offset=-14), W_IN_F + wt, top, r, CROWN).extrude(H_XF - off + 14)
     wp = cq.Workplane("YZ").workplane(offset=xm)
     wp = hood_sec(wp, w_in(xm) + wt, top, r, CROWN)
     wp = hood_sec(wp.workplane(offset=-14 - xm), W_IN_F + wt, top, r, CROWN)
     mid = wp.loft(ruled=True)
-    tail_secs = [(-111.5 + off * 0.8, 9.5 - off, 16 - off, 0.3), (-109.5 + off * 0.6, 15 - off, 24 - off, 1.0),
-                 (-107.5 + off * 0.4, 19.5 - off, 31 - off, 1.8), (H_XR, w_in(H_XR) + wt, top - 0.4, CROWN),
+    tail_secs = [(H_XR - 6.5 + off * 0.8, 9.5 - off, 16 - off, 0.3), (H_XR - 4.5 + off * 0.6, 15 - off, 24 - off, 1.0),
+                 (H_XR - 2.5 + off * 0.4, 19.5 - off, 31 - off, 1.8), (H_XR, w_in(H_XR) + wt, top - 0.4, CROWN),
                  (xm, w_in(xm) + wt, top, CROWN)]
     wp = cq.Workplane("YZ").workplane(offset=tail_secs[0][0])
     prev = tail_secs[0][0]

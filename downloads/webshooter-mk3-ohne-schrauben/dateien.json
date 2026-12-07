@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 817484,
-    "step": 1154874,
-    "3mf": 260823,
-    "obj": 595614
+    "stl": 811984,
+    "step": 1141077,
+    "3mf": 258431,
+    "obj": 590202
    }
   },
   {
@@ -30,9 +30,9 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 108284,
-    "step": 211674,
-    "3mf": 27146,
-    "obj": 72108
+    "step": 211678,
+    "3mf": 27148,
+    "obj": 72107
    }
   },
   {
@@ -48,7 +48,7 @@
    "groesse": {
     "stl": 3044884,
     "step": 1640246,
-    "3mf": 1007549,
+    "3mf": 1007543,
     "obj": 2309812
    }
   },
@@ -63,10 +63,10 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 630634,
-    "step": 548042,
-    "3mf": 187155,
-    "obj": 452362
+    "stl": 566134,
+    "step": 570039,
+    "3mf": 166807,
+    "obj": 402973
    }
   },
   {
@@ -80,10 +80,10 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 201384,
-    "step": 572552,
-    "3mf": 72003,
-    "obj": 143886
+    "stl": 198484,
+    "step": 569974,
+    "3mf": 70956,
+    "obj": 141462
    }
   },
   {
@@ -99,7 +99,7 @@
    "groesse": {
     "stl": 53284,
     "step": 22824,
-    "3mf": 15921,
+    "3mf": 15914,
     "obj": 33912
    }
   },
@@ -116,7 +116,7 @@
    "groesse": {
     "stl": 53284,
     "step": 22807,
-    "3mf": 15910,
+    "3mf": 15912,
     "obj": 33807
    }
   },
@@ -133,14 +133,14 @@
    "groesse": {
     "stl": 120884,
     "step": 138499,
-    "3mf": 34231,
+    "3mf": 34230,
     "obj": 77708
    }
   }
  ],
  "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Steckstifte 100 % (liegend auf der flachen Seite), Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Haube 15 % (optional), Testteil 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 4334817,
+ "zusammenbau_groesse": 4341036,
  "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
- "zip_groesse": 6473027
+ "zip_groesse": 6400180
 }
