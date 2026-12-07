@@ -1,0 +1,146 @@
+{
+ "titel": "Webshooter MK3 ohne Schrauben",
+ "teile": [
+  {
+   "name": "Oberschale / Halterung",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "01_Oberschale_Halterung.stl",
+    "step": "01_Oberschale_Halterung.step",
+    "3mf": "01_Oberschale_Halterung.3mf",
+    "obj": "01_Oberschale_Halterung.obj"
+   },
+   "key": "01_Oberschale_Halterung",
+   "groesse": {
+    "stl": 802034,
+    "step": 1150301,
+    "3mf": 258348,
+    "obj": 585255
+   }
+  },
+  {
+   "name": "Schieber mit Armen",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "02_Schieber_mit_Armen.stl",
+    "step": "02_Schieber_mit_Armen.step",
+    "3mf": "02_Schieber_mit_Armen.3mf",
+    "obj": "02_Schieber_mit_Armen.obj"
+   },
+   "key": "02_Schieber_mit_Armen",
+   "groesse": {
+    "stl": 101884,
+    "step": 172288,
+    "3mf": 23846,
+    "obj": 67276
+   }
+  },
+  {
+   "name": "Abzug (Zunge)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "03_Abzug.stl",
+    "step": "03_Abzug.step",
+    "3mf": "03_Abzug.3mf",
+    "obj": "03_Abzug.obj"
+   },
+   "key": "03_Abzug",
+   "groesse": {
+    "stl": 2551184,
+    "step": 1882653,
+    "3mf": 871946,
+    "obj": 1920345
+   }
+  },
+  {
+   "name": "Haube (optional)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "05_Haube.stl",
+    "step": "05_Haube.step",
+    "3mf": "05_Haube.3mf",
+    "obj": "05_Haube.obj"
+   },
+   "key": "05_Haube",
+   "groesse": {
+    "stl": 570334,
+    "step": 584799,
+    "3mf": 171090,
+    "obj": 407640
+   }
+  },
+  {
+   "name": "Unterschale",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "06_Unterschale.stl",
+    "step": "06_Unterschale.step",
+    "3mf": "06_Unterschale.3mf",
+    "obj": "06_Unterschale.obj"
+   },
+   "key": "06_Unterschale",
+   "groesse": {
+    "stl": 212684,
+    "step": 790152,
+    "3mf": 75888,
+    "obj": 152017
+   }
+  },
+  {
+   "name": "Steckstift Achse 11 mm",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "07_Steckstift_Achse.stl",
+    "step": "07_Steckstift_Achse.step",
+    "3mf": "07_Steckstift_Achse.3mf",
+    "obj": "07_Steckstift_Achse.obj"
+   },
+   "key": "07_Steckstift_Achse",
+   "groesse": {
+    "stl": 53284,
+    "step": 22841,
+    "3mf": 15931,
+    "obj": 34118
+   }
+  },
+  {
+   "name": "Steckstift vorne 7 mm",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "08_Steckstift_vorne.stl",
+    "step": "08_Steckstift_vorne.step",
+    "3mf": "08_Steckstift_vorne.3mf",
+    "obj": "08_Steckstift_vorne.obj"
+   },
+   "key": "08_Steckstift_vorne",
+   "groesse": {
+    "stl": 53284,
+    "step": 22807,
+    "3mf": 15914,
+    "obj": 33807
+   }
+  },
+  {
+   "name": "Toleranz-Testteil (zuerst drucken)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "09_Toleranztest.stl",
+    "step": "09_Toleranztest.step",
+    "3mf": "09_Toleranztest.3mf",
+    "obj": "09_Toleranztest.obj"
+   },
+   "key": "09_Toleranztest",
+   "groesse": {
+    "stl": 120884,
+    "step": 138499,
+    "3mf": 34230,
+    "obj": 77708
+   }
+  }
+ ],
+ "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Steckstifte liegend auf der flachen Seite drucken. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken. Haube ist optional.",
+ "zusammenbau": "00_Zusammenbau.step",
+ "zusammenbau_groesse": 4791470,
+ "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
+ "zip_groesse": 6297280
+}

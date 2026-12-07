@@ -407,7 +407,9 @@ function add(part,G,parent,o){const m=new THREE.Mesh(G,mat(byId[part].col));m.us
 let abz, sch;
 function clearAll(){for(const it of items)it.g.parent.remove(it.g);items.length=0;hidden.clear();detail=null;sel=null;
  document.getElementById('back').hidden=true;imp.rotation.set(0,0,0);for(let i=0;i<NP;i++)sp.l[i]=0}
-function loadPackage(D,label){clearAll();PARTS=BASE.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
+let PKGSTEPS=null,PKGOFF=[];
+function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.map(p=>T[p.id]?Object.assign({},p,T[p.id]):p);PKGSTEPS=D.steps||null;PKGOFF=D.abwahl||[];
+ PARTS=BASEV.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
  K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);
  add('halter',G.halter,null,{});
  add('unter',G.unter,null,{eI:V(0,-10,-62),eG:V(0,-10,-62)});
@@ -417,15 +419,15 @@ function loadPackage(D,label){clearAll();PARTS=BASE.slice();byId=Object.fromEntr
  sch=add('schieber',G.schieber,null,{eI:V(-48,0,22),eG:V(-36,0,46),mov:'push'});
  abz=add('abzug',G.abzug,null,{base:V(K.PIV_X,0,K.PIV_Z),eI:V(56,0,-20),eG:V(52,0,-18),mov:'rot'});
  for(const s of [1,-1]){
-  add('lasche',G.lasche,null,{eI:V(0,s*44,24),eG:V(-36,0,46),mov:'link',s});
+  if(G.lasche)add('lasche',G.lasche,null,{eI:V(0,s*44,24),eG:V(-36,0,46),mov:'link',s});
   const st=!!G.stift8;
   add(st?'pachse':'sachse',st?G.stift8:G.screw8,null,{base:V(K.PIV_X,s*K.CH1,K.PIV_Z),eI:V(56,s*36,-20),eG:V(52,0,-18),rz:s<0?Math.PI:0});
   add(st?'pvorn':'svorn',st?G.stift5:G.screw5,abz.g,{base:V(0,s*K.CH1,K.LINK_Z-K.PIV_Z),eI:V(0,s*32,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
-  add(st?'phint':'shint',st?G.stift8:G.screw8,sch.g,{base:V(K.X_PIN,s*(K.LK1),K.LINK_Z),eI:V(0,s*34,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
+  if(G.lasche)add(st?'phint':'shint',st?G.stift8:G.screw8,sch.g,{base:V(K.X_PIN,s*(K.LK1),K.LINK_Z),eI:V(0,s*34,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
  }
  const h0=V(...K.hinge[0]),h1=V(...K.hinge[1]),hd=h1.clone().sub(h0).normalize();
  add('pin',G.pin,null,{eI:hd.clone().multiplyScalar(-95).add(V(0,-26,-62)),eG:V(0,-10,-62)});
- PARTS=BASE.filter(p=>items.some(i=>i.part===p.id));byId=Object.fromEntries(BASE.map(p=>[p.id,p]));
+ PARTS=BASEV.filter(p=>items.some(i=>i.part===p.id));byId=Object.fromEntries(BASEV.map(p=>[p.id,p]));
  HOME=V(-25,8,0);homeDist=470;
  afterLoad(label||'Webshooter','abzug',false)}
 function afterLoad(label,first,custom){
@@ -748,7 +750,7 @@ const calcParts=()=>PRINTABLE.filter(id=>items.some(i=>i.part===id)&&DRUCK&&DRUC
 function saveCalc(){LS.set('ws-calc-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed);if(tab==='drucken'){userZoom=false;update()}}
 function renderCalc(){const ul=document.getElementById('calcList'),sum=document.getElementById('sum');if(!ul)return;const ids=calcParts();
  if(!ids.length){ul.innerHTML='';sum.innerHTML='<div class="cap">Für dieses Modell gibt es keine Druckdaten.</div>';document.getElementById('calcCol').innerHTML='';return}
- if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc-'+slugCur,null)||ids).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{});update()}
+ if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc-'+slugCur,null)||ids.filter(id=>!PKGOFF.includes(id))).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{});update()}
  let G=0,S=0,E=0,n=0,pcs=0;ul.innerHTML='';
  for(const id of ids){const e=est(id),c=cnt(id),on=calcSel.has(id),done=Math.min(printed[id]||0,c);
   if(on){G+=e.g*c;S+=e.s*c;E+=e.eur*c;n++;pcs+=c}
@@ -790,7 +792,8 @@ function applyTools(){for(const it of items){const want=tool==='schnitt';const h
  if(cmpGroup)cmpGroup.visible=tool==='vergleich';
  document.getElementById('measOut').hidden=tool!=='mess';if(tool==='mess')measOutText();update()}
 const CH={mk1:'MK1: erstes Modell. Zunge bis zur Handflächenmitte (5,5 cm), Haube zum Abziehen, Schale rund um den Arm, Düse 8 mm.',
- mk2:'MK2: längere, einteilige Zunge (Druckpunkt 7 statt 5,5 cm vor dem Handgelenk, etwa ein Viertel weniger Kraft, 19 mm Fingerweg) und eine Düsenblende vorne an der Haube.'};
+ mk2:'MK2: längere, einteilige Zunge (Druckpunkt 7 statt 5,5 cm vor dem Handgelenk, etwa ein Viertel weniger Kraft, 19 mm Fingerweg) und eine Düsenblende vorne an der Haube.',
+ mk3:'MK3: echte Flaschenmaße (Flasche 1 cm länger, Platte 2 mm statt 1 mm), 4 mm Hub statt 7, Schieber und Laschen ein Teil, Drehpunkt dicker, Zunge 5 mm weiter vom Arm, Unterschale kürzer und dünner, Stiftlöcher mit mehr Spiel, Plattenschlitz und Löcher ohne Support druckbar.'};
 const chOf=f=>{const m=String(f).match(/mk(\d+)/i);return m?CH['mk'+m[1]]||'':''};
 function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!tool;if(!tool){P.innerHTML='';return}
  if(tool==='schnitt'){P.innerHTML=`<div class="seg" id="cutAx"><button data-a="laengs">Längs</button><button data-a="quer">Quer</button><button data-a="waag">Waagrecht</button></div>
@@ -859,7 +862,7 @@ function loadCompare(file){cmpFile=file;if(cmpGroup){root.remove(cmpGroup);cmpGr
   g.visible=tool==='vergleich';cmpGroup=g;root.add(g);idle=0}).catch(()=>{})}
 
 // ---- Anleitung
-function curSteps(){const st=items.some(i=>i.part==='pachse');
+function curSteps(){if(PKGSTEPS)return PKGSTEPS.filter(s=>s.press||!s.parts.length||s.parts.some(id=>items.some(i=>i.part===id)));const st=items.some(i=>i.part==='pachse');
  const A=st?'Steckstift (8 mm)':'Schraube M3×8',F=st?'Steckstift (5 mm)':'Schraube M3×5';
  return [
  {t:'Oberschale bereitlegen',parts:['halter'],x:'Flaschenbett nach oben hinlegen. Stützmaterial im Flaschenbett und in der Tasche vorne sauber entfernen.'},

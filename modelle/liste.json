@@ -14,5 +14,9 @@
  {
   "name": "Webshooter MK2 ohne Schrauben",
   "file": "modelle/webshooter-mk2-ohne-schrauben.json"
+ },
+ {
+  "name": "Webshooter MK3 ohne Schrauben",
+  "file": "modelle/webshooter-mk3-ohne-schrauben.json"
  }
 ]

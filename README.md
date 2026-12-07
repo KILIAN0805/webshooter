@@ -42,3 +42,10 @@ und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.
 - Abhaken im Druckrechner für alle gleich (`webshooter/gedruckt`)
 - Druckreihenfolge: erst die Teile für den Funktionstest, nach Filamentfarbe sortiert
 - Teilen-Knopf unten rechts im Bild: Link mit genau dieser Ansicht
+
+## MK3 (7.12.2026)
+- Echte Flaschenmaße (10-ml-Glasflasche): Glas Ø 25,5 × 46, Deckel Ø 23,6 × 21, Ring Ø 18,1 × 14, Hub 4 mm (Ø 15), Platte oval 30 × 15 × 2, Düse 23 mm
+- 4 mm Hub statt 7, Schieber und Laschen ein Teil, Drehpunkt dicker, Zunge 5 mm weiter vom Arm, Unterschale kürzer und dünner
+- Stiftlöcher: 3,25 mm (fest) und 3,5 mm (drehend), Plattenschlitz 2,4 mm, alles ohne Support druckbar
+- Toleranz-Testteil zuerst drucken
+- Haube optional, die Flasche rastet im Bett ein
