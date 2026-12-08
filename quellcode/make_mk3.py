@@ -134,47 +134,97 @@ STEPS = [
  {"t": "Testen", "parts": [], "press": True, "x": "Zuerst mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 4 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten."}]
 
 
-ANLEITUNG = """DRUCKANLEITUNG WEBSHOOTER MK3 - Bambu Lab H2C, Bambu Studio
+ANLEITUNG = """SLICER-EINSTELLUNGEN WEBSHOOTER MK3 - Bambu Lab H2C, Bambu Studio
 =====================================================================
 
-Material: PETG (z. B. Bambu PETG HF), Farbe Schwarz, Düse 0,4 mm, Platte: Textured PEI.
-Die Dateien sind SCHON RICHTIG GEDREHT. In Bambu Studio NICHT drehen und NICHT "Auf Fläche legen" benutzen.
-
-1. Einstellungen für ALLE Teile (oben links "Prozess", Ansicht "Erweitert" einschalten)
+GRUNDEINSTELLUNG (oben links, gilt für alle Teile)
 ---------------------------------------------------------------------
-- Kein Rand: Reiter "Andere" -> Rand-Typ (Brim) -> "Kein Rand".
-  (Im Suchfeld der Einstellungen nach "Brim" oder "Rand" suchen, falls es anders heißt.)
-  Der Rand ist der dünne Streifen um das Teil, der schwer abgeht und hässlich aussieht.
-  Bei MK3 braucht kein Teil einen Rand.
-- Keine Stützen: Reiter "Stützen" -> "Stützen aktivieren" AUS (gilt für alle Teile außer der Haube).
-  Die Teile sind so gebaut, dass sie ohne Stützen druckbar sind.
-- Schöne untere Kante: Reiter "Qualität" -> "Elefantenfuß-Kompensation" 0,15 mm.
-- Naht: Reiter "Qualität" -> "Nahtposition" -> "Hinten" (Naht verschwindet auf der Rückseite).
-- Vor dem Druck die Platte mit Spülmittel und warmem Wasser abwaschen (kein Fett = hält ohne Rand).
+Drucker:   Bambu Lab H2C, Düse 0,4 mm
+Platte:    Textured PEI Plate
+Filament:  PETG (Bambu PETG HF oder Generic PETG), Schwarz
+           Temperaturen NICHT ändern, die kommen aus dem Filament-Profil.
+Prozess:   "0.20mm Standard"
 
-2. Einstellungen pro Teil (Teil anklicken -> rechts "Objekt" / Rechtsklick -> "Einstellungen pro Objekt")
----------------------------------------------------------------------
-Teil                         Anzahl  Lage auf dem Bett                 Wände  Infill         Stützen
-01 Oberschale / Halterung     1      steht auf der flachen Rückseite    3      25 % Gyroid    keine
-06 Unterschale                1      steht auf der flachen Rückseite    3      20 %           keine
-02 Schieber mit Armen         1      kopfüber, flache Seite unten       4      50 %           keine
-03 Abzug (Zunge)              1      flach auf der Unterseite           5      60 % Gyroid    keine
-07 Steckstift Achse           2      liegend auf der flachen Seite      -      100 %          keine
-08 Steckstift vorne           2      liegend auf der flachen Seite      -      100 %          keine
-09 Toleranz-Testteil          1      flach                              3      20 %           keine
-05 Haube (optional)           1      offen nach unten                   2      15 %           JA, siehe unten
+Dann im Prozess-Bereich (Ansicht "Erweitert" einschalten) GLOBAL ändern:
+  Andere   (Others)   -> Rand-Typ (Brim type) ..................... Kein Rand (No brim)
+  Stützen  (Support)  -> Stützen aktivieren (Enable support) ....... AUS
+  Qualität (Quality)  -> Nahtposition (Seam position) .............. Hinten (Back)
+  Qualität (Quality)  -> Elefantenfuß-Kompensation (Elephant foot) . 0,15 mm
 
-3. Nur für die Haube: Stützen, die leicht abgehen
----------------------------------------------------------------------
-- "Stützen aktivieren" AN, Typ "Baum (automatisch)", "Nur auf der Druckplatte" AN.
-- H2C mit zwei Düsen: Reiter "Stützen" -> "Filament für Stützen-Schnittstelle" auf PLA stellen
-  (PLA in der zweiten Düse / im AMS). PLA haftet nicht an PETG, die Stützen fallen fast von selbst ab.
-- Ohne PLA: "Z-Abstand oben" 0,24 mm, dann gehen sie mit einer Zange gut ab.
+Die Dateien sind schon richtig gedreht: NICHT drehen, NICHT "Auf Fläche legen".
+Vor dem Druck die Platte mit Spülmittel und warmem Wasser waschen und gut trocknen.
 
-4. Reihenfolge
+
+PRO TEIL EINSTELLEN
 ---------------------------------------------------------------------
-Zuerst nur das Toleranz-Testteil und einen Steckstift drucken und probieren (siehe Website, Reiter Aufbau, Schritt 1).
-Danach alles andere auf eine Platte: Es passt zusammen auf das H2C-Bett.
+So geht's: Teil in der Objektliste links anklicken, dann oben im Prozess-Bereich
+von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
+"Einstellungen hinzufügen"). Alles, was unten nicht steht, bleibt wie global.
+
+01 Oberschale / Halterung (1x) - steht auf der flachen Rückseite
+  Schichthöhe (Layer height) ............................ 0,20 mm
+  Stärke -> Wandschleifen (Wall loops) .................. 3
+  Stärke -> Obere Schalenschichten (Top shell layers) ... 5
+  Stärke -> Untere Schalenschichten (Bottom shell layers) 4
+  Stärke -> Fülldichte (Sparse infill density) .......... 25 %
+  Stärke -> Füllmuster (Sparse infill pattern) .......... Gyroid
+  Stützen ............................................... AUS
+  Rand .................................................. Kein Rand
+
+06 Unterschale (1x) - steht auf der flachen Rückseite
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 3
+  Obere / Untere Schalenschichten ... 4 / 4
+  Fülldichte ....... 20 %, Gyroid
+  Stützen AUS, Kein Rand
+
+02 Schieber mit Armen (1x) - kopfüber, flache Seite unten
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 4
+  Obere / Untere Schalenschichten ... 5 / 5
+  Fülldichte ....... 50 %, Gyroid
+  Stützen AUS, Kein Rand
+
+03 Abzug / Zunge (1x) - flach auf der Unterseite  (am stärksten belastet!)
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 5
+  Obere / Untere Schalenschichten ... 6 / 6
+  Fülldichte ....... 60 %, Gyroid
+  Stützen AUS, Kein Rand
+
+07 Steckstift Achse (2x) und 08 Steckstift vorne (2x) - liegend, flache Seite unten
+  Schichthöhe ...... 0,12 mm   (feiner, damit die Stifte schön rund werden)
+  Wandschleifen .... 4
+  Fülldichte ....... 100 %, Muster: Gerade Linien (Rectilinear)
+  Stützen AUS, Kein Rand
+  Tipp: alle 4 Stifte auf einer Platte zusammen, nicht einzeln.
+
+09 Toleranz-Testteil (1x) - flach  (ZUERST drucken!)
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 3
+  Fülldichte ....... 20 %, Gyroid
+  Stützen AUS, Kein Rand
+  Gleich wie die echten Teile drucken, sonst stimmt der Test nicht.
+
+05 Haube (optional, 1x) - offen nach unten
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 2
+  Obere / Untere Schalenschichten ... 4 / 3
+  Fülldichte ....... 15 %, Gyroid
+  Stützen -> Stützen aktivieren .................. AN
+  Stützen -> Typ (Type) .......................... Baum (automatisch) / Tree (auto)
+  Stützen -> Nur auf der Druckplatte (On build plate only) ... AN
+  Stützen -> Filament für Schnittstelle (Support interface filament) ... PLA
+             (PLA in den zweiten Kopf bzw. ins AMS legen: PLA klebt nicht an PETG,
+              die Stützen fallen fast von selbst ab)
+  Ohne PLA stattdessen: Stützen -> Oberer Z-Abstand (Top Z distance) ... 0,24 mm
+
+
+REIHENFOLGE
+---------------------------------------------------------------------
+1. Testteil + 1 Steckstift drucken und probieren (Website, Reiter Aufbau, Schritt 1).
+2. Wenn alles passt: alle anderen Teile zusammen auf eine Platte.
+   Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
 """
 
 

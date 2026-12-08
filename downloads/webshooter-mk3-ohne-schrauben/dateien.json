@@ -31,7 +31,7 @@
    "groesse": {
     "stl": 126284,
     "step": 208909,
-    "3mf": 33160,
+    "3mf": 33165,
     "obj": 84109
    }
   },
@@ -48,7 +48,7 @@
    "groesse": {
     "stl": 3044884,
     "step": 1658549,
-    "3mf": 1003635,
+    "3mf": 1003646,
     "obj": 2324409
    }
   },
@@ -64,9 +64,9 @@
    "key": "05_Haube",
    "groesse": {
     "stl": 813334,
-    "step": 570590,
-    "3mf": 244219,
-    "obj": 585847
+    "step": 556418,
+    "3mf": 243578,
+    "obj": 585856
    }
   },
   {
@@ -82,7 +82,7 @@
    "groesse": {
     "stl": 243884,
     "step": 363686,
-    "3mf": 89309,
+    "3mf": 89306,
     "obj": 170813
    }
   },
@@ -98,9 +98,9 @@
    "key": "07_Steckstift_Achse",
    "groesse": {
     "stl": 69884,
-    "step": 21621,
-    "3mf": 20947,
-    "obj": 44256
+    "step": 20834,
+    "3mf": 20946,
+    "obj": 44258
    }
   },
   {
@@ -115,9 +115,9 @@
    "key": "08_Steckstift_vorne",
    "groesse": {
     "stl": 69884,
-    "step": 21614,
-    "3mf": 20949,
-    "obj": 44256
+    "step": 20827,
+    "3mf": 20932,
+    "obj": 44258
    }
   },
   {
@@ -133,7 +133,7 @@
    "groesse": {
     "stl": 120884,
     "step": 129790,
-    "3mf": 34788,
+    "3mf": 34789,
     "obj": 78303
    }
   }
@@ -143,5 +143,5 @@
  "zusammenbau_groesse": 4249939,
  "anleitung": "Druckanleitung_Bambu_H2C.txt",
  "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
- "zip_groesse": 6898948
+ "zip_groesse": 6896581
 }
