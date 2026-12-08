@@ -121,8 +121,8 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
 .toolPanel .seg{grid-template-columns:repeat(3,1fr)}.toolPanel .seg.two{grid-template-columns:1fr 1fr}
 .measOut{position:absolute;left:14px;bottom:14px;background:rgba(20,21,24,.88);color:#fff;border-radius:12px;padding:10px 14px;font:600 15px Archivo,sans-serif;max-width:calc(100% - 28px)}
 .measOut[hidden]{display:none}
-.sum{position:sticky;top:44px;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.sum div{display:flex;flex-direction:column}.sum b{font-size:clamp(15px,4.4vw,19px);white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
+.sum{position:sticky;top:44px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sum div{display:flex;flex-direction:column}.sum b{font-size:clamp(14px,1.5vw,18px);white-space:normal;line-height:1.1;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
 .sum .cap{grid-column:1/-1;font-size:13px;color:var(--mut)}
 .calc li{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:4px 6px;cursor:pointer}
 .calc li:hover{background:transparent}
@@ -306,6 +306,8 @@ ul{border-radius:14px}
 
     <div class="tab" data-tab="drucken" hidden>
     <details class="sec" data-k="rechner" open><summary>Druckrechner</summary><div class="body">
+      <div class="seg" id="bedSeg"><button data-b="1" aria-pressed="true">Druckplatte</button><button data-b="0" aria-pressed="false">Zusammengebaut</button></div>
+      <p class="note" id="bedNote"></p>
       <div class="sum" id="sum" aria-live="polite"></div>
       <div class="chips three"><button id="selAll">Alle</button><button id="selOpen">Noch offen</button><button id="selNone">Keine</button></div>
       <div><h2>Filament für alle Teile</h2><div class="sw" id="filAll"></div></div>
@@ -324,6 +326,7 @@ ul{border-radius:14px}
     <details class="sec dl" data-k="downloads" id="dl" open hidden><summary>Downloads</summary><div class="body">
       <a class="btn big" id="dlZip" download>Alle Dateien als ZIP</a>
       <a class="btn" id="dlAsm" download>Zusammenbau (STEP)</a>
+      <a class="btn" id="dlAnl" download hidden>Druckanleitung für Bambu Studio</a>
       <ul id="dlList"></ul>
       <p class="note" id="dlNote"></p>
       <p class="note">Namen antippen öffnet das Teil groß. STL oder 3MF für den Slicer, STEP für CAD wie Shapr3D, OBJ für andere Programme.</p>
@@ -385,6 +388,7 @@ const d1=new THREE.DirectionalLight(0xffffff,1.25);d1.position.set(-200,300,250)
 const d2=new THREE.DirectionalLight(0xffd9c2,0.45);d2.position.set(260,80,-220);scene.add(d2);
 const d3=new THREE.DirectionalLight(0xc8d6ff,0.35);d3.position.set(0,-250,0);scene.add(d3);
 const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const bedG=new THREE.Group();bedG.rotation.x=-Math.PI/2;bedG.visible=false;scene.add(bedG);let BED=null,bedPlate=null,bedInst=[];let bedOn=true;
 let blackModel=false,COLMAP={},FILMAP={},colFilter=null;
 const items=[];let K=null, sel=null, isolate=false, mode='I', detail=null, sprayOn=true;
 const imp=new THREE.Group();root.add(imp);
@@ -410,7 +414,7 @@ function clearAll(){for(const it of items)it.g.parent.remove(it.g);items.length=
 let PKGSTEPS=null,PKGOFF=[];
 function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.map(p=>T[p.id]?Object.assign({},p,T[p.id]):p);PKGSTEPS=D.steps||null;PKGOFF=D.abwahl||[];
  PARTS=BASEV.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
- K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);
+ K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);buildBed(D.bett||null,G);
  add('halter',G.halter,null,{});
  add('unter',G.unter,null,{eI:V(0,-10,-62),eG:V(0,-10,-62)});
  add('haube',G.haube,null,{eI:V(0,0,85),eG:V(0,0,85)});
@@ -514,6 +518,7 @@ function showDownloads(file){const box=document.getElementById('dl');box.hidden=
  fetch(new URL('dateien.json',base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch(new URL('dateien.json?neu='+Date.now(),base),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r})).then(r=>r.json()).then(M=>{
   const u=p=>new URL(p,base).href;
   const z=document.getElementById('dlZip');z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')';
+  const an=document.getElementById('dlAnl');an.hidden=!M.anleitung;if(M.anleitung){an.href=u(M.anleitung);an.setAttribute('download',M.anleitung)}
   const a=document.getElementById('dlAsm');a.href=u(M.zusammenbau);a.setAttribute('download',slug+'_Zusammenbau.step');a.textContent='Zusammenbau (STEP, '+mb(M.zusammenbau_groesse||0)+')';
   DLM={M,u};const ul=document.getElementById('dlList');ul.innerHTML='';
   for(const t of M.teile){const li=document.createElement('li');const tn=document.createElement('button');tn.className='tn';
@@ -538,7 +543,7 @@ listFromGitHub().catch(()=>listFromManifest()).catch(()=>[{name:'Webshooter MK1 
   if(first){pickEl.value=first.file;openModel(first)}});
 const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3);
 const exEl=document.getElementById('ex'),prEl=document.getElementById('pr');
-function update(){idle=0;if(!items.length)return;
+function update(){idle=0;syncBed();if(!items.length)return;
  const s=exEl.value/100,s1=Math.min(s,1),far=Math.max(1,s);
  const p=K?(step!==null?(curSteps()[step].press?stepPress:0):prEl.value/100):0;
  const stepNow=step!==null?curSteps()[step].parts:null,stepDone=step!==null?new Set(curSteps().slice(0,step).flatMap(x=>x.parts)):null;
@@ -613,14 +618,41 @@ renderer.domElement.addEventListener('pointerup',e=>{
   lastTap={t:now,x:e.clientX,y:e.clientY}}if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
  const id=pick(e);if(id){select(id);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}else if(sel&&!detail)select(null)});
 function pick(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
- ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.m.visible&&i.m.material.opacity>0.5).map(i=>i.m));
+ if(bedMode())return null;ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.m.visible&&i.m.material.opacity>0.5).map(i=>i.m));
  return hits.length?hits[0].object.userData.part:null}
 const VIEWS={iso:[-0.75,0.55,1],side:[0,0.05,1],front:[1,0.25,0.12],top:[0.001,1,0.001],bottom:[-0.3,-1,0.5]};
 let tween=null;
 let HOME=V(-25,8,0),homeDist=470;const fit=()=>1;
 // ---------- Kamera: immer mittig, passend gezoomt ----------
 let userZoom=false;
-function sphereOf(list){scene.updateMatrixWorld(true);const bx=new THREE.Box3();
+function buildBed(B,G){while(bedG.children.length)bedG.remove(bedG.children[0]);BED=B;bedInst=[];bedPlate=null;if(!B)return;
+ const pm=new THREE.MeshStandardMaterial({color:new THREE.Color(0x2c2f35).convertSRGBToLinear(),roughness:0.9,metalness:0.1});
+ bedPlate=new THREE.Mesh(new THREE.BoxGeometry(B.w,B.d,1.6),pm);bedPlate.position.set(B.w/2,B.d/2,-0.8);bedG.add(bedPlate);
+ const lp=[];for(let x=0;x<=B.w+0.1;x+=10)lp.push(x,0,0.05,x,B.d,0.05);for(let y=0;y<=B.d+0.1;y+=10)lp.push(0,y,0.05,B.w,y,0.05);
+ const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
+ bedG.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x4a4f58,transparent:true,opacity:0.6})));
+ const cg=new THREE.CylinderGeometry(0.55,1.3,1,7);cg.rotateX(Math.PI/2);cg.translate(0,0,0.5);
+ const sm=new THREE.MeshStandardMaterial({color:0xd7dbe0,roughness:0.8,transparent:true,opacity:0.75});
+ for(const t of B.teile){if(!G[t.geo])continue;
+  const m=new THREE.Mesh(G[t.geo],new THREE.MeshStandardMaterial({roughness:0.45,metalness:0.05}));
+  m.matrixAutoUpdate=false;m.matrix.set(...t.m);bedG.add(m);let sup=null;
+  if(t.stuetzen&&t.stuetzen.length){sup=new THREE.InstancedMesh(cg,sm,t.stuetzen.length);const q=new THREE.Matrix4();
+   t.stuetzen.forEach((p,i)=>{q.makeScale(1,1,Math.max(p[2],0.5));q.setPosition(p[0],p[1],0);sup.setMatrixAt(i,q)});bedG.add(sup)}
+  bedInst.push({id:t.id,m,sup})}}
+function bedMode(){return tab==='drucken'&&bedOn&&!!BED}
+function bedSphere(){scene.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(bedPlate);
+ for(const b of bedInst)if(b.m.visible)bx.expandByObject(b.m);const s3=bx.getBoundingSphere(new THREE.Sphere());s3.radius*=0.8;return s3}
+function syncBed(){const on=bedMode();bedG.visible=on;root.visible=!on;
+ document.querySelectorAll('#bedSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.b==='1')===bedOn));
+ const bs=document.getElementById('bedSeg');if(bs)bs.hidden=!BED;const bn=document.getElementById('bedNote');
+ if(!on){if(bn)bn.textContent='';return}
+ let supN=0;for(const b of bedInst){const v=!calcSel||calcSel.has(b.id);b.m.visible=v;if(b.sup){b.sup.visible=v;if(v)supN++}
+  b.m.material.color.set(new THREE.Color(filOf(b.id)).convertSRGBToLinear())}
+ if(bn)bn.textContent=BED.name+', so wie die Teile auf dem Bett liegen. Farbe = Filament. '+(supN?'Hellgrau = Stützen (nur die Haube braucht welche).':'Keine Stützen nötig.')}
+try{bedOn=localStorage.getItem('ws-bed')!=='false'}catch(e){}
+document.querySelectorAll('#bedSeg button').forEach(b=>b.onclick=()=>{bedOn=b.dataset.b==='1';try{localStorage.setItem('ws-bed',String(bedOn))}catch(e){}userZoom=false;update();
+ if(bedMode())aim(V(0.25,1.25,1.0));else aim(curDir())});
+function sphereOf(list){if(bedMode()&&bedPlate)return bedSphere();scene.updateMatrixWorld(true);const bx=new THREE.Box3();
  for(const it of list){if(!it.m.visible)continue;const g=it.m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
   const sp2=g.boundingSphere.clone().applyMatrix4(it.m.matrixWorld);
   bx.expandByPoint(sp2.center.clone().addScalar(sp2.radius));bx.expandByPoint(sp2.center.clone().addScalar(-sp2.radius))}
@@ -705,7 +737,7 @@ tab=LS.get('ws-tab','ansehen');
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  document.querySelectorAll('.tab').forEach(d=>d.hidden=d.dataset.tab!==t);
  if(t!=='aufbau'&&step!==null){step=null;update();aim(curDir())}
- userZoom=false;if(t==='drucken')renderCalc();update();if(t==='aufbau'){renderSteps();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
+ userZoom=false;if(t==='drucken')renderCalc();update();if(bedMode())aim(V(0.25,1.25,1.0));else if(t!=='drucken'&&BED)aim(curDir());if(t==='aufbau'){renderSteps();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 // ---- Farben

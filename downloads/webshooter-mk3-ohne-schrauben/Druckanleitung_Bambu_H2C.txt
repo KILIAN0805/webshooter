@@ -1,0 +1,41 @@
+DRUCKANLEITUNG WEBSHOOTER MK3 - Bambu Lab H2C, Bambu Studio
+=====================================================================
+
+Material: PETG (z. B. Bambu PETG HF), Farbe Schwarz, Düse 0,4 mm, Platte: Textured PEI.
+Die Dateien sind SCHON RICHTIG GEDREHT. In Bambu Studio NICHT drehen und NICHT "Auf Fläche legen" benutzen.
+
+1. Einstellungen für ALLE Teile (oben links "Prozess", Ansicht "Erweitert" einschalten)
+---------------------------------------------------------------------
+- Kein Rand: Reiter "Andere" -> Rand-Typ (Brim) -> "Kein Rand".
+  (Im Suchfeld der Einstellungen nach "Brim" oder "Rand" suchen, falls es anders heißt.)
+  Der Rand ist der dünne Streifen um das Teil, der schwer abgeht und hässlich aussieht.
+  Bei MK3 braucht kein Teil einen Rand.
+- Keine Stützen: Reiter "Stützen" -> "Stützen aktivieren" AUS (gilt für alle Teile außer der Haube).
+  Die Teile sind so gebaut, dass sie ohne Stützen druckbar sind.
+- Schöne untere Kante: Reiter "Qualität" -> "Elefantenfuß-Kompensation" 0,15 mm.
+- Naht: Reiter "Qualität" -> "Nahtposition" -> "Hinten" (Naht verschwindet auf der Rückseite).
+- Vor dem Druck die Platte mit Spülmittel und warmem Wasser abwaschen (kein Fett = hält ohne Rand).
+
+2. Einstellungen pro Teil (Teil anklicken -> rechts "Objekt" / Rechtsklick -> "Einstellungen pro Objekt")
+---------------------------------------------------------------------
+Teil                         Anzahl  Lage auf dem Bett                 Wände  Infill         Stützen
+01 Oberschale / Halterung     1      steht auf der flachen Rückseite    3      25 % Gyroid    keine
+06 Unterschale                1      steht auf der flachen Rückseite    3      20 %           keine
+02 Schieber mit Armen         1      kopfüber, flache Seite unten       4      50 %           keine
+03 Abzug (Zunge)              1      flach auf der Unterseite           5      60 % Gyroid    keine
+07 Steckstift Achse           2      liegend auf der flachen Seite      -      100 %          keine
+08 Steckstift vorne           2      liegend auf der flachen Seite      -      100 %          keine
+09 Toleranz-Testteil          1      flach                              3      20 %           keine
+05 Haube (optional)           1      offen nach unten                   2      15 %           JA, siehe unten
+
+3. Nur für die Haube: Stützen, die leicht abgehen
+---------------------------------------------------------------------
+- "Stützen aktivieren" AN, Typ "Baum (automatisch)", "Nur auf der Druckplatte" AN.
+- H2C mit zwei Düsen: Reiter "Stützen" -> "Filament für Stützen-Schnittstelle" auf PLA stellen
+  (PLA in der zweiten Düse / im AMS). PLA haftet nicht an PETG, die Stützen fallen fast von selbst ab.
+- Ohne PLA: "Z-Abstand oben" 0,24 mm, dann gehen sie mit einer Zange gut ab.
+
+4. Reihenfolge
+---------------------------------------------------------------------
+Zuerst nur das Toleranz-Testteil und einen Steckstift drucken und probieren (siehe Website, Reiter Aufbau, Schritt 1).
+Danach alles andere auf eine Platte: Es passt zusammen auf das H2C-Bett.

@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 811984,
-    "step": 1141077,
-    "3mf": 258431,
-    "obj": 590202
+    "stl": 1025034,
+    "step": 1297963,
+    "3mf": 336950,
+    "obj": 737665
    }
   },
   {
@@ -29,10 +29,10 @@
    },
    "key": "02_Schieber_mit_Armen",
    "groesse": {
-    "stl": 108284,
-    "step": 211678,
-    "3mf": 27148,
-    "obj": 72107
+    "stl": 126284,
+    "step": 208909,
+    "3mf": 33160,
+    "obj": 84109
    }
   },
   {
@@ -47,9 +47,9 @@
    "key": "03_Abzug",
    "groesse": {
     "stl": 3044884,
-    "step": 1640246,
-    "3mf": 1007543,
-    "obj": 2309812
+    "step": 1658549,
+    "3mf": 1003635,
+    "obj": 2324409
    }
   },
   {
@@ -63,10 +63,10 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 566134,
-    "step": 570039,
-    "3mf": 166807,
-    "obj": 402973
+    "stl": 813334,
+    "step": 570590,
+    "3mf": 244219,
+    "obj": 585847
    }
   },
   {
@@ -80,10 +80,10 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 198484,
-    "step": 569974,
-    "3mf": 70956,
-    "obj": 141462
+    "stl": 243884,
+    "step": 363686,
+    "3mf": 89309,
+    "obj": 170813
    }
   },
   {
@@ -97,10 +97,10 @@
    },
    "key": "07_Steckstift_Achse",
    "groesse": {
-    "stl": 53284,
-    "step": 22824,
-    "3mf": 15914,
-    "obj": 33912
+    "stl": 69884,
+    "step": 21621,
+    "3mf": 20947,
+    "obj": 44256
    }
   },
   {
@@ -114,10 +114,10 @@
    },
    "key": "08_Steckstift_vorne",
    "groesse": {
-    "stl": 53284,
-    "step": 22807,
-    "3mf": 15912,
-    "obj": 33807
+    "stl": 69884,
+    "step": 21614,
+    "3mf": 20949,
+    "obj": 44256
    }
   },
   {
@@ -132,15 +132,16 @@
    "key": "09_Toleranztest",
    "groesse": {
     "stl": 120884,
-    "step": 138499,
-    "3mf": 34230,
-    "obj": 77708
+    "step": 129790,
+    "3mf": 34788,
+    "obj": 78303
    }
   }
  ],
  "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Steckstifte 100 % (liegend auf der flachen Seite), Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Haube 15 % (optional), Testteil 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 4341036,
+ "zusammenbau_groesse": 4249939,
+ "anleitung": "Druckanleitung_Bambu_H2C.txt",
  "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
- "zip_groesse": 6400180
+ "zip_groesse": 6898948
 }

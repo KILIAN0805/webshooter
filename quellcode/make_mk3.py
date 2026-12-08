@@ -34,6 +34,55 @@ PRINT = [("01_Oberschale_Halterung", "Oberschale / Halterung", 1, P["1_Oberschal
          ("09_Toleranztest", "Toleranz-Testteil (zuerst drucken)", 1, TT)]
 
 
+# ---------- Druckrichtung ----------
+import math
+def rot_of(key):
+    """3x3-Rotation aus CAD-Lage in Drucklage (z = oben auf dem Druckbett)."""
+    if key in ("halter", "unter", "01", "06"):      # stehend auf der Rueckseite
+        return np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)
+    if key in ("schieber", "02"):                   # kopfueber
+        return np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], float)
+    return np.eye(3)
+
+
+def oriented(key, part):
+    """CadQuery-Teil in Drucklage, auf z=0, in x/y zentriert."""
+    Rm = rot_of(key)
+    sh = part.val()
+    if not np.allclose(Rm, np.eye(3)):
+        if key in ("halter", "unter", "01", "06"):
+            sh = sh.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -90)
+        else:
+            sh = sh.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+    bb = sh.BoundingBox()
+    sh = sh.translate(cq.Vector(-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
+    return cq.Workplane(obj=sh)
+
+
+def supports_for(m):
+    """Senkrechte Stuetzsaeulen (Baumstuetzen grob) fuer ein Mesh in Drucklage: [x, y, z_oben]."""
+    fn = m.face_normals; c = m.triangles_center
+    bad = (fn[:, 2] < -0.70) & (c[:, 2] > 0.6)
+    if not bad.any():
+        return []
+    pts = c[bad]; cell = 5.0
+    keys = {}
+    for p in pts:
+        k = (round(p[0] / cell), round(p[1] / cell))
+        if k not in keys or p[2] < keys[k][2]:
+            keys[k] = p
+    out = []
+    origins = np.array([[p[0], p[1], 0.05] for p in keys.values()])
+    if not len(origins):
+        return []
+    locs, idx, _ = m.ray.intersects_location(origins, np.tile([0, 0, 1.0], (len(origins), 1)), multiple_hits=False)
+    first = {i: l for l, i in zip(locs, idx)}
+    for i, p in enumerate(keys.values()):
+        if i in first and abs(first[i][2] - p[2]) < 0.8:
+            out.append([round(float(p[0]), 1), round(float(p[1]), 1), round(float(p[2]), 1)])
+    return out
+
+
 def body_only():
     return w.flasche_koerper()
 
@@ -52,16 +101,16 @@ def enc(wp):
 TEILE = {
  "halter": {"txt": ["Obere Hälfte der Armschale mit Flaschenbett, senkrechtem Schlitz für die Platte des Sprühkopfs, Achse des Abzugs und zwei Kanälen für die Schieberarme.",
                     "Das Flaschenbett umfasst die Flasche etwas mehr als halb: Sie rastet ein und hält auch ohne Haube."],
-            "print": "PETG, 25 % Infill (Gyroid), 3 Wände, aufrecht. Plattenschlitz und Achslöcher ohne Support, nur unter der Armrundung Support"},
- "unter": {"txt": ["Klappt auf der Kleinfingerseite am Scharnier auf. Endet wie die Oberschale 4 cm vor dem Handgelenk, dadurch bleibt das Handgelenk frei."], "print": "PETG, 20 % Infill, 3 Wände, aufrecht, Support unter der Rundung"},
+            "print": "PETG, 25 % Gyroid, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
+ "unter": {"txt": ["Klappt auf der Kleinfingerseite am Scharnier auf. Endet wie die Oberschale 4 cm vor dem Handgelenk, dadurch bleibt das Handgelenk frei."], "print": "PETG, 20 %, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
  "abzug": {"txt": ["Finger drücken die Zunge Richtung Handfläche. Sie dreht sich um die vordere Achse und zieht dabei die Schieberarme nach vorne.",
                    "Drehpunkt deutlich dicker als bei MK2 (Wangen 4,2 statt 2,5 mm). Die ganze Zunge liegt 5 mm weiter vom Arm weg."],
-           "print": "PETG, 60 % Infill (Gyroid), 5 Wände, flach auf der Unterseite liegend, ohne Support. Das am stärksten belastete Teil"},
+           "print": "PETG, 60 % Gyroid, 5 Wände, flach auf der Unterseite, kein Rand, keine Stützen. Am stärksten belastet"},
  "schieber": {"name": "Schieber mit Armen", "txt": ["Druckplatte hinter dem Flaschenboden und zwei Arme bis vorne zum Abzug, alles ein Teil (früher Schieber + 2 Laschen).",
                     "Vorne hat jeder Arm ein Langloch für den Stift des Abzugs. Die Flasche fährt 4 mm nach vorne, genau der Hub der Pumpe."],
-              "print": "PETG, 50 % Infill, 4 Wände, kopfüber (flache Oberseite aufs Bett), ohne Support"},
+              "print": "PETG, 50 %, 4 Wände, kopfüber, kein Rand, keine Stützen"},
  "haube": {"name": "Haube (optional)", "txt": ["Wird für die Funktion nicht gebraucht: Die Flasche rastet im Bett ein und die Platte steckt im Schlitz.",
-                    "Wer sie druckt, steckt sie von oben auf. Sie verdeckt die Mechanik und hält die Flasche zusätzlich."], "print": "PETG, 15 % Infill, 2 Wände, auf der Seite liegend, mit Support"},
+                    "Wer sie druckt, steckt sie von oben auf. Sie verdeckt die Mechanik und hält die Flasche zusätzlich."], "print": "PETG, 15 %, 2 Wände, offen nach unten, Baumstützen nur auf der Platte (Schnittstelle PLA)"},
  "flasche": {"name": "Flasche (nachgemessen)", "txt": ["10-ml-Glasflasche: Ø 25,5 mm, Deckel Ø 23,6 mm, darüber ein Ring Ø 18,1 mm.",
                     "Fährt beim Drücken 4 mm nach vorne. Nicht drucken."]},
  "kopf": {"name": "Sprühkopf (nachgemessen)", "txt": ["Ovale Platte 30 × 15 × 2 mm, Düse 23 mm lang (unten Ø 12,7, oben Ø 6,4 mm).",
@@ -85,6 +134,50 @@ STEPS = [
  {"t": "Testen", "parts": [], "press": True, "x": "Zuerst mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 4 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten."}]
 
 
+ANLEITUNG = """DRUCKANLEITUNG WEBSHOOTER MK3 - Bambu Lab H2C, Bambu Studio
+=====================================================================
+
+Material: PETG (z. B. Bambu PETG HF), Farbe Schwarz, Düse 0,4 mm, Platte: Textured PEI.
+Die Dateien sind SCHON RICHTIG GEDREHT. In Bambu Studio NICHT drehen und NICHT "Auf Fläche legen" benutzen.
+
+1. Einstellungen für ALLE Teile (oben links "Prozess", Ansicht "Erweitert" einschalten)
+---------------------------------------------------------------------
+- Kein Rand: Reiter "Andere" -> Rand-Typ (Brim) -> "Kein Rand".
+  (Im Suchfeld der Einstellungen nach "Brim" oder "Rand" suchen, falls es anders heißt.)
+  Der Rand ist der dünne Streifen um das Teil, der schwer abgeht und hässlich aussieht.
+  Bei MK3 braucht kein Teil einen Rand.
+- Keine Stützen: Reiter "Stützen" -> "Stützen aktivieren" AUS (gilt für alle Teile außer der Haube).
+  Die Teile sind so gebaut, dass sie ohne Stützen druckbar sind.
+- Schöne untere Kante: Reiter "Qualität" -> "Elefantenfuß-Kompensation" 0,15 mm.
+- Naht: Reiter "Qualität" -> "Nahtposition" -> "Hinten" (Naht verschwindet auf der Rückseite).
+- Vor dem Druck die Platte mit Spülmittel und warmem Wasser abwaschen (kein Fett = hält ohne Rand).
+
+2. Einstellungen pro Teil (Teil anklicken -> rechts "Objekt" / Rechtsklick -> "Einstellungen pro Objekt")
+---------------------------------------------------------------------
+Teil                         Anzahl  Lage auf dem Bett                 Wände  Infill         Stützen
+01 Oberschale / Halterung     1      steht auf der flachen Rückseite    3      25 % Gyroid    keine
+06 Unterschale                1      steht auf der flachen Rückseite    3      20 %           keine
+02 Schieber mit Armen         1      kopfüber, flache Seite unten       4      50 %           keine
+03 Abzug (Zunge)              1      flach auf der Unterseite           5      60 % Gyroid    keine
+07 Steckstift Achse           2      liegend auf der flachen Seite      -      100 %          keine
+08 Steckstift vorne           2      liegend auf der flachen Seite      -      100 %          keine
+09 Toleranz-Testteil          1      flach                              3      20 %           keine
+05 Haube (optional)           1      offen nach unten                   2      15 %           JA, siehe unten
+
+3. Nur für die Haube: Stützen, die leicht abgehen
+---------------------------------------------------------------------
+- "Stützen aktivieren" AN, Typ "Baum (automatisch)", "Nur auf der Druckplatte" AN.
+- H2C mit zwei Düsen: Reiter "Stützen" -> "Filament für Stützen-Schnittstelle" auf PLA stellen
+  (PLA in der zweiten Düse / im AMS). PLA haftet nicht an PETG, die Stützen fallen fast von selbst ab.
+- Ohne PLA: "Z-Abstand oben" 0,24 mm, dann gehen sie mit einer Zange gut ab.
+
+4. Reihenfolge
+---------------------------------------------------------------------
+Zuerst nur das Toleranz-Testteil und einen Steckstift drucken und probieren (siehe Website, Reiter Aufbau, Schritt 1).
+Danach alles andere auf eine Platte: Es passt zusammen auf das H2C-Bett.
+"""
+
+
 def pack(path):
     a, b = w.hinge_axis(); d = b - a
     pin = cq.Workplane(obj=cq.Solid.makeCylinder(0.87, d.Length + 6, a - d.normalized() * 3, d.normalized()))
@@ -100,6 +193,38 @@ def pack(path):
                  "schieber": P["2_Schieber_mit_Armen"], "abzug": P["3_Abzug"], "pachse": ST_A, "pvorn": ST_V}.items():
         s = p.val(); dr[k] = {"v": round(s.Volume(), 1), "a": round(s.Area(), 1)}
     out["druck"] = dr
+    # ---- virtuelles Druckbett (Bambu Lab H2C, nutzbar ca. 300 x 320 mm) ----
+    BW, BD, GAP = 300.0, 320.0, 10.0
+    inst = [("halter", "halter", 1), ("unter", "unter", 1), ("abzug", "abzug", 1), ("schieber", "schieber", 1),
+            ("pachse", "stift8", 2), ("pvorn", "stift5", 2), ("haube", "haube", 1)]
+    placed = []
+    x, y, rowd = GAP, GAP, 0.0
+    for pid, gk, cnt in inst:
+        part = meshes[gk]
+        o = oriented(pid, part)
+        bb = o.val().BoundingBox(); fw, fd = bb.xlen, bb.ylen
+        for c in range(cnt):
+            if x + fw > BW - GAP:
+                x, y, rowd = GAP, y + rowd + GAP, 0.0
+            px, py = x + fw / 2, y + fd / 2
+            # Matrix Paket-Geometrie -> Bett: erst rotieren, dann verschieben
+            Rm = rot_of(pid)
+            sh = part.val()
+            if not np.allclose(Rm, np.eye(3)):
+                sh = sh.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -90) if pid in ("halter", "unter") else \
+                     sh.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+            b2 = sh.BoundingBox()
+            t = np.array([px - (b2.xmin + b2.xmax) / 2, py - (b2.ymin + b2.ymax) / 2, -b2.zmin])
+            M = np.eye(4); M[:3, :3] = Rm; M[:3, 3] = t
+            e = {"id": pid, "geo": gk, "m": [round(float(v), 4) for v in M.flatten()]}
+            if pid == "haube":
+                mm = raster.mesh_of(cq.Workplane(obj=sh.translate(cq.Vector(*t))), 0.1, 0.3)
+                e["stuetzen"] = supports_for(mm)
+            placed.append(e)
+            x += fw + GAP; rowd = max(rowd, fd)
+    out["bett"] = {"w": BW, "d": BD, "name": "Bambu Lab H2C", "teile": placed}
+    print("Druckbett:", len(placed), "Teile, belegt bis y =", round(y + rowd, 1), "mm; Stuetzen Haube:",
+          len(next(p for p in placed if p["id"] == "haube").get("stuetzen", [])))
     json.dump(out, open(path, "w"))
     print("Paket", round(os.path.getsize(path) / 1e6, 2), "MB")
 
@@ -112,6 +237,7 @@ def downloads():
           "Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.")
     man = {"titel": "Webshooter MK3 ohne Schrauben", "teile": [], "hinweis": hw}
     for key, name, count, p in PRINT:
+        p = oriented(key[:2], p)                     # schon richtig gedreht fuers Druckbett
         stl = f"{d}/{key}.stl"; cq.exporters.export(p, stl, tolerance=0.05, angularTolerance=0.1)
         cq.exporters.export(p, f"{d}/{key}.step")
         m = trimesh.load(stl); m.export(f"{d}/{key}.obj"); m.export(f"{d}/{key}.3mf")
@@ -135,6 +261,9 @@ def downloads():
             for f, v in t["dateien"].items():
                 zf.write(f"{d}/{v}", v)
         zf.writestr("LIESMICH.txt", man["titel"] + "\n\n" + "\n".join(f"{t['anzahl']}x {t['name']}" for t in man["teile"]) + "\n\n" + hw + "\n")
+        zf.writestr("Druckanleitung_Bambu_H2C.txt", ANLEITUNG)
+    open(f"{d}/Druckanleitung_Bambu_H2C.txt", "w").write(ANLEITUNG)
+    man["anleitung"] = "Druckanleitung_Bambu_H2C.txt"
     man["zip"] = os.path.basename(z); man["zip_groesse"] = os.path.getsize(z)
     json.dump(man, open(f"{d}/dateien.json", "w"), ensure_ascii=False, indent=1)
     print("Downloads", len(os.listdir(d)), "Dateien, zip", round(os.path.getsize(z) / 1e6, 1), "MB")
@@ -153,5 +282,5 @@ if __name__ == "__main__":
     for key, name, count, p in PRINT:
         if key.startswith("05"):
             continue
-        cq.exporters.export(p, f"{out}/{key}_{count}x.stl", tolerance=0.05, angularTolerance=0.1)
+        cq.exporters.export(oriented(key[:2], p), f"{out}/{key}_{count}x.stl", tolerance=0.05, angularTolerance=0.1)
     print("fertig")

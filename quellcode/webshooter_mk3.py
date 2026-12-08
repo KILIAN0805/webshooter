@@ -27,7 +27,7 @@ PUSH_MAX = STROKE + 0.3     # Mechanik schafft etwas mehr als den Hub
 # ---------------- Arm (16 / 21 cm) ----------------
 WRIST_C, FORE_C, FORE_D = 168.0, 218.0, 120.0
 R_ARM = 50.0
-S_X0, S_X1 = -106.0, -40.0      # Armroehre (beide Haelften) endet 4 cm vor dem Handgelenk
+S_X0, S_X1 = -100.0, -40.0      # Armroehre buendig mit dem Gehaeuse hinten (stehend druckbar)
 S_CL, S_T = 1.5, 2.8
 U_X1 = -40.0               # Unterschale endet 4 cm vor dem Handgelenk (Oberschale: 1,4 cm)
 # ---------------- Abzug ----------------
@@ -172,6 +172,16 @@ def halterung():
     body = rbox(X_END, 0, -HW, HW, -9, RAIL_TOP, 2.5)
     body = body.union(rbox(-16, 0, -HWF, HWF, -9, RAIL_TOP, 2.5))
     body = body.union(rbox(-6.4, 0, -HWF, HWF, -9, TOP, 2.0))
+    # 45-Grad-Uebergaenge: stehend gedruckt (Rueckseite unten) gibt es keine Ueberhaenge
+    dw = HWF - HW
+    for sg in (1, -1):
+        body = body.union(cq.Workplane("XY").workplane(offset=-9)
+                          .polyline([(-16 - dw - 0.5, sg * (HW - 0.5)), (-15.5, sg * (HW - 0.5)), (-15.5, sg * HWF)]).close()
+                          .extrude(RAIL_TOP + 9))
+    dz = TOP - RAIL_TOP
+    body = body.union(wedge(-HWF, HWF, [(-6.4 - dz - 0.5, RAIL_TOP - 0.5), (-6.0, RAIL_TOP - 0.5), (-6.0, TOP)])
+                      if False else
+                      cq.Workplane("XZ").workplane(offset=-HWF).polyline([(-6.4 - dz - 0.5, RAIL_TOP - 0.5), (-6.0, RAIL_TOP - 0.5), (-6.0, TOP)]).close().extrude(2 * HWF))
     body = body.cut(arm)
     top = shell().cut(band(-300, 0.2))
     # Scharnier
@@ -216,7 +226,7 @@ def halterung():
     for s in (1, -1):
         body = body.cut(box(-17, 2.0, *sym(LK0 - 0.3, LK1 + 0.3, s), LINK_Z - 5.6, 60))   # Kanal Schieberarme
         body = body.cut(ycyl_td(H_FIX / 2, *sym(13.5, HWF + 0.1, s), PIV_X, PIV_Z))      # Achse (Steckstift)
-    return body
+    return body.cut(box(-300, X_END, -200, 200, -300, 300))     # hinten exakt plan (Standflaeche beim Druck)
 
 
 # ---------------- Schieber + Arme (ein Teil) ----------------
@@ -431,6 +441,7 @@ def unterschale(angle=0.0):
     c = c.cut(eloft(S_X0 - 1, S_X1 + 1, "ai", "bi"))
     c = c.cut(axis_cyl(1.0, -0.05, 1.05))
     c = c.cut(box(U_X1, 60, -200, 200, -300, 300))      # vorne kuerzer: mehr Freiheit fuers Handgelenk
+    c = c.cut(box(-300, X_END, -200, 200, -300, 300))   # hinten exakt plan (Standflaeche beim Druck)
     try:
         f = c.faces(">X").edges().fillet(0.8)
         if f.val().isValid():
