@@ -537,7 +537,7 @@ function openModel(m){slugCur=m.file.split('/').pop().replace(/\.[^.]+$/,'');con
   .catch(()=>{note.textContent=m.name+' konnte nicht geladen werden.';if(ld)ld.textContent='Modell konnte nicht geladen werden.'})}
 pickEl.onchange=()=>{const m=MODELS.find(x=>x.file===pickEl.value);if(m){openModel(m);try{history.replaceState(null,'','#'+m.file.split('/').pop().replace(/\.[^.]+$/,''))}catch(e){}}};
 listFromGitHub().catch(()=>listFromManifest()).catch(()=>[{name:'Webshooter MK1 ohne Schrauben',file:'modelle/webshooter-mk1-ohne-schrauben.json'},{name:'Webshooter MK1 mit Schrauben',file:'modelle/webshooter-mk1-mit-schrauben.json'}])
- .then(list=>{fillPicker(list);const want=decodeURIComponent(location.hash.slice(1));
+ .then(list=>{fillPicker(list);const want=decodeURIComponent(location.hash.slice(1).split('?')[0]);
   const pk=MODELS.filter(m=>/\.json$/i.test(m.file));
   const first=(want&&MODELS.find(m=>m.file.split('/').pop().replace(/\.[^.]+$/,'')===want))||pk[pk.length-1]||MODELS[MODELS.length-1];
   if(first){pickEl.value=first.file;openModel(first)}});
@@ -646,9 +646,9 @@ function syncBed(){const on=bedMode();bedG.visible=on;root.visible=!on;
  document.querySelectorAll('#bedSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.b==='1')===bedOn));
  const bs=document.getElementById('bedSeg');if(bs)bs.hidden=!BED;const bn=document.getElementById('bedNote');
  if(!on){if(bn)bn.textContent='';return}
- let supN=0;for(const b of bedInst){const v=!calcSel||calcSel.has(b.id);b.m.visible=v;if(b.sup){b.sup.visible=v;if(v)supN++}
+ const supIds=new Set();for(const b of bedInst){const v=!calcSel||calcSel.has(b.id);b.m.visible=v;if(b.sup){b.sup.visible=v;if(v)supIds.add(b.id)}
   b.m.material.color.set(new THREE.Color(filOf(b.id)).convertSRGBToLinear())}
- if(bn)bn.textContent=BED.name+', so wie die Teile auf dem Bett liegen. Farbe = Filament. '+(supN?'Hellgrau = Stützen (nur die Haube braucht welche).':'Keine Stützen nötig.')}
+ if(bn)bn.textContent=BED.name+', so wie die Teile auf dem Bett liegen. Farbe = Filament. '+(supIds.size?'Hellgrau = Stützen, gebraucht bei: '+[...supIds].map(id=>byId[id]?byId[id].name:id).join(', ')+'.':'Keine Stützen nötig.')}
 try{bedOn=localStorage.getItem('ws-bed')!=='false'}catch(e){}
 document.querySelectorAll('#bedSeg button').forEach(b=>b.onclick=()=>{bedOn=b.dataset.b==='1';try{localStorage.setItem('ws-bed',String(bedOn))}catch(e){}userZoom=false;update();
  if(bedMode())aim(V(0.25,1.25,1.0));else aim(curDir())});
