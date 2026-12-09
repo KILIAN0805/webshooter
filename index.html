@@ -1104,7 +1104,7 @@ function noteEl(n,part,showPart){const d=document.createElement('article');d.cla
    for(const v of alts){const r=document.createElement('div');r.className='nbvi';r.innerHTML='<small></small><p></p>';r.querySelector('small').textContent=(v.autor||'Unbekannt')+' · '+when(v.zeit||0);r.querySelector('p').textContent=v.text;
     const rb=document.createElement('button');rb.className='nbx';rb.textContent='Diese Version zurückholen';rb.onclick=ev=>{ev.stopPropagation();if(!AUTOR){alert0('Trag zuerst bei den Notizen deinen Namen ein.');return}saveNoteText(n,part,v.text).then(()=>{nbEditing=false;refreshNotes()})};r.append(rb);box.append(r)}
    d.append(box)};f.append(vb)}
- if(n.uid===UID){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=e=>{e.stopPropagation();
+ if(NB.ok!==false){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=e=>{e.stopPropagation();
   if(x.dataset.sure){fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{if(n.bild)fbSend('/webshooter/bilder/'+n.bild,'DELETE').catch(()=>{});applyNB(part+'/'+n.id,null);refreshNotes()}).catch(()=>{})}else{x.dataset.sure=1;x.textContent='Wirklich löschen?'}};f.append(x)}
  d.append(t);if(n.bild)d.append(thumbEl(n.bild));d.append(f);if(showPart&&part!==GEN)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
 const GEN='_allgemein';
@@ -1303,7 +1303,7 @@ function testEl(t,k){const d=document.createElement('article');d.className='tcar
  d.innerHTML=`<header><b></b><span>${when(t.zeit)}</span></header>${ch?`<div class="tcs">${ch}</div>`:''}${t.text?'<p></p>':''}`;
  d.querySelector('header b').textContent=t.autor||'Unbekannt';if(t.text)d.querySelector('p').textContent=t.text;
  if(t.bild)d.append(thumbEl(t.bild));
- if(t.uid===UID){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Wirklich löschen?';return}
+ {const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Wirklich löschen?';return}
   fbSend('/webshooter/tests/'+k+'/'+t.id,'DELETE').then(()=>{if(t.bild)fbSend('/webshooter/bilder/'+t.bild,'DELETE').catch(()=>{});TS.apply(k+'/'+t.id,null);renderTests()}).catch(()=>{})};d.querySelector('header').append(x)}
  return d}
 
