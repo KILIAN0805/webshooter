@@ -565,6 +565,19 @@ function renderDlList(){if(!DLM)return;const {M,u}=DLM;const ul=document.getElem
    tn.textContent=t.name+' ';const c=document.createElement('span');c.textContent=t.anzahl+'×';tn.append(c);
    const b=document.createElement('button');b.className='get';b.setAttribute('aria-label',t.name+' herunterladen');b.title='Herunterladen';b.innerHTML=DLICON;b.onclick=()=>openDl(t);
    li.append(tn,b);ul.append(li)}}
+// Druckanleitung: nur Abschnitte der ausgewählten Teile behalten
+function anlFilter(txt){const cut=txt.search(/\nREIHENFOLGE/);const body=cut<0?txt:txt.slice(0,cut),tail=cut<0?'':txt.slice(cut);
+ const segs=body.split(/\n(?=\d\d )/);const head=segs.shift();let out=head;
+ for(const b of segs){const nums=(b.split('\n')[0].match(/\b\d\d\b/g)||[]);const pids=nums.map(n=>KEY2PART[n]).filter(Boolean);
+  if(!pids.length||!calcSel||pids.some(x=>calcSel.has(x))){let bb=b;
+   if(calcSel&&pids.length>1){const ls=bb.split('\n'),m=ls[0].match(/^(.*?)( - .*)?$/),pts=m[1].split(' und ').filter(x=>{const k=KEY2PART[x.slice(0,2)];return !k||calcSel.has(k)});
+    ls[0]=pts.join(' und ')+(m[2]||'');bb=ls.filter(l=>!/^\s*Tipp: alle \d Stifte/.test(l)||pts.length>1).join('\n')}
+   out+='\n'+bb}}
+ return out.replace(/\n*$/,'\n')+tail}
+function anlAll(){return !DLM||DLM.M.teile.every(dlOn)}
+document.getElementById('dlAnl').addEventListener('click',async e=>{if(anlAll()||!DLM)return;e.preventDefault();
+ try{const r=await fetch(DLM.u(DLM.M.anleitung));const t=anlFilter(await r.text());const url=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=DLM.M.anleitung;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(x){}});
 function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
  for(const f of files){const nb=enc.encode(f.name),crc=crc32(f.data),n=f.data.length;const lh=new Uint8Array(30+nb.length),v=new DataView(lh.buffer);
   v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,n,true);v.setUint32(22,n,true);v.setUint16(26,nb.length,true);lh.set(nb,30);
@@ -575,7 +588,7 @@ function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
 document.getElementById('dlZip').addEventListener('click',async e=>{const z=e.currentTarget;if(!z.dataset.sub||!DLM)return;e.preventDefault();if(z.classList.contains('busy')||z.classList.contains('off'))return;
  const {M,u,slug}=DLM;const on=M.teile.filter(dlOn);if(!on.length)return;const txt=z.textContent;z.classList.add('busy');z.textContent='ZIP wird gebaut …';
  try{const names=[];for(const t of on)names.push(...Object.values(t.dateien||{}));if(M.anleitung)names.push(M.anleitung);
-  const files=[];for(const n of names){const r=await fetch(u(n));if(!r.ok)throw 0;files.push({name:n,data:new Uint8Array(await r.arrayBuffer())})}
+  const files=[];for(const n of names){const r=await fetch(u(n));if(!r.ok)throw 0;let data=new Uint8Array(await r.arrayBuffer());if(n===M.anleitung)data=new TextEncoder().encode(anlFilter(new TextDecoder().decode(data)));files.push({name:n,data})}
   const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download=slug+'_Auswahl.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);z.textContent=txt}
  catch(x){z.textContent='Ging nicht, bitte nochmal tippen'}z.classList.remove('busy')});
 function openModel(m){slugCur=m.file.split('/').pop().replace(/\.[^.]+$/,'');const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
