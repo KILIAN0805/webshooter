@@ -199,6 +199,7 @@ ul{border-radius:14px}
 .calc{background:var(--card)}
 #pick{font-size:15px}
 .sharebtn{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,21,24,.82);color:#f0f0ed;display:grid;place-items:center;cursor:pointer}
+.sharebtn.ctrb{right:72px}.sharebtn[hidden]{display:none}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;max-width:calc(100% - 28px);text-align:center;z-index:5}
 .toast[hidden],.lb[hidden]{display:none}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(8,8,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
@@ -238,12 +239,13 @@ ul{border-radius:14px}
     <div class="drop" id="drop">Datei hier ablegen</div>
     <button class="dlbtn" id="detDl" hidden>Herunterladen</button>
     <div class="measOut" id="measOut" hidden></div>
+    <button class="sharebtn ctrb" id="centerBtn" hidden aria-label="Ansicht wieder zentrieren" title="Wieder zentrieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <div class="toast" id="toast" hidden></div>
     <div class="toast" id="emptyHint" hidden>Kein Teil ausgewählt. Im Druckrechner Teile antippen.</div>
   </div>
   <aside>
-    <div class="head"><h1>Webshooter</h1><p>Wischen zum Drehen, zwei Finger zum Zoomen, Teil antippen zum Auswählen.</p></div>
+    <div class="head"><h1>Webshooter</h1><p>Ein Finger dreht, zwei Finger zoomen und verschieben, Teil antippen zum Auswählen.</p></div>
     <div class="modelbar"><select id="pick" aria-label="Modell auswählen"></select><p class="note" id="srcNote"></p></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="ansehen" aria-selected="true">Ansehen</button>
@@ -667,7 +669,7 @@ function shown(){return detail?[detail]:items.filter(i=>i.m.visible)}
 function go(pos,tgt,anim=true){
  if(!anim||matchMedia('(prefers-reduced-motion: reduce)').matches){cam.position.copy(pos);ctr.target.copy(tgt);tween=null;return}
  tween={from:cam.position.clone(),to:pos,tf:ctr.target.clone(),tt:tgt,t:0}}
-function aim(dir,anim=true){const sp3=sphereOf(shown());if(!sp3)return;userZoom=false;
+function aim(dir,anim=true){const sp3=sphereOf(shown());if(!sp3)return;userZoom=false;userPan=false;showCenter();
  go(sp3.center.clone().add(dir.clone().normalize().multiplyScalar(fitDist(sp3.radius))),sp3.center.clone(),anim)}
 function curDir(){return(tween?tween.to.clone().sub(tween.tt):cam.position.clone().sub(ctr.target)).normalize()}
 function setView(v,anim=true){aim(V(...VIEWS[v]),anim)}
@@ -677,13 +679,21 @@ function openDetail(id){const it=items.find(i=>i.part===id);if(!it)return;detail
 function closeDetail(){if(!detail)return;detail=null;document.getElementById('back').hidden=true;update();aim(curDir());syncDetDl();if(sel)select(sel)}
 function autoFit(){if(tween||!items.length)return;const sp3=sphereOf(shown());if(!sp3)return;
  const d=cam.position.clone().sub(ctr.target);let dist=d.length();const dir=d.normalize();
- ctr.target.lerp(sp3.center,0.12);if(!userZoom)dist+= (fitDist(sp3.radius)-dist)*0.12;
+ if(!userPan)ctr.target.lerp(sp3.center,0.12);if(!userZoom)dist+= (fitDist(sp3.radius)-dist)*0.12;
  cam.position.copy(ctr.target.clone().add(dir.multiplyScalar(dist)))}
 const ptrs=new Set();
-renderer.domElement.addEventListener('wheel',()=>{userZoom=true},{passive:true});
-renderer.domElement.addEventListener('pointerdown',e=>{ptrs.add(e.pointerId);if(ptrs.size>1)userZoom=true});
+renderer.domElement.addEventListener('wheel',()=>{userZoom=true;showCenter()},{passive:true});
+renderer.domElement.addEventListener('pointerdown',e=>{ptrs.add(e.pointerId);if(ptrs.size>1){userZoom=true;showCenter()}});
 addEventListener('pointerup',e=>ptrs.delete(e.pointerId));addEventListener('pointercancel',e=>ptrs.delete(e.pointerId));
-ctr.enablePan=false;
+ctr.enablePan=true;ctr.screenSpacePanning=true;ctr.panSpeed=0.9;
+// Verschieben: zwei Finger ziehen (Touch), rechte Maustaste oder Shift+Ziehen (Maus)
+let userPan=false,panStart=null;
+ctr.addEventListener('start',()=>{panStart=ctr.target.clone()});
+ctr.addEventListener('change',()=>{if(panStart&&ctr.target.distanceTo(panStart)>0.6&&!tween){userPan=true;userZoom=true;showCenter()}});
+ctr.addEventListener('end',()=>{panStart=null});
+function showCenter(){const b=document.getElementById('centerBtn');if(b)b.hidden=!(userPan||userZoom)}
+function recenter(){userPan=false;userZoom=false;showCenter();idle=0}
+document.getElementById('centerBtn').onclick=()=>{recenter();aim(curDir())};
 document.getElementById('back').onclick=closeDetail;
 document.getElementById('detail').onclick=()=>sel&&openDetail(sel);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
