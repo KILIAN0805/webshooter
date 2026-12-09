@@ -401,6 +401,7 @@ const BASE=[
  {id:'sachse',grp:'K',name:'Schraube Achse M3×8',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf (ISO 7380). Achse des Abzugs, schneidet sich ins Plastik der Halterung.'],print:'Kaufteil'},
  {id:'svorn',grp:'K',name:'Schraube Lasche vorne M3×5',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf. Durch die Wange in die Lasche.'],print:'Kaufteil'},
  {id:'shint',grp:'K',name:'Schraube Lasche hinten M3×8',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf. Durch die Lasche in den Schieber.'],print:'Kaufteil'},
+ {id:'ttest',grp:'-',name:'Toleranz-Testteil',count:'1×',col:0x1b1c1e,ord:9,txt:['Prüft vor dem eigentlichen Druck, ob Stifte und Sprühkopf-Platte passen.'],print:'PETG, 20 %, flach'},
  {id:'pachse',grp:'K',name:'Steckstift Achse',count:'2×',col:PINC,ord:4,txt:['Gedruckter Stift statt Schraube: Schaft 3,0 mm, 8 mm lang, Kopf 5,7 mm.','Dreht sich frei im Abzug und sitzt stramm (Presssitz) in der Halterung. Die Haube liegt direkt vor dem Kopf, dadurch kann er nicht herausrutschen.'],print:'PETG, liegend auf der flachen Seite'},
  {id:'pvorn',grp:'K',name:'Steckstift Lasche vorne',count:'2×',col:PINC,ord:4,txt:['Gedruckter Stift, 3,0 mm, 5 mm lang. Durch die Wange des Abzugs, stramm in die Lasche.'],print:'PETG, liegend auf der flachen Seite'},
  {id:'phint',grp:'K',name:'Steckstift Lasche hinten',count:'2×',col:PINC,ord:4,txt:['Gedruckter Stift, 3,0 mm, 8 mm lang. Durch die Lasche, stramm in den Schieber.'],print:'PETG, liegend auf der flachen Seite'},
@@ -530,7 +531,7 @@ const ICDL=svg('<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 19.5h
 const ICBACK=svg('<path d="M15 5l-7 7 7 7"/>');
 const DLICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/></svg>';
 const FMT=[['stl','STL','für den Slicer (Standard)'],['3mf','3MF','für den Slicer, kleinere Datei'],['step','STEP','für CAD, z. B. Shapr3D'],['obj','OBJ','für andere 3D-Programme']];
-const KEY2PART={'01':'halter','02':'schieber','03':'abzug','04':'lasche','05':'haube','06':'unter','07':'pachse','08':'pvorn'};
+const KEY2PART={'09':'ttest','01':'halter','02':'schieber','03':'abzug','04':'lasche','05':'haube','06':'unter','07':'pachse','08':'pvorn'};
 const PART2KEY={halter:'01',schieber:'02',abzug:'03',lasche:'04',haube:'05',unter:'06',pachse:'07',phint:'07',pvorn:'08'};
 function entryFor(id){if(!DLM||!PART2KEY[id])return null;return DLM.M.teile.find(t=>t.key&&t.key.startsWith(PART2KEY[id]+'_'))||null}
 function openDl(t){const m=document.getElementById('modal');document.getElementById('mT').textContent=t.name+' herunterladen';
@@ -558,7 +559,7 @@ function showDownloads(file){const box=document.getElementById('dl');box.hidden=
 let DLFMT_=null;const dlFmt=()=>DLFMT_||(DLFMT_=LS.get('ws-dlfmt','3mf'));
 function syncFmt(){document.querySelectorAll('#dlFmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===dlFmt()))}
 document.querySelectorAll('#dlFmt button').forEach(b=>b.onclick=()=>{DLFMT_=b.dataset.f;LS.set('ws-dlfmt',DLFMT_);renderDlList()});
-function dlOn(t){const pid=KEY2PART[(t.key||'').slice(0,2)];return !pid||!calcSel||calcSel.has(pid)}
+function dlOn(t){const pid=KEY2PART[(t.key||'').slice(0,2)];return !pid||!calcSel||!calcParts().includes(pid)||calcSel.has(pid)}
 function renderDlList(){if(!DLM)return;const {M,u}=DLM;const ul=document.getElementById('dlList');ul.innerHTML='';
  const on=M.teile.filter(dlOn),all=on.length===M.teile.length;
  const z=document.getElementById('dlZip');z.dataset.sub='1';z.removeAttribute('href');
@@ -579,7 +580,8 @@ function anlFilter(txt){const cut=txt.search(/\nREIHENFOLGE/);const body=cut<0?t
    if(calcSel&&pids.length>1){const ls=bb.split('\n'),m=ls[0].match(/^(.*?)( - .*)?$/),pts=m[1].split(' und ').filter(x=>{const k=KEY2PART[x.slice(0,2)];return !k||calcSel.has(k)});
     ls[0]=pts.join(' und ')+(m[2]||'');bb=ls.filter(l=>!/^\s*Tipp: alle \d Stifte/.test(l)||pts.length>1).join('\n')}
    out+='\n'+bb}}
- return out.replace(/\n*$/,'\n')+tail}
+ let t2=tail;if(calcSel&&calcParts().includes('ttest')&&!calcSel.has('ttest'))t2=t2.replace(/\n1\. Testteil[^\n]*\n2\. Wenn alles passt: alle anderen Teile/,'\n1. Alle Teile').replace(/\n1\. Testteil[^\n]*/,'');
+ return out.replace(/\n*$/,'\n')+t2}
 function anlAll(){return !DLM||DLM.M.teile.every(dlOn)}
 document.getElementById('dlAnl').addEventListener('click',async e=>{if(anlAll()||!DLM)return;e.preventDefault();
  try{const r=await fetch(DLM.u(DLM.M.anleitung));const t=anlFilter(await r.text());const url=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
@@ -847,7 +849,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 const FIL=[['Orange',0xf0702a],['Schwarz',0x1b1c1e],['Grau',0x8d939c],['Weiß',0xefefeb],['Rot',0xc8312b],['Blau',0x2f5fd0],['Grün',0x2e9e6b],['Gelb',0xe6c65a],['Silber',0xcfd4db]];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const colName=c=>{const f=FIL.find(x=>x[1]===c);return f?f[0]:({[GRA]:'Graphit',[MECH]:'Grau',[PINC]:'Gelb',[STEEL]:'Metall',[BOT]:'Klar'})[c]||hex(c)};
-const PRINTABLE=['halter','unter','haube','abzug','schieber','lasche','pachse','phint','pvorn'];
+const PRINTABLE=['ttest','halter','unter','haube','abzug','schieber','lasche','pachse','phint','pvorn'];
 const FIL_STD=0x1b1c1e;
 const filOf=id=>FILMAP[id]!=null?FILMAP[id]:FIL_STD;
 function loadColors(){COLMAP=LS.get('ws-colors-'+slugCur,{})||{};FILMAP=LS.get('ws-fil-'+slugCur,{})||{};colFilter=null}
@@ -881,7 +883,7 @@ function est(id){const d=DRUCK&&DRUCK[id];if(!d)return null;const shell=Math.min
 const fmtT=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
 const fmtG=g=>Math.round(g)+' g',fmtE=e=>e.toFixed(2).replace('.',',')+' €';
 let calcSel=null,printed={},calcSlug=null;
-const calcParts=()=>PRINTABLE.filter(id=>items.some(i=>i.part===id)&&DRUCK&&DRUCK[id]);
+const calcParts=()=>PRINTABLE.filter(id=>(items.some(i=>i.part===id)||(BED&&BED.teile.some(t=>t.id===id)))&&DRUCK&&DRUCK[id]);
 function saveCalc(){renderDlList();LS.set('ws-calc2-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed);if(tab==='drucken'){userZoom=false;update()}}
 function renderCalc(){const ul=document.getElementById('calcList'),sum=document.getElementById('sum');if(!ul)return;const ids=calcParts();
  if(!ids.length){ul.innerHTML='';sum.innerHTML='<div class="cap">Für dieses Modell gibt es keine Druckdaten.</div>';document.getElementById('calcCol').innerHTML='';return}
