@@ -1,7 +1,7 @@
 // Offline-Speicher fuer die Webshooter-Seite.
 // Seite und Modelle: zuerst Netz (immer aktuell), ohne Netz aus dem Speicher.
 // three.js vom CDN: aus dem Speicher (aendert sich nie). Firebase: nie speichern.
-const C = 'webshooter-v5';
+const C = 'webshooter-v6';
 const CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js',
