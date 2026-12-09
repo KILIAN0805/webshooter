@@ -120,7 +120,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
 .toolPanel{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:10px}
 .toolPanel[hidden]{display:none}
 .toolPanel .seg{grid-template-columns:repeat(3,1fr)}.toolPanel .seg.two{grid-template-columns:1fr 1fr}
-.measOut{position:absolute;left:14px;bottom:14px;background:rgba(20,21,24,.88);color:#fff;border-radius:12px;padding:10px 14px;font:600 15px Archivo,sans-serif;max-width:calc(100% - 28px)}
+.measOut{position:absolute;left:14px;bottom:74px;background:rgba(20,21,24,.88);color:#fff;border-radius:12px;padding:10px 14px;font:600 15px Archivo,sans-serif;max-width:calc(100% - 28px)}
 .measOut[hidden]{display:none}
 .sum{position:sticky;top:44px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .sum div{display:flex;flex-direction:column}.sum b{font-size:clamp(14px,1.5vw,18px);white-space:normal;line-height:1.1;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
@@ -205,7 +205,7 @@ ul{border-radius:14px}
 .fotoOv img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:center}
 .kraft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kraft div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
 .kraft b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.kraft span{font-size:12px;color:var(--mut)}
-.arbtn{display:inline-block;line-height:0;border-radius:12px;overflow:hidden}.arbtn img{height:48px;width:auto;display:block}.ideas{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
+.arbtn{position:absolute;left:40px;bottom:14px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,21,24,.82);display:grid;place-items:center;line-height:0}.arbtn[hidden]{display:none}.arbtn img{width:26px;height:26px;display:block}.arbtn.busy{opacity:.45}.ideas{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;max-width:calc(100% - 28px);text-align:center;z-index:5}
 .toast[hidden],.lb[hidden]{display:none}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(8,8,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
@@ -254,6 +254,7 @@ ul{border-radius:14px}
     <div class="measOut" id="measOut" hidden></div>
     <div id="loupe" hidden><i></i><b></b></div>
     <button class="sharebtn ctrb" id="centerBtn" hidden aria-label="Ansicht wieder zentrieren" title="Wieder zentrieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <a id="arLink" rel="ar" class="arbtn" hidden title="In echt ansehen (AR, Originalgröße)"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='96' height='96' fill='none' stroke='%23f0f0ed' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.2l4.4 2.5v5l-4.4 2.5-4.4-2.5v-5z'/%3E%3Cpath d='M7.6 9.7L12 12.2l4.4-2.5M12 12.2v5'/%3E%3Cpath d='M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3'/%3E%3C/svg%3E" alt="In echt ansehen (AR, Originalgröße)"></a>
     <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <div class="toast" id="toast" hidden></div>
     <div class="toast" id="emptyHint" hidden>Kein Teil ausgewählt. Im Druckrechner Teile antippen.</div>
@@ -275,7 +276,6 @@ ul{border-radius:14px}
         <button data-v="iso">Schräg</button><button data-v="side">Seite</button>
         <button data-v="front">Vorne</button><button data-v="top">Oben</button><button data-v="bottom">Unten</button>
       </div>
-      <div id="arBox" hidden><a id="arLink" rel="ar" class="arbtn"><img src="ar/knopf.png" alt="In echt ansehen (AR, Originalgröße)"></a><p class="note" id="arNote"></p></div>
       <div class="ctl"><label for="ex">Explosion <span id="exv">0 %</span></label><input id="ex" type="range" min="0" max="250" value="0"></div>
       <div class="ctl" id="pressCtl">
         <div class="lbl"><label for="pr">Abzug drücken <span id="prv">0 mm</span></label><button class="mini" id="sprayBtn" aria-pressed="true">Spray an</button></div>
@@ -975,10 +975,45 @@ function renderFoto(P){P.innerHTML=`<p class="note">Foto vom echten Druck laden 
  if(FOTO.src){for(const [id,k] of [['fOp','op'],['fSc','sc'],['fX','x'],['fY','y']])document.getElementById(id).oninput=e=>{FOTO[k]=+e.target.value;sync()};
   document.getElementById('fDel').onclick=()=>{FOTO.src=null;renderFoto(P);applyFoto()};sync()}}
 // ---- AR (Apple Quick Look, Originalgroesse)
-function setAR(path){const box=document.getElementById('arBox');if(!box)return;box.hidden=!path;if(!path)return;
- const a=document.getElementById('arLink');a.href=path+'#allowsContentScaling=0';
- const ok=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})();
- document.getElementById('arNote').textContent=ok?'Stellt den Webshooter in Originalgröße auf den Tisch, mit Abdrück-Animation. Leg deinen Unterarm daneben zum Vergleichen.':'AR geht nur auf iPhone oder iPad in Safari. Auf diesem Gerät wird die Datei nur heruntergeladen.'}
+// Ganzer Webshooter wie gebaut -> fertige Datei mit Abdrueck-Animation.
+// Sonst wird genau das, was gerade zu sehen ist (Auswahl, Explosion, Farben, Druecken), als eigene Datei gebaut.
+let AR_PATH=null,arSig='',arUrl=null,arT=0;
+const AR_OK=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})()||/[?&]arTest/.test(location.search);
+function setAR(path){AR_PATH=path;arSig='';const a=document.getElementById('arLink');a.hidden=!(path&&AR_OK);if(path)a.href=path+'#allowsContentScaling=0'}
+function wvis(o){for(;o;o=o.parent)if(!o.visible)return false;return true}
+function arMeshes(){return items.filter(it=>wvis(it.m)&&it.m.material.opacity>0.5).map(it=>it.m)}
+// null = eigene Datei bauen, sonst Pfad der fertigen Datei mit Animation
+function arDefault(ms){if(+exEl.value!==0||+prEl.value!==0)return null;const on=new Set(ms),miss=items.filter(it=>!on.has(it.m));
+ if(!miss.length)return AR_PATH;if(miss.every(it=>it.part==='haube'))return AR_PATH.replace('.usdz','-ohne-haube.usdz');return null}
+function arSignature(ms){root.updateMatrixWorld(true);return ms.map(m=>{const e=m.matrixWorld.elements;return m.id+':'+m.material.color.getHexString()+':'+[12,13,14,0,1,5].map(k=>e[k].toFixed(2)).join(',')}).join('|')+'#'+exEl.value+','+prEl.value}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function usdzZip(name,data){const nb=new TextEncoder().encode(name),EX=(64-((30+nb.length+4)%64))%64+4,crc=crc32(data),n=data.length;
+ const lh=new Uint8Array(30+nb.length+EX),dv=new DataView(lh.buffer);dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint32(14,crc,true);dv.setUint32(18,n,true);dv.setUint32(22,n,true);dv.setUint16(26,nb.length,true);dv.setUint16(28,EX,true);lh.set(nb,30);dv.setUint16(30+nb.length,0x1234,true);dv.setUint16(32+nb.length,EX-4,true);
+ const cd=new Uint8Array(46+nb.length),cv=new DataView(cd.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,crc,true);cv.setUint32(20,n,true);cv.setUint32(24,n,true);cv.setUint16(28,nb.length,true);cd.set(nb,46);
+ const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,1,true);ev.setUint16(10,1,true);ev.setUint32(12,cd.length,true);ev.setUint32(16,lh.length+n,true);
+ return new Blob([lh,data,cd,end],{type:'model/vnd.usdz+zip'})}
+function buildUSDZ(ms){root.updateMatrixWorld(true);const box=new THREE.Box3();ms.forEach(m=>box.expandByObject(m));const c=box.getCenter(V(0,0,0));
+ const out=['#usda 1.0\n(\n    defaultPrim = "Root"\n    metersPerUnit = 1\n    upAxis = "Y"\n)\n\ndef Xform "Root"\n{\n'],mats=new Map();
+ const v=V(0,0,0),nv=V(0,0,0),nm=new THREE.Matrix3();
+ ms.forEach((m,k)=>{const G=m.geometry,P=G.attributes.position,N=G.attributes.normal,I=G.index.array,mw=m.matrixWorld;nm.getNormalMatrix(mw);const flip=mw.determinant()<0;
+  const pts=new Array(P.count),nrm=new Array(P.count);
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(mw);pts[i]='('+((v.x-c.x)/1000).toFixed(5)+','+((v.y-box.min.y)/1000).toFixed(5)+','+((v.z-c.z)/1000).toFixed(5)+')';
+   nv.fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nrm[i]='('+nv.x.toFixed(3)+','+nv.y.toFixed(3)+','+nv.z.toFixed(3)+')'}
+  let idx=I;if(flip){idx=Array.from(I);for(let t=0;t<idx.length;t+=3){const q=idx[t+1];idx[t+1]=idx[t+2];idx[t+2]=q}}
+  const mt=m.material,key=mt.color.getHexString()+'_'+(mt.opacity<1?mt.opacity.toFixed(2):'1')+'_'+mt.metalness.toFixed(2);
+  if(!mats.has(key))mats.set(key,{id:'M'+mats.size,c:mt.color,o:mt.opacity,r:mt.roughness,me:mt.metalness});
+  out.push('    def Mesh "Teil'+k+'"\n    {\n        int[] faceVertexCounts = ['+Array(idx.length/3).fill(3).join(',')+']\n        int[] faceVertexIndices = ['+Array.prototype.join.call(idx,',')+']\n        rel material:binding = </Root/Materials/'+mats.get(key).id+'>\n        normal3f[] normals = ['+nrm.join(',')+'] (\n            interpolation = "vertex"\n        )\n        point3f[] points = ['+pts.join(',')+']\n        uniform token subdivisionScheme = "none"\n        uniform bool doubleSided = 1\n    }\n')});
+ out.push('    def Scope "Materials"\n    {\n');
+ for(const q of mats.values())out.push('        def Material "'+q.id+'"\n        {\n            token outputs:surface.connect = </Root/Materials/'+q.id+'/S.outputs:surface>\n            def Shader "S"\n            {\n                uniform token info:id = "UsdPreviewSurface"\n                color3f inputs:diffuseColor = ('+q.c.r.toFixed(4)+','+q.c.g.toFixed(4)+','+q.c.b.toFixed(4)+')\n                float inputs:opacity = '+q.o.toFixed(2)+'\n                float inputs:roughness = '+q.r.toFixed(2)+'\n                float inputs:metallic = '+q.me.toFixed(2)+'\n                token outputs:surface\n            }\n        }\n');
+ out.push('    }\n}\n');return usdzZip('model.usda',new TextEncoder().encode(out.join('')))}
+function arTick(){const a=document.getElementById('arLink');if(!AR_PATH||!AR_OK||!items.length)return;
+ const ms=arMeshes();if(!ms.length){a.hidden=true;return}a.hidden=false;
+ const pre=arDefault(ms);if(pre){if(arSig!==pre){arSig=pre;clearTimeout(arT);a.href=pre+'#allowsContentScaling=0';a.classList.remove('busy')}return}
+ const sig=arSignature(ms);if(sig===arSig)return;arSig=sig;a.classList.add('busy');clearTimeout(arT);
+ arT=setTimeout(()=>{if(arSig!==sig)return;const blob=buildUSDZ(ms);if(arUrl)URL.revokeObjectURL(arUrl);arUrl=URL.createObjectURL(blob);a.href=arUrl+'#allowsContentScaling=0';a.classList.remove('busy')},500)}
+setInterval(()=>{if(!document.hidden)arTick()},700);
+document.getElementById('arLink').addEventListener('click',e=>{if(e.currentTarget.classList.contains('busy'))e.preventDefault()});
 // Arm und Hand
 function capsule(a,b,r,mt){const d=b.clone().sub(a),L=d.length(),g=new THREE.Group();
  const cy=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,20,1,true),mt);cy.position.copy(a.clone().add(b).multiplyScalar(0.5));

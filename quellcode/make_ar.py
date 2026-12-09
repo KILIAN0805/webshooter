@@ -59,7 +59,7 @@ def add_mesh(stage, path, geo, mat, xf=None):
 RZ180 = np.array([[-1, 0, 0], [0, -1, 0], [0, 0, 1.0]])
 
 
-def build(pkg_path, out_usdz):
+def build(pkg_path, out_usdz, mit_haube=True):
     D = json.load(open(pkg_path)); G = D["geo"]; k = D["k"]
     geo = {n: dec(g) for n, g in G.items()}
     tmp = out_usdz.replace(".usdz", ".usdc")
@@ -86,6 +86,7 @@ def build(pkg_path, out_usdz):
     base = "/Webshooter/CAD"
     add_mesh(st, base + "/Oberschale", geo["halter"], black)
     add_mesh(st, base + "/Unterschale", geo["unter"], black)
+    if mit_haube and "haube" in geo: add_mesh(st, base + "/Haube", geo["haube"], black)
     if "pin" in geo: add_mesh(st, base + "/Scharnierstift", geo["pin"], grey)
     add_mesh(st, base + "/Spruehkopf", geo["fl_head"], white)
     amax = math.asin(k["STROKE"] / k["ARM_S"])
@@ -141,5 +142,7 @@ if __name__ == "__main__":
         slug = os.path.basename(m["file"]).replace(".json", "")
         pkg = f"{REPO}/{m['file']}"
         out = f"{REPO}/ar/{slug}.usdz"
-        if build(pkg, out):
+        ok1 = build(pkg, out, True)
+        ok2 = build(pkg, out.replace(".usdz", "-ohne-haube.usdz"), False)
+        if ok1 and ok2:
             D = json.load(open(pkg)); D["ar"] = f"ar/{slug}.usdz"; json.dump(D, open(pkg, "w"))
