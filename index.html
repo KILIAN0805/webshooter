@@ -1200,31 +1200,20 @@ function photoPicker(){const w=document.createElement('div');w.className='photo'
 // ---- Ideen für später (gemeinsam, bearbeitbar)
 const IDEEN0=['Sicherung gegen versehentliches Auslösen','Schlitze für ein Klettband','Sichtfenster für den Füllstand','Clip für eine Ersatzflasche','Visier oder Laserpointer','Sound und Licht beim Schießen','Ausklappbare Zunge (viel später)'];
 let ID=null;
-const IDOPEN=new Set();
-function addVers(r,v,off){const alts=Object.entries(v.alt||{}).map(([k,a])=>Object.assign({k},a)).filter(a=>a&&a.t).sort((x,y)=>(y.bis||0)-(x.bis||0));
- if(!alts.length||off)return;const vb=document.createElement('button');vb.textContent='Versionen ('+(alts.length+1)+')';
- const show=()=>{const vbox=document.createElement('div');vbox.className='idV';vbox.dataset.for=v.id;
-  for(const a of alts){const q=document.createElement('div');q.className='idVi';q.innerHTML='<span></span><small></small>';q.querySelector('span').textContent=a.t;q.querySelector('small').textContent='bis '+when(a.bis||0);
-   const rb=document.createElement('button');rb.textContent='Zurückholen';rb.onclick=()=>setIdea(v,a.t).then(()=>renderIdeas());q.append(rb);vbox.append(q)}
-  requestAnimationFrame(()=>r.after(vbox))};
- vb.onclick=()=>{if(IDOPEN.has(v.id)){IDOPEN.delete(v.id);const b=r.parentNode&&r.parentNode.querySelector('.idV[data-for="'+v.id+'"]');if(b)b.remove()}else{IDOPEN.add(v.id);show()}};
- r.append(vb);if(IDOPEN.has(v.id))show()}
 function renderIdeas(){const W=document.getElementById('ideas');if(!W)return;const msg=document.getElementById('idMsg');
  const off=!ID||ID.ok===false;document.getElementById('idNew').disabled=off;document.getElementById('idBtn').disabled=off;
  const list=off?IDEEN0.map((t,i)=>({id:'_'+i,t})):Object.entries(ID.all.liste||{}).map(([id,v])=>Object.assign({id},v)).filter(v=>v&&v.t).sort((a,b)=>(a.ord||0)-(b.ord||0));
- if(ID&&ID.ok===false)msg.textContent='Gerade nicht erreichbar, deshalb nur zum Lesen.';else msg.textContent='Antippen zum Ändern. Sobald eine Idee geändert wurde, erscheint daneben „Versionen“. Alle, die die Seite öffnen, sehen die Liste.';
+ if(ID&&ID.ok===false)msg.textContent='Gerade nicht erreichbar, deshalb nur zum Lesen.';else msg.textContent='Antippen zum Ändern. Alle, die die Seite öffnen, sehen die Liste.';
  const act=document.activeElement,focusId=W.contains(act)&&act.dataset?act.dataset.idea:null; // Feld, in dem gerade getippt wird, bleibt erhalten
  W.innerHTML='';if(!list.length){W.innerHTML='<p class="note">Noch keine Ideen.</p>';return}
- for(const v of list){const r=document.createElement('div');r.className='idRow';if(focusId===v.id){r.append(act);addVers(r,v,off);if(act._del)r.append(act._del);W.append(r);continue}
+ for(const v of list){const r=document.createElement('div');r.className='idRow';if(focusId===v.id){r.append(act);if(act._del)r.append(act._del);W.append(r);continue}
   const i=document.createElement('textarea');i.rows=1;i.value=v.t;const fit=()=>{i.style.height='auto';i.style.height=i.scrollHeight+2+'px'};i.addEventListener('input',fit);requestAnimationFrame(fit);i.maxLength=200;i.dataset.idea=v.id;i.readOnly=off;i.enterKeyHint='done';
   const save=()=>{const t=i.value.trim();if(off)return;if(!t){i.value=v.t;return}if(t!==v.t)setIdea(v,t).then(()=>setTimeout(renderIdeas,0)).catch(()=>{i.value=v.t})};
   i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});i.addEventListener('blur',()=>{save();setTimeout(renderIdeas,50)});r.append(i);
-  addVers(r,v,off);
   if(!off){const x=document.createElement('button');x.textContent='Löschen';x.onclick=()=>{if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Sicher?';setTimeout(()=>{x.classList.remove('sure');x.textContent='Löschen'},3000);return}
    fbSend('/webshooter/ideen/liste/'+v.id,'DELETE').then(()=>{ID.apply('liste/'+v.id,null);renderIdeas()}).catch(()=>{})};i._del=x;r.append(x)}
   W.append(r)}}
-function setIdea(v,t){const old={t:v.t,bis:Date.now()};
- return fbSend('/webshooter/ideen/liste/'+v.id+'/alt','POST',old).then(j=>{ID.apply('liste/'+v.id+'/alt/'+j.name,old);return fbSend('/webshooter/ideen/liste/'+v.id+'/t','PUT',t)}).then(()=>{v.t=t;ID.apply('liste/'+v.id+'/t',t)})}
+function setIdea(v,t){return fbSend('/webshooter/ideen/liste/'+v.id+'/t','PUT',t).then(()=>{v.t=t;ID.apply('liste/'+v.id+'/t',t)})}
 function addIdea(){const n=document.getElementById('idNew'),t=n.value.trim();if(!t||!ID||ID.ok===false){n.focus();return}
  const L=Object.values(ID.all.liste||{});const ord=L.reduce((m,v)=>Math.max(m,v&&v.ord||0),0)+1;
  const body={t,ord,zeit:Date.now()};fbSend('/webshooter/ideen/liste','POST',body).then(j=>{n.value='';ID.apply('liste/'+j.name,body);renderIdeas()}).catch(()=>{document.getElementById('idMsg').textContent='Konnte nicht gespeichert werden.'})}
