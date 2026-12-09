@@ -199,7 +199,7 @@ ul{border-radius:14px}
 .calc{background:var(--card)}
 #pick{font-size:15px}
 .sharebtn{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,21,24,.82);color:#f0f0ed;display:grid;place-items:center;cursor:pointer}
-.sharebtn.ctrb{right:72px}.sharebtn[hidden]{display:none}
+.sharebtn.ctrb{right:72px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;max-width:calc(100% - 28px);text-align:center;z-index:5}
 .toast[hidden],.lb[hidden]{display:none}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(8,8,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
@@ -570,7 +570,7 @@ function update(){idle=0;syncBed();if(!items.length)return;
   for(const ms of cmpGroup.children){const u=ms.userData;if(!u.part)continue;const it=items.find(i=>i.part===u.part);
    const ev=it?{eI:it.eI,eG:it.eG}:EX[u.part];const ord=byId[u.part]?byId[u.part].ord:0;
    let v=ev?(mode==='I'?ev.eI:ev.eG).clone():V(0,0,0);if(!it&&u.part==='lasche'&&mode==='I')v.y*=u.s;
-   ms.position.copy(u.base.clone().add(v.multiplyScalar(ease(s1*1.6-ord*0.15)*far)))}}
+   ms.position.copy(u.base.clone().add(v.multiplyScalar(ease(s1*1.6-ord*0.15)*far)));ms.visible=!CMPHIDE.has(u.part)}}
  if(detail&&!tween)frame(detail,false);
 }
 exEl.oninput=()=>{userZoom=false;update()};prEl.oninput=update;
@@ -859,7 +859,17 @@ function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!too
   P.innerHTML=o.length?`<label class="note" for="cmpSel">Durchsichtig blau darüber:</label><select id="cmpSel">${o.map(m=>`<option value="${m.file}">${m.name}</option>`).join('')}</select>
   <p class="cl"><b>Angezeigt:</b> ${chOf(slugCur)}</p><p class="cl" id="clOther"></p>`:'<p class="note">Es gibt noch keine andere Version zum Vergleichen.</p>';
   const s2=document.getElementById('cmpSel');if(s2){s2.value=cmpFile||'';s2.onchange=()=>loadCompare(s2.value);
-   const lab=()=>{const m=MODELS.find(x=>x.file===s2.value);document.getElementById('clOther').innerHTML='<b>Blau:</b> '+chOf(s2.value)+(m&&/ohne/.test(m.file)!==/ohne/.test(slugCur)?' Unterschied zusätzlich: '+(/ohne/.test(m.file)?'Steckstifte statt Schrauben.':'Schrauben statt Steckstifte.'):'')};lab();s2.addEventListener('change',lab)}}}
+   const lab=()=>{const m=MODELS.find(x=>x.file===s2.value);document.getElementById('clOther').innerHTML='<b>Blau:</b> '+chOf(s2.value)+(m&&/ohne/.test(m.file)!==/ohne/.test(slugCur)?' Unterschied zusätzlich: '+(/ohne/.test(m.file)?'Steckstifte statt Schrauben.':'Schrauben statt Steckstifte.'):'')};lab();s2.addEventListener('change',lab)
+   const box=document.createElement('div');box.className='cmpHide';
+   const row=(title,isOn,toggle)=>{const w=document.createElement('div');w.innerHTML='<p class="note">'+title+'</p>';const c=document.createElement('div');c.className='chips';
+    for(const [lbl,ids] of CMPG){const b=document.createElement('button');b.textContent=lbl;b.setAttribute('aria-pressed',isOn(ids));
+     b.onclick=()=>{toggle(ids,!isOn(ids));b.setAttribute('aria-pressed',isOn(ids));update()};c.append(b)}
+    w.append(c);box.append(w)};
+   row('Blau zeigen (andere Version):',ids=>!ids.some(id=>CMPHIDE.has(id)),(ids,on)=>ids.forEach(id=>on?CMPHIDE.delete(id):CMPHIDE.add(id)));
+   row('Aktuelle Version zeigen:',ids=>!ids.some(id=>hidden.has(id)),(ids,on)=>{ids.forEach(id=>on?hidden.delete(id):hidden.add(id));buildList()});
+   P.append(box)}}}
+const CMPG=[['Oberschale',['halter']],['Unterschale',['unter','pin']],['Haube',['haube']],['Schieber',['schieber','lasche','phint','shint']],['Abzug',['abzug','pachse','pvorn','sachse','svorn']],['Flasche',['flasche','kopf']]];
+const CMPHIDE=new Set();
 function placeCut(){const s3=sphereOf(items.filter(i=>i.m.visible));if(!s3)return;
  const nC=cutAxis==='laengs'?V(0,1,0):cutAxis==='quer'?V(-1,0,0):V(0,0,-1);let n=V(nC.x,nC.z,-nC.y);if(cutFlip)n.negate();
  const c=n.dot(s3.center)+(cutPos/50-1)*s3.radius*(cutFlip?-1:1);cutPlane.set(n,-c)}
