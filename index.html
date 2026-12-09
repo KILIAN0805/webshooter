@@ -65,6 +65,7 @@ li.off .nm{color:var(--mut);text-decoration:line-through}
 .info p{margin:0 0 6px;font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:40px;padding:0 14px;font:600 14px Archivo,sans-serif;cursor:pointer}
+label.btn{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%}
 .btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 .note{font-size:13px;color:var(--mut)}
 .btn:disabled{opacity:.45;cursor:default}
@@ -319,7 +320,7 @@ ul{border-radius:14px}
     </div></details>
     <details class="sec" data-k="eigene"><summary>Eigene Datei öffnen</summary><div class="body">
       <div class="row">
-        <label class="btn" for="file" style="display:inline-flex;align-items:center">Datei öffnen</label>
+        <label class="btn" for="file" style="display:inline-flex;align-items:center;width:auto">Datei öffnen</label>
         <input id="file" type="file" multiple accept=".json,.stl,.obj,.glb,.gltf">
         <button class="btn" id="flip" hidden>Um 90° kippen</button>
       </div>
