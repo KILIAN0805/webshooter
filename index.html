@@ -235,6 +235,12 @@ ul{border-radius:14px}
 @media(max-width:560px){.head p,#srcNote{display:none}.head h1{font-size:22px}aside{gap:8px;padding-top:12px}
 .wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);height:clamp(640px,100dvh,940px)}aside{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+#loupe{position:absolute;width:140px;height:140px;border:3px solid #fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.55);pointer-events:none;z-index:6}
+#loupe i,#loupe b{position:absolute;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.85)}
+#loupe i{left:50%;top:22%;bottom:22%;width:2px;margin-left:-1px}
+#loupe b{top:50%;left:22%;right:22%;height:2px;margin-top:-1px}
+#loupe.miss i,#loupe.miss b{background:#888}
+#stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -246,6 +252,7 @@ ul{border-radius:14px}
     <button class="dlbtn" id="detDl" hidden>Herunterladen</button>
     <div class="fotoOv" id="fotoOv" hidden><img id="fotoImg" alt=""></div>
     <div class="measOut" id="measOut" hidden></div>
+    <div id="loupe" hidden><i></i><b></b></div>
     <button class="sharebtn ctrb" id="centerBtn" hidden aria-label="Ansicht wieder zentrieren" title="Wieder zentrieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <div class="toast" id="toast" hidden></div>
@@ -629,9 +636,29 @@ function select(id){sel=id;document.querySelectorAll('#list li').forEach(li=>li.
  const more=fold('beschr','Beschreibung');for(const t of p.txt)more.append(el('p',null,t));update()}
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+// Lupe beim Messen: gedrückt halten, ziehen, loslassen
+let lp=null,lpTimer=0,lpSkip=false;const LPS=140,LPZ=3;
+function lpHit(x,y){const r=renderer.domElement.getBoundingClientRect();mv.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
+ ray.setFromCamera(mv,cam);const h=ray.intersectObjects(items.filter(i=>i.m.visible).map(i=>i.m));return h.length?h[0].point.clone():null}
+function lpMove(x,y){const r=renderer.domElement.getBoundingClientRect();lp.x=x-r.left;lp.y=y-r.top;lp.pt=lpHit(x,y);
+ const L=document.getElementById('loupe');let lx=lp.x-LPS/2,ly=lp.y-LPS-70;if(ly<6)ly=lp.y+70;lx=Math.max(6,Math.min(r.width-LPS-6,lx));
+ lp.lx=lx;lp.ly=ly;L.style.left=lx+'px';L.style.top=ly+'px';L.classList.toggle('miss',!lp.pt);L.hidden=false;idle=0;
+ const o=document.getElementById('measOut');if(lp.pt&&mpts.length&&mpts.length<(mMode==='winkel'?3:2)){
+  if(mMode==='winkel'){if(mpts.length===2){const a=mpts[0].clone().sub(mpts[1]).normalize(),b=lp.pt.clone().sub(mpts[1]).normalize();
+   o.textContent='Winkel: '+THREE.MathUtils.radToDeg(Math.acos(Math.max(-1,Math.min(1,a.dot(b))))).toFixed(1).replace('.',',')+' °'}}
+  else o.textContent='Abstand: '+mpts[0].distanceTo(lp.pt).toFixed(1).replace('.',',')+' mm'}}
+function lpEnd(place){clearTimeout(lpTimer);lpTimer=0;if(!lp)return;const pt=lp.pt;lp=null;document.getElementById('loupe').hidden=true;ctr.enabled=true;lpSkip=true;
+ if(place&&pt)mAdd(pt);else measOutText();idle=0}
+renderer.domElement.addEventListener('pointerdown',e=>{if(tool!=='mess')return;clearTimeout(lpTimer);if(ptrs.size>=1){lpEnd(false);return}
+ const x0=e.clientX,y0=e.clientY;lpTimer=setTimeout(()=>{lpTimer=0;if(ptrs.size!==1)return;lp={};ctr.enabled=false;lpMove(x0,y0)},350);
+ renderer.domElement._lp0=[x0,y0]});
+addEventListener('pointermove',e=>{if(lp){lpMove(e.clientX,e.clientY);return}
+ if(lpTimer){const p0=renderer.domElement._lp0;if(Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>8){clearTimeout(lpTimer);lpTimer=0}}});
+addEventListener('pointerup',()=>{if(lp)lpEnd(true);else{clearTimeout(lpTimer);lpTimer=0}});
+addEventListener('pointercancel',()=>lpEnd(false));
 let lastTap={t:0,x:0,y:0};
 renderer.domElement.addEventListener('pointerup',e=>{
- if(tool==='mess'){if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8)measureTap(e);down=null;return}
+ if(tool==='mess'){if(lpSkip){lpSkip=false;down=null;return}if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8)measureTap(e);down=null;return}
  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<=8){const now=performance.now();
   if(now-lastTap.t<500&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){lastTap.t=0;const id=pick(e);if(id){openDetail(id);down=null;return}}
   lastTap={t:now,x:e.clientX,y:e.clientY}}if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
@@ -864,7 +891,7 @@ function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!too
  if(tool==='mess'){P.innerHTML=`<div class="seg two" id="mMode"><button data-m="abstand">Abstand</button><button data-m="winkel">Winkel</button></div>
   <p class="note" id="mHint"></p><button class="btn" id="mReset">Neu messen</button>`;
   const sync=()=>{P.querySelectorAll('#mMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mMode));
-   document.getElementById('mHint').textContent=mMode==='winkel'?'Drei Punkte antippen: Anfang, Ecke, Ende. Der Winkel an der Ecke steht im Bild.':'Zwei Punkte antippen. Der Abstand steht im Bild. Ein weiterer Tipp startet neu.'};
+   document.getElementById('mHint').textContent=mMode==='winkel'?'Drei Punkte antippen: Anfang, Ecke, Ende. Der Winkel an der Ecke steht im Bild. Genauer: Finger gedrückt halten, bis die Lupe kommt, hinziehen, loslassen.':'Zwei Punkte antippen. Der Abstand steht im Bild. Ein weiterer Tipp startet neu. Genauer: Finger gedrückt halten, bis die Lupe kommt, hinziehen, loslassen.'};
   P.querySelectorAll('#mMode button').forEach(b=>b.onclick=()=>{mMode=b.dataset.m;clearMeasure();measOutText();sync()});sync();
   document.getElementById('mReset').onclick=()=>{clearMeasure();measOutText()}}
  if(tool==='kraft'){renderKraft(P)}
@@ -1228,7 +1255,11 @@ function loop(){requestAnimationFrame(loop);
   exEl.value=Math.round(ex*100);prEl.value=Math.round(Math.max(0,pr)*100);update()}
  if(step!==null){if(stepT<1){stepT=Math.min(1,stepT+1/55);update()}else if(curSteps()[step].press){stepPress=(Math.sin(performance.now()/450)+1)/2;update()}}
  if(tool==='schnitt')placeCut();
- if(items.length)sprayStep(1/60);autoFit();ctr.update();renderer.render(scene,cam)}
+ if(items.length)sprayStep(1/60);autoFit();ctr.update();renderer.render(scene,cam);
+ if(lp&&lp.lx!=null){const W=stage.clientWidth,H=stage.clientHeight,w=LPS/LPZ;
+  cam.setViewOffset(W,H,lp.x-w/2,lp.y-w/2,w,w);renderer.setScissorTest(true);
+  renderer.setViewport(lp.lx,H-lp.ly-LPS,LPS,LPS);renderer.setScissor(lp.lx,H-lp.ly-LPS,LPS,LPS);renderer.clear();
+  renderer.render(scene,cam);cam.clearViewOffset();renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}}
 for(const ev of ['pointerdown','pointermove','wheel','keydown','input','click','touchstart'])addEventListener(ev,()=>{idle=0},{passive:true,capture:true});
 ctr.addEventListener('change',()=>{idle=0});new ResizeObserver(()=>{idle=0}).observe(stage);
 startTests();resize();loop();
