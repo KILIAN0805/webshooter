@@ -247,6 +247,7 @@ ul{border-radius:14px}
 #askBox h3{margin:0 0 6px;font:700 18px Archivo,sans-serif}#askBox p{margin:0 0 16px;color:var(--mut);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .askRow{display:flex;gap:10px}.askRow .btn{flex:1;min-height:48px}.askDel{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 #dlZip.off{opacity:.45;pointer-events:none}#dlZip.busy{opacity:.6}
+.seg.four{grid-template-columns:repeat(4,1fr);margin-bottom:8px}label.sub{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -350,7 +351,9 @@ ul{border-radius:14px}
       <div class="ctl"><label for="eur">Filamentpreis</label><div class="numrow"><input id="eur" type="number" inputmode="decimal" min="5" max="80" step="1" value="22"><span>€ pro kg</span></div></div>
     </div></details>
     <details class="sec dl" data-k="downloads" id="dl" open hidden><summary>Downloads</summary><div class="body">
-      <a class="btn big" id="dlZip" download>Alle Dateien als ZIP</a>
+      <label class="sub">Dateiart fürs ZIP</label>
+      <div class="seg four" id="dlFmt"><button data-f="3mf">3MF</button><button data-f="stl">STL</button><button data-f="step">STEP</button><button data-f="obj">OBJ</button></div>
+      <a class="btn big" id="dlZip" download>ZIP</a>
       <a class="btn" id="dlAsm" download>Zusammenbau (STEP)</a>
       <a class="btn" id="dlAnl" download hidden>Druckanleitung für Bambu Studio</a>
       <ul id="dlList"></ul>
@@ -552,12 +555,15 @@ function showDownloads(file){const box=document.getElementById('dl');box.hidden=
   const a=document.getElementById('dlAsm');a.href=u(M.zusammenbau);a.setAttribute('download',slug+'_Zusammenbau.step');a.textContent='Zusammenbau (STEP, '+mb(M.zusammenbau_groesse||0)+')';
   DLM={M,u,slug};renderDlList();
   document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false;syncDetDl();if(sel)select(sel)}).catch(()=>{})}
+let DLFMT_=null;const dlFmt=()=>DLFMT_||(DLFMT_=LS.get('ws-dlfmt','3mf'));
+function syncFmt(){document.querySelectorAll('#dlFmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===dlFmt()))}
+document.querySelectorAll('#dlFmt button').forEach(b=>b.onclick=()=>{DLFMT_=b.dataset.f;LS.set('ws-dlfmt',DLFMT_);renderDlList()});
 function dlOn(t){const pid=KEY2PART[(t.key||'').slice(0,2)];return !pid||!calcSel||calcSel.has(pid)}
 function renderDlList(){if(!DLM)return;const {M,u}=DLM;const ul=document.getElementById('dlList');ul.innerHTML='';
  const on=M.teile.filter(dlOn),all=on.length===M.teile.length;
- const z=document.getElementById('dlZip');z.dataset.sub=all?'':'1';
- if(all){z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')'}
- else{const g=on.reduce((a,t)=>a+Object.values(t.groesse||{}).reduce((x,y)=>x+y,0),0);z.removeAttribute('href');z.textContent=on.length?'Ausgewählte Teile als ZIP ('+on.length+(on.length===1?' Teil':' Teile')+')':'Keine Teile ausgewählt'}
+ const z=document.getElementById('dlZip');z.dataset.sub='1';z.removeAttribute('href');
+ z.textContent=on.length?(all?'Alle Teile':'Ausgewählte Teile ('+on.length+')')+' als ZIP, nur '+dlFmt().toUpperCase():'Keine Teile ausgewählt';
+ syncFmt();
  z.classList.toggle('off',!on.length);
  if(!on.length){ul.innerHTML='<li class="note" style="list-style:none">Im Drucken-Reiter ist nichts ausgewählt.</li>';return}
  for(const t of on){const li=document.createElement('li');const tn=document.createElement('button');tn.className='tn';
@@ -587,9 +593,9 @@ function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
  return new Blob([...parts,...cd,e],{type:'application/zip'})}
 document.getElementById('dlZip').addEventListener('click',async e=>{const z=e.currentTarget;if(!z.dataset.sub||!DLM)return;e.preventDefault();if(z.classList.contains('busy')||z.classList.contains('off'))return;
  const {M,u,slug}=DLM;const on=M.teile.filter(dlOn);if(!on.length)return;const txt=z.textContent;z.classList.add('busy');z.textContent='ZIP wird gebaut …';
- try{const names=[];for(const t of on)names.push(...Object.values(t.dateien||{}));if(M.anleitung)names.push(M.anleitung);
+ try{const names=[];for(const t of on){const f=(t.dateien||{})[dlFmt()];if(f)names.push(f)}if(M.anleitung)names.push(M.anleitung);
   const files=[];for(const n of names){const r=await fetch(u(n));if(!r.ok)throw 0;let data=new Uint8Array(await r.arrayBuffer());if(n===M.anleitung)data=new TextEncoder().encode(anlFilter(new TextDecoder().decode(data)));files.push({name:n,data})}
-  const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download=slug+'_Auswahl.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);z.textContent=txt}
+  const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download=slug+'_'+dlFmt().toUpperCase()+'.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);z.textContent=txt}
  catch(x){z.textContent='Ging nicht, bitte nochmal tippen'}z.classList.remove('busy')});
 function openModel(m){slugCur=m.file.split('/').pop().replace(/\.[^.]+$/,'');const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
  const ld=document.getElementById('loading');
