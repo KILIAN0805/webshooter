@@ -234,8 +234,8 @@ def pack(path):
     meshes = {"halter": P["1_Oberschale_Halterung"], "unter": P["6_Unterschale"], "haube": P["5_Haube"],
               "schieber": P["2_Schieber_mit_Armen"], "abzug": P["3_Abzug"].translate((-w.PIV_X, 0, -w.PIV_Z)),
               "fl_body": body_only(), "fl_head": head_only(), "pin": pin, "stift8": ST_A, "stift5": ST_V}
-    out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "stifte", "teile": TEILE, "steps": STEPS, "abwahl": ["haube"]}
-    out["k"] = dict(PIV_X=w.PIV_X, PIV_Z=w.PIV_Z, LINK_Z=w.LINK_Z, ARM_S=w.ARM_S, X_PIN=w.X_BOT - w.PUSH_T / 2,
+    out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "stifte", "teile": TEILE, "steps": STEPS, "abwahl": ["haube"], "ar": f"ar/{SLUG}.usdz"}
+    out["k"] = dict(PAD_X=w.PAD_X, PIV_X=w.PIV_X, PIV_Z=w.PIV_Z, LINK_Z=w.LINK_Z, ARM_S=w.ARM_S, X_PIN=w.X_BOT - w.PUSH_T / 2,
                     LK0=w.LK0, LK1=w.LK1, CH1=w.CH1, STROKE=w.STROKE, LEER=w.LEER, HW=w.HW, AZ=w.AZ,
                     hinge=[a.toTuple(), b.toTuple()], pin_len=round(d.Length + 6))
     dr = {}

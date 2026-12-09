@@ -50,6 +50,13 @@ und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.
 - Toleranz-Testteil zuerst drucken
 - Haube optional, die Flasche rastet im Bett ein
 
+## Neu auf der Website (9.12.2026)
+- AR (Apple Quick Look): Webshooter in Originalgröße auf dem Tisch, mit Abdrück-Animation (Dateien in `ar/`, erzeugt mit `quellcode/make_ar.py`)
+- Kraft-Rechner: Pumpenkraft von der Küchenwaage -> Kraft am Finger und Fingerweg
+- Messen: Abstand oder Winkel (3 Punkte)
+- Foto vom echten Druck halb durchsichtig über das Modell legen
+- Offline nutzbar (Service Worker), lässt sich als App auf den Home-Bildschirm legen
+
 ## Ideen für später (noch nicht eingebaut)
 Kommen erst nach dem MK3-Test rein, Kilian sagt Bescheid.
 - Sicherung gegen versehentliches Auslösen (Schieber blockiert die Zunge)

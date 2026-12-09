@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#18191d"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Webshooter Explosionsansicht</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
@@ -199,7 +200,12 @@ ul{border-radius:14px}
 .calc{background:var(--card)}
 #pick{font-size:15px}
 .sharebtn{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,21,24,.82);color:#f0f0ed;display:grid;place-items:center;cursor:pointer}
-.sharebtn.ctrb{right:72px}.ideas{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
+.sharebtn.ctrb{right:72px}
+.fotoOv{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}.fotoOv[hidden]{display:none}
+.fotoOv img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;transform-origin:center}
+.kraft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kraft div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.kraft b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.kraft span{font-size:12px;color:var(--mut)}
+.arbtn{display:inline-block;line-height:0;border-radius:12px;overflow:hidden}.arbtn img{height:48px;width:auto;display:block}.ideas{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;max-width:calc(100% - 28px);text-align:center;z-index:5}
 .toast[hidden],.lb[hidden]{display:none}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(8,8,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
@@ -238,6 +244,7 @@ ul{border-radius:14px}
     <button class="back" id="back" hidden>Zurück zur Gesamtansicht</button>
     <div class="drop" id="drop">Datei hier ablegen</div>
     <button class="dlbtn" id="detDl" hidden>Herunterladen</button>
+    <div class="fotoOv" id="fotoOv" hidden><img id="fotoImg" alt=""></div>
     <div class="measOut" id="measOut" hidden></div>
     <button class="sharebtn ctrb" id="centerBtn" hidden aria-label="Ansicht wieder zentrieren" title="Wieder zentrieren"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
@@ -261,6 +268,7 @@ ul{border-radius:14px}
         <button data-v="iso">Schräg</button><button data-v="side">Seite</button>
         <button data-v="front">Vorne</button><button data-v="top">Oben</button><button data-v="bottom">Unten</button>
       </div>
+      <div id="arBox" hidden><a id="arLink" rel="ar" class="arbtn"><img src="ar/knopf.png" alt="In echt ansehen (AR, Originalgröße)"></a><p class="note" id="arNote"></p></div>
       <div class="ctl"><label for="ex">Explosion <span id="exv">0 %</span></label><input id="ex" type="range" min="0" max="250" value="0"></div>
       <div class="ctl" id="pressCtl">
         <div class="lbl"><label for="pr">Abzug drücken <span id="prv">0 mm</span></label><button class="mini" id="sprayBtn" aria-pressed="true">Spray an</button></div>
@@ -282,6 +290,8 @@ ul{border-radius:14px}
         <button data-tool="mess" aria-pressed="false">Messen</button>
         <button data-tool="arm" aria-pressed="false">Arm und Hand</button>
         <button data-tool="vergleich" aria-pressed="false">Vergleichen</button>
+        <button data-tool="kraft" aria-pressed="false">Kraft</button>
+        <button data-tool="foto" aria-pressed="false">Foto darüber</button>
       </div>
       <div id="toolPanel" class="toolPanel" hidden></div>
     </div></details>
@@ -416,7 +426,7 @@ let abz, sch;
 function clearAll(){for(const it of items)it.g.parent.remove(it.g);items.length=0;hidden.clear();detail=null;sel=null;
  document.getElementById('back').hidden=true;imp.rotation.set(0,0,0);for(let i=0;i<NP;i++)sp.l[i]=0}
 let PKGSTEPS=null,PKGOFF=[];
-function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.map(p=>T[p.id]?Object.assign({},p,T[p.id]):p);PKGSTEPS=D.steps||null;PKGOFF=D.abwahl||[];
+function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.map(p=>T[p.id]?Object.assign({},p,T[p.id]):p);PKGSTEPS=D.steps||null;PKGOFF=D.abwahl||[];setAR(D.ar||null);
  PARTS=BASEV.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
  K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);buildBed(D.bett||null,G);
  add('halter',G.halter,null,{});
@@ -839,7 +849,7 @@ function applyTools(){for(const it of items){const want=tool==='schnitt';const h
   if(want!==has){it.m.material.clippingPlanes=want?[cutPlane]:null;it.m.material.needsUpdate=true}}
  if(tool==='arm')showArm();else if(armGroup)armGroup.visible=false;
  if(cmpGroup)cmpGroup.visible=tool==='vergleich';
- document.getElementById('measOut').hidden=tool!=='mess';if(tool==='mess')measOutText();update()}
+ document.getElementById('measOut').hidden=tool!=='mess';if(tool==='mess')measOutText();applyFoto();update()}
 const CH={mk1:'MK1: erstes Modell. Zunge bis zur Handflächenmitte (5,5 cm), Haube zum Abziehen, Schale rund um den Arm, Düse 8 mm.',
  mk2:'MK2: längere, einteilige Zunge (Druckpunkt 7 statt 5,5 cm vor dem Handgelenk, etwa ein Viertel weniger Kraft, 19 mm Fingerweg) und eine Düsenblende vorne an der Haube.',
  mk3:'MK3: echte Flaschenmaße (Flasche 1 cm länger, Platte 2 mm statt 1 mm), 4 mm Hub statt 7, Schieber mit runder Druckscheibe und Armen in einem Teil, Ecken verstärkt, Arme 6 mm niedriger, Drehpunkt dicker und höher, Wangen als Rippen auf der Zunge, Zunge 8 mm kürzer und 11 mm weiter vom Arm als bei MK2, Armröhre endet 4 cm vor dem Handgelenk, Haube ohne Überstand hinten, Stiftlöcher mit mehr Spiel, Plattenschlitz und Löcher ohne Support druckbar.'};
@@ -851,8 +861,14 @@ function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!too
   const sync=()=>{P.querySelectorAll('#cutAx button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===cutAxis));document.getElementById('cutV').textContent=cutPos+' %'};
   P.querySelectorAll('#cutAx button').forEach(b=>b.onclick=()=>{cutAxis=b.dataset.a;sync()});
   document.getElementById('cutPos').oninput=e=>{cutPos=+e.target.value;sync()};document.getElementById('cutFlip').onclick=()=>{cutFlip=!cutFlip};sync()}
- if(tool==='mess'){P.innerHTML=`<p class="note">Tippe zwei Punkte auf dem Modell an. Der Abstand steht unten im Bild. Ein dritter Tipp startet neu.</p><button class="btn" id="mReset">Neu messen</button>`;
+ if(tool==='mess'){P.innerHTML=`<div class="seg two" id="mMode"><button data-m="abstand">Abstand</button><button data-m="winkel">Winkel</button></div>
+  <p class="note" id="mHint"></p><button class="btn" id="mReset">Neu messen</button>`;
+  const sync=()=>{P.querySelectorAll('#mMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mMode));
+   document.getElementById('mHint').textContent=mMode==='winkel'?'Drei Punkte antippen: Anfang, Ecke, Ende. Der Winkel an der Ecke steht im Bild.':'Zwei Punkte antippen. Der Abstand steht im Bild. Ein weiterer Tipp startet neu.'};
+  P.querySelectorAll('#mMode button').forEach(b=>b.onclick=()=>{mMode=b.dataset.m;clearMeasure();measOutText();sync()});sync();
   document.getElementById('mReset').onclick=()=>{clearMeasure();measOutText()}}
+ if(tool==='kraft'){renderKraft(P)}
+ if(tool==='foto'){renderFoto(P)}
  if(tool==='arm'){P.innerHTML=`<div class="seg two" id="armP"><button data-p="straight">Hand gerade</button><button data-p="bent">Angewinkelt</button></div>
   <p class="note">Durchschnittlicher Arm und Hand (16 und 21 cm Umfang). Angewinkelt ist die Haltung zum Schießen.</p>`;
   const sync=()=>P.querySelectorAll('#armP button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===armPose));
@@ -884,17 +900,58 @@ function mMark(label,pill){const cv=document.createElement('canvas'),x=cv.getCon
  if(!pill){x.fillStyle='#f0702a'}x.fill();x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(String(label),W/2,H/2+3);
  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,sizeAttenuation:false}));
  const k=pill?0.05:0.04;sp.scale.set(k*W/H,k,1);if(pill)sp.center.set(0.5,-0.6);sp.renderOrder=12;return sp}
+let mMode='abstand';
 function clearMeasure(){mpts=[];while(mGroup.children.length)mGroup.remove(mGroup.children[0])}
-function measOutText(){document.getElementById('measOut').textContent=!mpts.length?'Messen: ersten Punkt antippen':mpts.length===1?'Jetzt den zweiten Punkt antippen':'Abstand: '+mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm'}
+function mAngle(){const a=mpts[0].clone().sub(mpts[1]).normalize(),b=mpts[2].clone().sub(mpts[1]).normalize();return THREE.MathUtils.radToDeg(Math.acos(Math.max(-1,Math.min(1,a.dot(b)))))}
+function measOutText(){const o=document.getElementById('measOut');
+ if(mMode==='winkel'){o.textContent=!mpts.length?'Winkel: ersten Punkt antippen':mpts.length===1?'Jetzt den Scheitelpunkt antippen (die Ecke)':mpts.length===2?'Jetzt den dritten Punkt antippen':'Winkel: '+mAngle().toFixed(1).replace('.',',')+' °';return}
+ o.textContent=!mpts.length?'Messen: ersten Punkt antippen':mpts.length===1?'Jetzt den zweiten Punkt antippen':'Abstand: '+mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm'}
 function measureTap(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
  ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(items.filter(i=>i.m.visible).map(i=>i.m));if(!hits.length)return;
  mAdd(hits[0].point.clone())}
-function mAdd(pt){if(mpts.length>=2)clearMeasure();mpts.push(pt);idle=0;
+function mLine(a,b){const lg=new THREE.BufferGeometry().setFromPoints([a,b]);
+ const ln=new THREE.Line(lg,new THREE.LineDashedMaterial({color:0xffffff,dashSize:2,gapSize:1.2,depthTest:false,transparent:true}));ln.computeLineDistances();ln.renderOrder=11;mGroup.add(ln)}
+function mAdd(pt){const lim=mMode==='winkel'?3:2;if(mpts.length>=lim)clearMeasure();mpts.push(pt);idle=0;
  const dot=mMark(mpts.length);dot.position.copy(mpts[mpts.length-1]);mGroup.add(dot);
+ if(mMode==='winkel'){if(mpts.length>=2)mLine(mpts[mpts.length-2],mpts[mpts.length-1]);
+  if(mpts.length===3){const lab=mMark(mAngle().toFixed(1).replace('.',',')+' °',true);lab.position.copy(mpts[1]);mGroup.add(lab)}
+  measOutText();return}
  if(mpts.length===2){const lg=new THREE.BufferGeometry().setFromPoints(mpts);
   const ln=new THREE.Line(lg,new THREE.LineDashedMaterial({color:0xffffff,dashSize:2,gapSize:1.2,depthTest:false,transparent:true}));ln.computeLineDistances();ln.renderOrder=11;mGroup.add(ln);
   const mid=mMark(mpts[0].distanceTo(mpts[1]).toFixed(1).replace('.',',')+' mm',true);mid.position.copy(mpts[0].clone().add(mpts[1]).multiplyScalar(0.5));mGroup.add(mid)}
  measOutText()}
+// ---- Kraft-Rechner
+let pumpG=LS.get('ws-pumpe',null);
+function renderKraft(P){if(!K||!K.PAD_X){P.innerHTML='<p class="note">Für dieses Modell fehlen die Hebelmaße.</p>';return}
+ const L=K.PAD_X-K.PIV_X,u=L/K.ARM_S,weg=K.STROKE*u;
+ P.innerHTML=`<p class="note">So misst du die Pumpe: Flasche auf die Küchenwaage stellen, Waage auf 0, dann mit dem Finger von oben auf den Sprühkopf drücken, bis es sprüht. Den höchsten Wert eintragen.</p>
+  <div class="ctl"><label for="pumpIn">Pumpe braucht</label><div class="numrow"><input id="pumpIn" type="number" inputmode="numeric" min="0" max="20000" placeholder="z. B. 3000" value="${pumpG??''}"><span>g</span></div></div>
+  <div class="kraft" id="kraftOut"></div><p class="note" id="kraftNote"></p>`;
+ const out=()=>{const g=pumpG,F=g==null?null:g/u*1.15;
+  document.getElementById('kraftOut').innerHTML=`<div><b>${F==null?'–':Math.round(F)+' g'}</b><span>am Finger${F==null?'':' (≈ '+(F*0.00981).toFixed(1).replace('.',',')+' N)'}</span></div><div><b>${weg.toFixed(1).replace('.',',')} mm</b><span>Fingerweg</span></div><div><b>${u.toFixed(2).replace('.',',')}×</b><span>Übersetzung</span></div>`;
+  document.getElementById('kraftNote').textContent='Der Abzug teilt die Pumpenkraft durch '+u.toFixed(2).replace('.',',')+' (Hebel '+Math.round(L)+' mm zum Druckpunkt, '+K.ARM_S.toFixed(1).replace('.',',')+' mm zum Schieber). 15 % sind für Reibung aufgeschlagen. Der Fingerweg gilt für den vollen Pumpenhub von '+String(K.STROKE).replace('.',',')+' mm.'};
+ document.getElementById('pumpIn').oninput=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));pumpG=isFinite(v)&&v>0?v:null;LS.set('ws-pumpe',pumpG);out()};out()}
+// ---- Foto ueber das Modell
+const FOTO={src:null,op:50,sc:100,x:0,y:0};
+function applyFoto(){const ov=document.getElementById('fotoOv'),im=document.getElementById('fotoImg');ov.hidden=!(tool==='foto'&&FOTO.src);if(!FOTO.src)return;
+ im.src=FOTO.src;im.style.opacity=FOTO.op/100;im.style.transform=`translate(calc(-50% + ${FOTO.x}%),calc(-50% + ${FOTO.y}%)) scale(${FOTO.sc/100})`}
+function renderFoto(P){P.innerHTML=`<p class="note">Foto vom echten Druck laden und halb durchsichtig über das Modell legen. Das Modell dreht und zoomt sich weiter wie gewohnt, so bringst du beides zur Deckung.</p>
+  <label class="btn" for="fotoIn">Foto wählen</label><input id="fotoIn" type="file" accept="image/*" hidden>
+  <div id="fotoCtl"${FOTO.src?'':' hidden'}>
+   <div class="ctl"><label for="fOp">Durchsichtig <span id="fOpV"></span></label><input id="fOp" type="range" min="10" max="90" value="${FOTO.op}"></div>
+   <div class="ctl"><label for="fSc">Größe <span id="fScV"></span></label><input id="fSc" type="range" min="30" max="300" value="${FOTO.sc}"></div>
+   <div class="ctl"><label for="fX">Links / rechts</label><input id="fX" type="range" min="-60" max="60" value="${FOTO.x}"></div>
+   <div class="ctl"><label for="fY">Hoch / runter</label><input id="fY" type="range" min="-60" max="60" value="${FOTO.y}"></div>
+   <button class="btn" id="fDel">Foto entfernen</button></div>`;
+ const sync=()=>{document.getElementById('fOpV').textContent=FOTO.op+' %';document.getElementById('fScV').textContent=FOTO.sc+' %';applyFoto()};
+ document.getElementById('fotoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{FOTO.src=r.result;renderFoto(P);applyFoto()};r.readAsDataURL(f)};
+ if(FOTO.src){for(const [id,k] of [['fOp','op'],['fSc','sc'],['fX','x'],['fY','y']])document.getElementById(id).oninput=e=>{FOTO[k]=+e.target.value;sync()};
+  document.getElementById('fDel').onclick=()=>{FOTO.src=null;renderFoto(P);applyFoto()};sync()}}
+// ---- AR (Apple Quick Look, Originalgroesse)
+function setAR(path){const box=document.getElementById('arBox');if(!box)return;box.hidden=!path;if(!path)return;
+ const a=document.getElementById('arLink');a.href=path+'#allowsContentScaling=0';
+ const ok=(()=>{try{return document.createElement('a').relList.supports('ar')}catch(e){return false}})();
+ document.getElementById('arNote').textContent=ok?'Stellt den Webshooter in Originalgröße auf den Tisch, mit Abdrück-Animation. Leg deinen Unterarm daneben zum Vergleichen.':'AR geht nur auf iPhone oder iPad in Safari. Auf diesem Gerät wird die Datei nur heruntergeladen.'}
 // Arm und Hand
 function capsule(a,b,r,mt){const d=b.clone().sub(a),L=d.length(),g=new THREE.Group();
  const cy=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,20,1,true),mt);cy.position.copy(a.clone().add(b).multiplyScalar(0.5));
@@ -1175,6 +1232,8 @@ function loop(){requestAnimationFrame(loop);
 for(const ev of ['pointerdown','pointermove','wheel','keydown','input','click','touchstart'])addEventListener(ev,()=>{idle=0},{passive:true,capture:true});
 ctr.addEventListener('change',()=>{idle=0});new ResizeObserver(()=>{idle=0}).observe(stage);
 startTests();resize();loop();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('offline',()=>toast('Offline: Modelle gehen weiter, Notizen und Abhaken erst wieder mit Internet.'));
 }
 </script>
 </body>
