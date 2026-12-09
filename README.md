@@ -49,3 +49,13 @@ und eine Düsenblende vorne an der Haube. Wieder mit und ohne Schrauben.
 - Stiftlöcher: 3,25 mm (fest) und 3,5 mm (drehend), Plattenschlitz 2,4 mm, alles ohne Support druckbar
 - Toleranz-Testteil zuerst drucken
 - Haube optional, die Flasche rastet im Bett ein
+
+## Ideen für später (noch nicht eingebaut)
+Kommen erst nach dem MK3-Test rein, Kilian sagt Bescheid.
+- Sicherung gegen versehentliches Auslösen (Schieber blockiert die Zunge)
+- Schlitze für ein Klettband (gegen Wackeln, passt für verschiedene Arme)
+- Sichtfenster für den Füllstand der Flasche
+- Clip für eine Ersatzflasche
+- Visier oder Halterung für einen Laserpointer
+- Sound und Licht beim Schießen (Schalter unter der Zunge + Mikrocontroller)
+- Ausklappbare Zunge (seitlich schwenkend, Scharnier vor den Rippen) – irgendwann viel später

@@ -199,7 +199,7 @@ ul{border-radius:14px}
 .calc{background:var(--card)}
 #pick{font-size:15px}
 .sharebtn{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,21,24,.82);color:#f0f0ed;display:grid;place-items:center;cursor:pointer}
-.sharebtn.ctrb{right:72px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
+.sharebtn.ctrb{right:72px}.ideas{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}.cmpHide{display:flex;flex-direction:column;gap:6px;margin-top:6px}.cmpHide .chips{flex-wrap:wrap}.sharebtn[hidden]{display:none}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,21,24,.92);color:#fff;border-radius:12px;padding:10px 14px;font:600 14px Archivo,sans-serif;max-width:calc(100% - 28px);text-align:center;z-index:5}
 .toast[hidden],.lb[hidden]{display:none}
 .lb{position:fixed;inset:0;z-index:30;background:rgba(8,8,10,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
@@ -337,6 +337,8 @@ ul{border-radius:14px}
 
     <div class="tab" data-tab="aufbau" hidden>
       <details class="sec" data-k="anleitung" open><summary>Anleitung</summary><div class="body"><div class="stepcard" id="stepCard"></div></div></details>
+      <details class="sec" data-k="ideen"><summary>Ideen für später</summary><div class="body"><p class="note">Noch nicht eingebaut. Kommt erst nach dem Test von MK3.</p>
+        <ul class="ideas"><li>Sicherung gegen versehentliches Auslösen</li><li>Schlitze für ein Klettband</li><li>Sichtfenster für den Füllstand</li><li>Clip für eine Ersatzflasche</li><li>Visier oder Laserpointer</li><li>Sound und Licht beim Schießen</li><li>Ausklappbare Zunge (viel später)</li></ul></div></details>
       <details class="sec" data-k="tests" open><summary>Testprotokoll <span class="nbc" id="tsCount"></span></summary><div class="body" id="testBox"></div></details>
     </div>
   </aside>
