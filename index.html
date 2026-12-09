@@ -241,6 +241,10 @@ ul{border-radius:14px}
 #loupe b{top:50%;left:22%;right:22%;height:2px;margin-top:-1px}
 #loupe.miss i,#loupe.miss b{background:#888}
 #stage canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#askBg{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}#askBg[hidden]{display:none}
+#askBox{width:min(360px,100%);background:var(--card);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#askBox h3{margin:0 0 6px;font:700 18px Archivo,sans-serif}#askBox p{margin:0 0 16px;color:var(--mut);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.askRow{display:flex;gap:10px}.askRow .btn{flex:1;min-height:48px}.askDel{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -257,6 +261,7 @@ ul{border-radius:14px}
     <a id="arLink" rel="ar" class="arbtn" hidden title="In echt ansehen (AR, Originalgröße)"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='96' height='96' fill='none' stroke='%23f0f0ed' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.2l4.4 2.5v5l-4.4 2.5-4.4-2.5v-5z'/%3E%3Cpath d='M7.6 9.7L12 12.2l4.4-2.5M12 12.2v5'/%3E%3Cpath d='M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3'/%3E%3C/svg%3E" alt="In echt ansehen (AR, Originalgröße)"></a>
     <button class="sharebtn" id="shareBtn" aria-label="Diese Ansicht teilen" title="Diese Ansicht teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     <div class="toast" id="toast" hidden></div>
+
     <div class="toast" id="emptyHint" hidden>Kein Teil ausgewählt. Im Druckrechner Teile antippen.</div>
   </div>
   <aside>
@@ -1105,9 +1110,13 @@ function noteEl(n,part,showPart){const d=document.createElement('article');d.cla
     const rb=document.createElement('button');rb.className='nbx';rb.textContent='Diese Version zurückholen';rb.onclick=ev=>{ev.stopPropagation();if(!AUTOR){alert0('Trag zuerst bei den Notizen deinen Namen ein.');return}saveNoteText(n,part,v.text).then(()=>{nbEditing=false;refreshNotes()})};r.append(rb);box.append(r)}
    d.append(box)};f.append(vb)}
  if(NB.ok!==false){const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=e=>{e.stopPropagation();
-  if(x.dataset.sure){fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{if(n.bild)fbSend('/webshooter/bilder/'+n.bild,'DELETE').catch(()=>{});applyNB(part+'/'+n.id,null);refreshNotes()}).catch(()=>{})}else{x.dataset.sure=1;x.textContent='Wirklich löschen?'}};f.append(x)}
+  askDelete('Notiz',n.text,()=>fetch(nUrl(part+'/'+n.id),{method:'DELETE'}).then(()=>{if(n.bild)fbSend('/webshooter/bilder/'+n.bild,'DELETE').catch(()=>{});applyNB(part+'/'+n.id,null);nbEditing=false;refreshNotes()}).catch(()=>{}))};f.append(x)}
  d.append(t);if(n.bild)d.append(thumbEl(n.bild));d.append(f);if(showPart&&part!==GEN)d.onclick=()=>{if(items.some(i=>i.part===part)){setTab('ansehen');select(part);document.querySelector('aside').scrollTo({top:0,behavior:'smooth'})}};return d}
 const GEN='_allgemein';
+function askDelete(what,preview,yes){const bg=document.getElementById('askBg');document.getElementById('askT').textContent=what+' wirklich löschen?';
+ document.getElementById('askP').textContent=(preview?'„'+String(preview).slice(0,140)+(String(preview).length>140?' …':'')+'“\n\n':'')+'Das kann man nicht rückgängig machen.';
+ bg.hidden=false;const yb=document.getElementById('askYes'),nb=document.getElementById('askNo');
+ const close=()=>{bg.hidden=true;yb.onclick=nb.onclick=bg.onclick=null};nb.onclick=close;bg.onclick=e=>{if(e.target===bg)close()};yb.onclick=()=>{close();yes()};nb.focus()}
 let nbEditing=false;
 function alert0(m){const t=document.getElementById('toast');if(t){t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,2600)}}
 // alte Fassung in alt/ sichern, dann neuen Text setzen
@@ -1210,8 +1219,7 @@ function renderIdeas(){const W=document.getElementById('ideas');if(!W)return;con
   const i=document.createElement('textarea');i.rows=1;i.value=v.t;const fit=()=>{i.style.height='auto';i.style.height=i.scrollHeight+2+'px'};i.addEventListener('input',fit);requestAnimationFrame(fit);i.maxLength=200;i.dataset.idea=v.id;i.readOnly=off;i.enterKeyHint='done';
   const save=()=>{const t=i.value.trim();if(off)return;if(!t){i.value=v.t;return}if(t!==v.t)setIdea(v,t).then(()=>setTimeout(renderIdeas,0)).catch(()=>{i.value=v.t})};
   i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}});i.addEventListener('blur',()=>{save();setTimeout(renderIdeas,50)});r.append(i);
-  if(!off){const x=document.createElement('button');x.textContent='Löschen';x.onclick=()=>{if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Sicher?';setTimeout(()=>{x.classList.remove('sure');x.textContent='Löschen'},3000);return}
-   fbSend('/webshooter/ideen/liste/'+v.id,'DELETE').then(()=>{ID.apply('liste/'+v.id,null);renderIdeas()}).catch(()=>{})};i._del=x;r.append(x)}
+  if(!off){const x=document.createElement('button');x.textContent='Löschen';x.onclick=()=>askDelete('Idee',v.t,()=>fbSend('/webshooter/ideen/liste/'+v.id,'DELETE').then(()=>{ID.apply('liste/'+v.id,null);renderIdeas()}).catch(()=>{}));i._del=x;r.append(x)}
   W.append(r)}}
 function setIdea(v,t){return fbSend('/webshooter/ideen/liste/'+v.id+'/t','PUT',t).then(()=>{v.t=t;ID.apply('liste/'+v.id+'/t',t)})}
 function addIdea(){const n=document.getElementById('idNew'),t=n.value.trim();if(!t||!ID||ID.ok===false){n.focus();return}
@@ -1303,8 +1311,7 @@ function testEl(t,k){const d=document.createElement('article');d.className='tcar
  d.innerHTML=`<header><b></b><span>${when(t.zeit)}</span></header>${ch?`<div class="tcs">${ch}</div>`:''}${t.text?'<p></p>':''}`;
  d.querySelector('header b').textContent=t.autor||'Unbekannt';if(t.text)d.querySelector('p').textContent=t.text;
  if(t.bild)d.append(thumbEl(t.bild));
- {const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Wirklich löschen?';return}
-  fbSend('/webshooter/tests/'+k+'/'+t.id,'DELETE').then(()=>{if(t.bild)fbSend('/webshooter/bilder/'+t.bild,'DELETE').catch(()=>{});TS.apply(k+'/'+t.id,null);renderTests()}).catch(()=>{})};d.querySelector('header').append(x)}
+ {const x=document.createElement('button');x.className='nbx';x.textContent='Löschen';x.onclick=()=>askDelete('Testeintrag',t.text,()=>fbSend('/webshooter/tests/'+k+'/'+t.id,'DELETE').then(()=>{if(t.bild)fbSend('/webshooter/bilder/'+t.bild,'DELETE').catch(()=>{});TS.apply(k+'/'+t.id,null);renderTests()}).catch(()=>{}));d.querySelector('header').append(x)}
  return d}
 
 // ---- Ansicht teilen
@@ -1360,5 +1367,6 @@ addEventListener('offline',()=>toast('Offline: Modelle gehen weiter, Notizen und
 <!-- versteckter Link zur Startseite -->
 <style>#kx-home{position:fixed;left:calc(4px + env(safe-area-inset-left,0px));top:calc(4px + env(safe-area-inset-top,0px));z-index:2147483000;width:26px;height:26px;display:grid;place-items:center;color:#fff;mix-blend-mode:difference;opacity:.38;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s}#kx-home:hover,#kx-home:focus-visible{opacity:.8;outline:none}#kx-home svg{width:11px;height:11px;display:block}@media print{#kx-home{display:none}}</style>
 <a id="kx-home" href="https://kilian0805.github.io/" aria-label="Startseite" title=""><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .6.4 4.6h1.3V9.4h2.4V6.6h1.8v2.8h2.4V4.6h1.3z" fill="currentColor"/></svg></a>
+<div id="askBg" hidden><div id="askBox" role="dialog" aria-modal="true" aria-labelledby="askT"><h3 id="askT"></h3><p id="askP"></p><div class="askRow"><button class="btn" id="askNo">Abbrechen</button><button class="btn askDel" id="askYes">Löschen</button></div></div></div>
 </body>
 </html>
