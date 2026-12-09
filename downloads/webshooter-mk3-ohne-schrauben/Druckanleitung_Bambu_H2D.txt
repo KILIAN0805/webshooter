@@ -1,9 +1,11 @@
-SLICER-EINSTELLUNGEN WEBSHOOTER MK3 - Bambu Lab H2C, Bambu Studio
+SLICER-EINSTELLUNGEN WEBSHOOTER MK3 - Bambu Lab H2D, Bambu Studio
 =====================================================================
 
 GRUNDEINSTELLUNG (oben links, gilt für alle Teile)
 ---------------------------------------------------------------------
-Drucker:   Bambu Lab H2C, Düse 0,4 mm
+Drucker:   Bambu Lab H2D, Düse 0,4 mm
+Düse:      Alles mit EINER Düse drucken (die rechte), nur ein Filament.
+           Weil alles schwarz ist, gibt es keinen Farbwechsel und kein Spül-Abfall.
 Platte:    Textured PEI Plate
 Filament:  PETG (Bambu PETG HF oder Generic PETG), Schwarz
            Temperaturen NICHT ändern, die kommen aus dem Filament-Profil.
@@ -79,8 +81,9 @@ von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
   Stützen -> Typ (Type) .......................... Baum (automatisch) / Tree (auto)
   Stützen -> Nur auf der Druckplatte (On build plate only) ... AN
   Stützen -> Filament für Schnittstelle (Support interface filament) ... PLA
-             (PLA in den zweiten Kopf bzw. ins AMS legen: PLA klebt nicht an PETG,
-              die Stützen fallen fast von selbst ab)
+             (PLA in die LINKE Düse legen. Der H2D wechselt dann einfach die Düse,
+              das macht kaum Abfall. PLA klebt nicht an PETG, die Stützen fallen
+              fast von selbst ab.)
   Ohne PLA stattdessen: Stützen -> Oberer Z-Abstand (Top Z distance) ... 0,24 mm
 
 

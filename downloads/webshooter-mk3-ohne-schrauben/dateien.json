@@ -141,7 +141,7 @@
  "hinweis": "Keine Schrauben nötig. Zuerst das Toleranz-Testteil drucken und prüfen. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Steckstifte 100 % (liegend auf der flachen Seite), Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Haube 15 % (optional), Testteil 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
  "zusammenbau_groesse": 4249939,
- "anleitung": "Druckanleitung_Bambu_H2C.txt",
+ "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk3-ohne-schrauben_alle_Dateien.zip",
- "zip_groesse": 6896581
+ "zip_groesse": 6896674
 }

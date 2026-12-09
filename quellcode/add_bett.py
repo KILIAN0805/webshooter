@@ -1,4 +1,4 @@
-"""Druckbett (Bambu Lab H2C) fuer Pakete ohne Bett nachruesten: Teile in CAD-Lage, Stuetzen per Strahltest."""
+"""Druckbett (Bambu Lab H2D) fuer Pakete ohne Bett nachruesten: Teile in CAD-Lage, Stuetzen per Strahltest."""
 import json, base64, sys, numpy as np, trimesh
 GEO = {"halter": "halter", "unter": "unter", "haube": "haube", "schieber": "schieber", "abzug": "abzug",
        "lasche": "lasche", "pachse": "stift8", "phint": "stift8", "pvorn": "stift5"}
@@ -37,6 +37,6 @@ for path in sys.argv[1:]:
             mm = m0.copy(); mm.apply_translation(t); s = supports(mm)
             if s: e["stuetzen"] = s
             out.append(e); x += fw + GAP; rowd = max(rowd, fd)
-    D["bett"] = {"w": BW, "d": BD, "name": "Bambu Lab H2C", "teile": out}
+    D["bett"] = {"w": BW, "d": BD, "name": "Bambu Lab H2D", "teile": out}
     json.dump(D, open(path, "w"))
     print(path, len(out), "Teile, bis y", round(y + rowd), "Stuetzen:", {e["id"]: len(e.get("stuetzen", [])) for e in out if e.get("stuetzen")})

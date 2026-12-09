@@ -134,12 +134,14 @@ STEPS = [
  {"t": "Testen", "parts": [], "press": True, "x": "Zuerst mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 4 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten."}]
 
 
-ANLEITUNG = """SLICER-EINSTELLUNGEN WEBSHOOTER MK3 - Bambu Lab H2C, Bambu Studio
+ANLEITUNG = """SLICER-EINSTELLUNGEN WEBSHOOTER MK3 - Bambu Lab H2D, Bambu Studio
 =====================================================================
 
 GRUNDEINSTELLUNG (oben links, gilt für alle Teile)
 ---------------------------------------------------------------------
-Drucker:   Bambu Lab H2C, Düse 0,4 mm
+Drucker:   Bambu Lab H2D, Düse 0,4 mm
+Düse:      Alles mit EINER Düse drucken (die rechte), nur ein Filament.
+           Weil alles schwarz ist, gibt es keinen Farbwechsel und kein Spül-Abfall.
 Platte:    Textured PEI Plate
 Filament:  PETG (Bambu PETG HF oder Generic PETG), Schwarz
            Temperaturen NICHT ändern, die kommen aus dem Filament-Profil.
@@ -215,8 +217,9 @@ von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
   Stützen -> Typ (Type) .......................... Baum (automatisch) / Tree (auto)
   Stützen -> Nur auf der Druckplatte (On build plate only) ... AN
   Stützen -> Filament für Schnittstelle (Support interface filament) ... PLA
-             (PLA in den zweiten Kopf bzw. ins AMS legen: PLA klebt nicht an PETG,
-              die Stützen fallen fast von selbst ab)
+             (PLA in die LINKE Düse legen. Der H2D wechselt dann einfach die Düse,
+              das macht kaum Abfall. PLA klebt nicht an PETG, die Stützen fallen
+              fast von selbst ab.)
   Ohne PLA stattdessen: Stützen -> Oberer Z-Abstand (Top Z distance) ... 0,24 mm
 
 
@@ -243,7 +246,7 @@ def pack(path):
                  "schieber": P["2_Schieber_mit_Armen"], "abzug": P["3_Abzug"], "pachse": ST_A, "pvorn": ST_V}.items():
         s = p.val(); dr[k] = {"v": round(s.Volume(), 1), "a": round(s.Area(), 1)}
     out["druck"] = dr
-    # ---- virtuelles Druckbett (Bambu Lab H2C, nutzbar ca. 300 x 320 mm) ----
+    # ---- virtuelles Druckbett (Bambu Lab H2D, sicher nutzbar 300 x 320 mm) ----
     BW, BD, GAP = 300.0, 320.0, 10.0
     inst = [("halter", "halter", 1), ("unter", "unter", 1), ("abzug", "abzug", 1), ("schieber", "schieber", 1),
             ("pachse", "stift8", 2), ("pvorn", "stift5", 2), ("haube", "haube", 1)]
@@ -272,7 +275,7 @@ def pack(path):
                 e["stuetzen"] = supports_for(mm)
             placed.append(e)
             x += fw + GAP; rowd = max(rowd, fd)
-    out["bett"] = {"w": BW, "d": BD, "name": "Bambu Lab H2C", "teile": placed}
+    out["bett"] = {"w": BW, "d": BD, "name": "Bambu Lab H2D", "teile": placed}
     print("Druckbett:", len(placed), "Teile, belegt bis y =", round(y + rowd, 1), "mm; Stuetzen Haube:",
           len(next(p for p in placed if p["id"] == "haube").get("stuetzen", [])))
     json.dump(out, open(path, "w"))
@@ -311,9 +314,9 @@ def downloads():
             for f, v in t["dateien"].items():
                 zf.write(f"{d}/{v}", v)
         zf.writestr("LIESMICH.txt", man["titel"] + "\n\n" + "\n".join(f"{t['anzahl']}x {t['name']}" for t in man["teile"]) + "\n\n" + hw + "\n")
-        zf.writestr("Druckanleitung_Bambu_H2C.txt", ANLEITUNG)
-    open(f"{d}/Druckanleitung_Bambu_H2C.txt", "w").write(ANLEITUNG)
-    man["anleitung"] = "Druckanleitung_Bambu_H2C.txt"
+        zf.writestr("Druckanleitung_Bambu_H2D.txt", ANLEITUNG)
+    open(f"{d}/Druckanleitung_Bambu_H2D.txt", "w").write(ANLEITUNG)
+    man["anleitung"] = "Druckanleitung_Bambu_H2D.txt"
     man["zip"] = os.path.basename(z); man["zip_groesse"] = os.path.getsize(z)
     json.dump(man, open(f"{d}/dateien.json", "w"), ensure_ascii=False, indent=1)
     print("Downloads", len(os.listdir(d)), "Dateien, zip", round(os.path.getsize(z) / 1e6, 1), "MB")
