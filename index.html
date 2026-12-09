@@ -246,6 +246,7 @@ ul{border-radius:14px}
 #askBox{width:min(360px,100%);background:var(--card);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 #askBox h3{margin:0 0 6px;font:700 18px Archivo,sans-serif}#askBox p{margin:0 0 16px;color:var(--mut);font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .askRow{display:flex;gap:10px}.askRow .btn{flex:1;min-height:48px}.askDel{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
+#dlZip.off{opacity:.45;pointer-events:none}#dlZip.busy{opacity:.6}
 </style>
 </head>
 <body>
@@ -549,13 +550,34 @@ function showDownloads(file){const box=document.getElementById('dl');box.hidden=
   const z=document.getElementById('dlZip');z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')';
   const an=document.getElementById('dlAnl');an.hidden=!M.anleitung;if(M.anleitung){an.href=u(M.anleitung);an.setAttribute('download',M.anleitung)}
   const a=document.getElementById('dlAsm');a.href=u(M.zusammenbau);a.setAttribute('download',slug+'_Zusammenbau.step');a.textContent='Zusammenbau (STEP, '+mb(M.zusammenbau_groesse||0)+')';
-  DLM={M,u};const ul=document.getElementById('dlList');ul.innerHTML='';
-  for(const t of M.teile){const li=document.createElement('li');const tn=document.createElement('button');tn.className='tn';
+  DLM={M,u,slug};renderDlList();
+  document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false;syncDetDl();if(sel)select(sel)}).catch(()=>{})}
+function dlOn(t){const pid=KEY2PART[(t.key||'').slice(0,2)];return !pid||!calcSel||calcSel.has(pid)}
+function renderDlList(){if(!DLM)return;const {M,u}=DLM;const ul=document.getElementById('dlList');ul.innerHTML='';
+ const on=M.teile.filter(dlOn),all=on.length===M.teile.length;
+ const z=document.getElementById('dlZip');z.dataset.sub=all?'':'1';
+ if(all){z.href=u(M.zip);z.setAttribute('download',M.zip);z.textContent='Alle Dateien als ZIP ('+mb(M.zip_groesse||0)+')'}
+ else{const g=on.reduce((a,t)=>a+Object.values(t.groesse||{}).reduce((x,y)=>x+y,0),0);z.removeAttribute('href');z.textContent=on.length?'Ausgewählte Teile als ZIP ('+on.length+(on.length===1?' Teil':' Teile')+')':'Keine Teile ausgewählt'}
+ z.classList.toggle('off',!on.length);
+ if(!on.length){ul.innerHTML='<li class="note" style="list-style:none">Im Drucken-Reiter ist nichts ausgewählt.</li>';return}
+ for(const t of on){const li=document.createElement('li');const tn=document.createElement('button');tn.className='tn';
    const pid=KEY2PART[(t.key||'').slice(0,2)];if(pid)tn.onclick=()=>{if(items.some(i=>i.part===pid))openDetail(pid)};
    tn.textContent=t.name+' ';const c=document.createElement('span');c.textContent=t.anzahl+'×';tn.append(c);
    const b=document.createElement('button');b.className='get';b.setAttribute('aria-label',t.name+' herunterladen');b.title='Herunterladen';b.innerHTML=DLICON;b.onclick=()=>openDl(t);
-   li.append(tn,b);ul.append(li)}
-  document.getElementById('dlNote').textContent=M.hinweis||'';box.hidden=false;syncDetDl();if(sel)select(sel)}).catch(()=>{})}
+   li.append(tn,b);ul.append(li)}}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nb=enc.encode(f.name),crc=crc32(f.data),n=f.data.length;const lh=new Uint8Array(30+nb.length),v=new DataView(lh.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint32(14,crc,true);v.setUint32(18,n,true);v.setUint32(22,n,true);v.setUint16(26,nb.length,true);lh.set(nb,30);
+  const c=new Uint8Array(46+nb.length),w=new DataView(c.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint32(16,crc,true);w.setUint32(20,n,true);w.setUint32(24,n,true);w.setUint16(28,nb.length,true);w.setUint32(42,off,true);c.set(nb,46);
+  parts.push(lh,f.data);cd.push(c);off+=lh.length+n}
+ const cs=cd.reduce((a,c)=>a+c.length,0),e=new Uint8Array(22),ev=new DataView(e.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cs,true);ev.setUint32(16,off,true);
+ return new Blob([...parts,...cd,e],{type:'application/zip'})}
+document.getElementById('dlZip').addEventListener('click',async e=>{const z=e.currentTarget;if(!z.dataset.sub||!DLM)return;e.preventDefault();if(z.classList.contains('busy')||z.classList.contains('off'))return;
+ const {M,u,slug}=DLM;const on=M.teile.filter(dlOn);if(!on.length)return;const txt=z.textContent;z.classList.add('busy');z.textContent='ZIP wird gebaut …';
+ try{const names=[];for(const t of on)names.push(...Object.values(t.dateien||{}));if(M.anleitung)names.push(M.anleitung);
+  const files=[];for(const n of names){const r=await fetch(u(n));if(!r.ok)throw 0;files.push({name:n,data:new Uint8Array(await r.arrayBuffer())})}
+  const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download=slug+'_Auswahl.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);z.textContent=txt}
+ catch(x){z.textContent='Ging nicht, bitte nochmal tippen'}z.classList.remove('busy')});
 function openModel(m){slugCur=m.file.split('/').pop().replace(/\.[^.]+$/,'');const note=document.getElementById('srcNote');note.textContent='Lade '+m.name+' …';
  const ld=document.getElementById('loading');
  const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r});
@@ -841,10 +863,10 @@ const fmtT=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} h ${m%
 const fmtG=g=>Math.round(g)+' g',fmtE=e=>e.toFixed(2).replace('.',',')+' €';
 let calcSel=null,printed={},calcSlug=null;
 const calcParts=()=>PRINTABLE.filter(id=>items.some(i=>i.part===id)&&DRUCK&&DRUCK[id]);
-function saveCalc(){LS.set('ws-calc-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed);if(tab==='drucken'){userZoom=false;update()}}
+function saveCalc(){renderDlList();LS.set('ws-calc2-'+slugCur,[...calcSel]);LS.set('ws-printed-'+slugCur,printed);if(tab==='drucken'){userZoom=false;update()}}
 function renderCalc(){const ul=document.getElementById('calcList'),sum=document.getElementById('sum');if(!ul)return;const ids=calcParts();
  if(!ids.length){ul.innerHTML='';sum.innerHTML='<div class="cap">Für dieses Modell gibt es keine Druckdaten.</div>';document.getElementById('calcCol').innerHTML='';return}
- if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc-'+slugCur,null)||ids.filter(id=>!PKGOFF.includes(id))).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{});update()}
+ if(calcSlug!==slugCur){calcSlug=slugCur;calcSel=new Set((LS.get('ws-calc2-'+slugCur,null)||ids).filter(id=>ids.includes(id)));printed=LS.get('ws-printed-'+slugCur,{});update()}
  let G=0,S=0,E=0,n=0,pcs=0;ul.innerHTML='';
  for(const id of ids){const e=est(id),c=cnt(id),on=calcSel.has(id),done=Math.min(printed[id]||0,c);
   if(on){G+=e.g*c;S+=e.s*c;E+=e.eur*c;n++;pcs+=c}
@@ -1243,7 +1265,7 @@ function startShared(){const key=nKey();if(GDkey===key)return;GDkey=key;if(GD)GD
  const local=Object.assign({},printed);
  GD=fbLive('/webshooter/gedruckt/'+key,first=>{if(GDkey!==key)return;
   if(GD.ok){if(first&&!Object.keys(GD.all).length&&Object.keys(local).length){for(const id in local)if(local[id]>0){GD.all[id]=local[id];fbSend('/webshooter/gedruckt/'+key+'/'+id,'PUT',local[id]).catch(()=>{})}}
-   calcSlug=slugCur;if(!calcSel)calcSel=new Set(LS.get('ws-calc-'+slugCur,null)||calcParts());printed=Object.assign({},GD.all);LS.set('ws-printed-'+slugCur,printed)}
+   calcSlug=slugCur;if(!calcSel)calcSel=new Set(LS.get('ws-calc2-'+slugCur,null)||calcParts());printed=Object.assign({},GD.all);LS.set('ws-printed-'+slugCur,printed)}
   renderCalc()})}
 function setPrinted(id,v){printed[id]=v;if(!v)delete printed[id];saveCalc();renderCalc();
  if(GD&&GD.ok)fbSend('/webshooter/gedruckt/'+nKey()+'/'+id,v?'PUT':'DELETE',v?v:undefined).catch(()=>{})}
