@@ -564,6 +564,11 @@ function update(){idle=0;syncBed();if(!items.length)return;
   const dim=!detail&&isolate&&sel&&it.part!==sel;const bo=byId[it.part].col===BOT?0.8:1;
   it.m.material.opacity=dim?0.08:bo;it.m.material.depthWrite=!dim&&bo===1;
   it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?(blackModel?0x26292e:0x3a1a08):0);}
+ if(cmpGroup&&cmpGroup.visible){const EX={lasche:{eI:V(0,44,24),eG:V(-36,0,46)}};
+  for(const ms of cmpGroup.children){const u=ms.userData;if(!u.part)continue;const it=items.find(i=>i.part===u.part);
+   const ev=it?{eI:it.eI,eG:it.eG}:EX[u.part];const ord=byId[u.part]?byId[u.part].ord:0;
+   let v=ev?(mode==='I'?ev.eI:ev.eG).clone():V(0,0,0);if(!it&&u.part==='lasche'&&mode==='I')v.y*=u.s;
+   ms.position.copy(u.base.clone().add(v.multiplyScalar(ease(s1*1.6-ord*0.15)*far)))}}
  if(detail&&!tween)frame(detail,false);
 }
 exEl.oninput=()=>{userZoom=false;update()};prEl.oninput=update;
@@ -888,10 +893,10 @@ function showArm(){if(!armGroup){const mt=new THREE.MeshStandardMaterial({color:
 function loadCompare(file){cmpFile=file;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null}if(!file)return;
  fetch(file,{cache:'no-store'}).then(r=>r.json()).then(D=>{if(cmpFile!==file)return;const k=D.k;
   const mt=new THREE.MeshStandardMaterial({color:0x3d8bff,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide,roughness:0.6});
-  const g=new THREE.Group();const addm=(key,x=0,y=0,z=0,ry=0)=>{if(!D.geo[key])return;const ms=new THREE.Mesh(geo(D.geo[key]),mt);ms.position.set(x,y,z);ms.rotation.y=ry;g.add(ms)};
+  const g=new THREE.Group();const PK={fl_body:'flasche',fl_head:'kopf'};const addm=(key,x=0,y=0,z=0,ry=0)=>{if(!D.geo[key])return;const ms=new THREE.Mesh(geo(D.geo[key]),mt);ms.position.set(x,y,z);ms.rotation.y=ry;ms.userData={part:PK[key]||key,base:V(x,y,z),s:y<0?-1:1};g.add(ms)};
   ['halter','unter','haube','schieber','fl_body','fl_head'].forEach(x=>addm(x));addm('abzug',k.PIV_X,0,k.PIV_Z);
   const tilt=Math.atan2(k.PIV_Z+k.ARM_S-k.LINK_Z,k.PIV_X-k.X_PIN);addm('lasche',k.X_PIN,k.LK0,k.LINK_Z,-tilt);addm('lasche',k.X_PIN,-k.LK1,k.LINK_Z,-tilt);
-  g.visible=tool==='vergleich';cmpGroup=g;root.add(g);idle=0}).catch(()=>{})}
+  g.visible=tool==='vergleich';cmpGroup=g;root.add(g);idle=0;update()}).catch(()=>{})}
 
 // ---- Anleitung
 function curSteps(){if(PKGSTEPS)return PKGSTEPS.filter(s=>s.press||!s.parts.length||s.parts.some(id=>items.some(i=>i.part===id)));const st=items.some(i=>i.part==='pachse');
