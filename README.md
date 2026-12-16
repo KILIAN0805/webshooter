@@ -2,6 +2,13 @@
 
 Live: https://kilian0805.github.io/webshooter/
 
+## MK4 (16.12.2026)
+- Echte Schrauben statt gedruckter Steckstifte: 2x M3x10 (Achse) und 2x M3x8 (vorne), Linsenkopf ISO 7380, runde Löcher (2,6 mm zum Einschrauben, 3,3 mm zum Drehen)
+- Armschale 5 mm schmaler (2,5 mm je Seite)
+- Druckscheibe 7 mm dicker nach vorne: liegt direkt am Flaschenboden
+- Kein Toleranz-Testteil mehr
+- Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py`, Kollisionstest `quellcode/check_mk4.py`
+
 ## Neues Modell hinzufügen
 1. Datei in den Ordner `modelle` hochladen (auf github.com: Ordner öffnen → „Add file“ → „Upload files“).
 2. Fertig. Nach ca. 1 Minute steht sie auf der Seite oben in der Auswahl.

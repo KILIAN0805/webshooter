@@ -106,14 +106,15 @@ def build(pkg_path, out_usdz, mit_haube=True):
     for f in frames:
         rop.Set(math.degrees(press(f) * amax), f)
     add_mesh(st, base + "/Abzug_dreht/Abzug", geo["abzug"], black)
-    st8 = geo.get("stift8"); st5 = geo.get("stift5")
+    st8 = geo.get("stift8") or geo.get("screw8"); st5 = geo.get("stift5") or geo.get("screw5")
+    pmat = grey if "screw8" in geo else black
     for i, s in enumerate((1, -1)):
         R = np.eye(3) if s > 0 else RZ180
         if st5 is not None:
-            add_mesh(st, f"{base}/Abzug_dreht/Stift_vorne_{i}", st5, black,
+            add_mesh(st, f"{base}/Abzug_dreht/Stift_vorne_{i}", st5, pmat,
                      (R, np.array([0, s * k["CH1"], k["LINK_Z"] - k["PIV_Z"]])))
         if st8 is not None:
-            add_mesh(st, f"{base}/Stift_Achse_{i}", st8, black, (R, np.array([k["PIV_X"], s * k["CH1"], k["PIV_Z"]])))
+            add_mesh(st, f"{base}/Stift_Achse_{i}", st8, pmat, (R, np.array([k["PIV_X"], s * k["CH1"], k["PIV_Z"]])))
     # alte Versionen: Laschen
     if "lasche" in geo:
         for i, s in enumerate((1, -1)):
@@ -138,7 +139,10 @@ def build(pkg_path, out_usdz, mit_haube=True):
 if __name__ == "__main__":
     os.makedirs(f"{REPO}/ar", exist_ok=True)
     L = json.load(open(f"{REPO}/modelle/liste.json"))
+    only = sys.argv[1:]
     for m in L:
+        if only and not any(o in m["file"] for o in only):
+            continue
         slug = os.path.basename(m["file"]).replace(".json", "")
         pkg = f"{REPO}/{m['file']}"
         out = f"{REPO}/ar/{slug}.usdz"
