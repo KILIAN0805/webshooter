@@ -7,6 +7,9 @@ Live: https://kilian0805.github.io/webshooter/
 - Armschale 5 mm schmaler (2,5 mm je Seite)
 - Druckscheibe 7 mm dicker nach vorne: liegt direkt am Flaschenboden
 - Kein Toleranz-Testteil mehr
+- Ohne Haube
+- 2 Kniehebel-Verschlüsse auf der Daumenseite (Hebel + Bügel je 2x, Gelenke aus 1,75-mm-Filament), ohne Stützen druckbar
+- Schlitz für die Sprühkopf-Platte 0,2 mm enger (2,2 mm)
 - Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py`, Kollisionstest `quellcode/check_mk4.py`
 
 ## Neues Modell hinzufügen

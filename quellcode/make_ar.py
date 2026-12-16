@@ -86,6 +86,8 @@ def build(pkg_path, out_usdz, mit_haube=True):
     base = "/Webshooter/CAD"
     add_mesh(st, base + "/Oberschale", geo["halter"], black)
     add_mesh(st, base + "/Unterschale", geo["unter"], black)
+    for gk, nm in (("hebel", "Verschluss_Hebel"), ("buegel", "Verschluss_Buegel")):
+        if gk in geo: add_mesh(st, f"{base}/{nm}", geo[gk], black)
     if mit_haube and "haube" in geo: add_mesh(st, base + "/Haube", geo["haube"], black)
     if "pin" in geo: add_mesh(st, base + "/Scharnierstift", geo["pin"], grey)
     add_mesh(st, base + "/Spruehkopf", geo["fl_head"], white)

@@ -1,6 +1,7 @@
 """Webshooter MK4 - wie MK3, aber (Kilian, 16.12.):
 - echte Schrauben M3 statt gedruckter Steckstifte, runde Loecher (keine Tropfenform)
 - Armschale 5 mm schmaler (2,5 mm je Seite)
+- ohne Haube; 2 Kniehebel-Verschluesse auf der Daumenseite; Plattenschlitz 0,2 mm enger
 - Flasche in echt 7 mm kuerzer als modelliert: Druckscheibe 7 mm dicker nach vorne, keine Luecke mehr
 Masse in mm. X = entlang Arm (+X zur Hand, X=0 Handgelenksfalte), Y quer (+Y Daumenseite), Z weg von der Haut.
 """
@@ -42,7 +43,7 @@ LIP = 4.5
 RAIL_TOP = AZ + LIP
 TOP = AZ + FL_H / 2 + 1.5
 X_FL_BACK = -3.0 - T_FL
-T_SLOT = T_FL + 0.4
+T_SLOT = T_FL + 0.2          # MK4: 0,2 mm enger (Platte hatte zu viel Luft)
 D_PIN, H_FIX, H_ROT = 3.0, 2.6, 3.3      # Schraube M3: Loch zum Einschrauben / zum Drehen
 X_CAP = X_FL_BACK - GAP
 X_BOT = X_CAP - L_CAP - L_BODY
@@ -163,6 +164,126 @@ def ring_band(g0, g1):
     return eloft(S_X0 - 1, S_X1 + 1, "ao", "bo", grow=-g1).cut(eloft(S_X0 - 2, S_X1 + 2, "ao", "bo", grow=-g0))
 
 
+# ---------------- Kniehebel-Verschluss (Daumenseite, 2x) ----------------
+# Lokale Koordinaten je Verschluss: x entlang Arm (Mitte = xc), u nach aussen ab Schalenoberflaeche
+# an der Trennlinie, v nach oben ab Trennlinie. Nase an der Oberschale, Lagerbock an der Unterschale.
+# Hebel und Buegel sind eigene Druckteile, Gelenke = Stifte aus 1,75-mm-Filament.
+LATCH_X = (-85.5, -56.0)
+LP = (4.2, -4.0)            # Drehpunkt Hebel
+LC = (2.2, 13.2)            # Mitte Buegel-Querstange (liegt auf der Nase)
+LPQ = 9.0                   # Drehpunkt -> Buegelgelenk
+OVER = 1.0                  # so weit liegt das Gelenk hinter dem Totpunkt (haelt von selbst zu)
+PRELOAD = 0.25              # Buegel kuerzer -> zieht die Schalen zusammen
+PIN_SNUG, PIN_FREE = 1.85, 2.05
+LW = 2.2                    # Hebel halbe Breite (x)
+LG = 2.4                    # halbe Schlitzbreite im Lagerbock
+LUG_O = 4.9                 # Aussenkante Lagerbock (x)
+LUG_U = 8.0                 # Lagerbock so weit nach aussen
+ARM0, ARM1 = 12.0, 14.2     # Buegelarme (x)
+NASE_W = 7.0
+
+
+def _latch_geo():
+    import math as m
+    Pu, Pv = LP; Cu, Cv = LC
+    d = m.hypot(Pu - Cu, Pv - Cv)
+    Lu, Lv = (Pu - Cu) / d, (Pv - Cv) / d          # von der Nase durch den Drehpunkt
+    nu, nv = Lv, -Lu                                 # Normale zur Schale hin (u < 0)
+    a = m.sqrt(LPQ ** 2 - OVER ** 2)
+    Q = (Pu + a * Lu + OVER * nu, Pv + a * Lv + OVER * nv)
+    dq = ((Q[0] - Pu) / LPQ, (Q[1] - Pv) / LPQ)
+    L = m.hypot(Cu - Q[0], Cv - Q[1])
+    e = ((Cu - Q[0]) / L, (Cv - Q[1]) / L)
+    return dict(Q=Q, dq=dq, L=L, e=e, phi=m.degrees(m.atan2(-e[0], e[1])))
+
+
+LG_ = _latch_geo()
+
+
+def _place(shape, xc):
+    """Bezug = breiteste Stelle der Schale im Bereich des Verschlusses (Schale wird nach hinten breiter)."""
+    return shape.translate((xc, max(sp(xc - ARM1)["ao"], sp(xc + ARM1)["ao"]) + 0.3, zline(xc)))
+
+
+def _prism_xu(pts, v0, v1):
+    return cq.Workplane("XY").workplane(offset=v0).polyline(pts).close().extrude(v1 - v0)
+
+
+def nase(xc):
+    """Haken an der Oberschale. Unterseite 45 Grad (Teil steht beim Druck)."""
+    top = LC[1] - 1.2
+    n = _prism_xu([(-NASE_W, 3.0), (NASE_W, 3.0), (NASE_W, -6.0), (-NASE_W - 9.0, -6.0)], top - 4.0, top)
+    return _place(n, xc)
+
+
+def lagerbock(xc):
+    """Zwei Laschen mit Schlitz fuer den Hebel + Anschlag. Alles 45-Grad-druckbar (stehend)."""
+    v0, v1 = LP[1] - 2.5, LP[1] + 2.5
+    b = _prism_xu([(-LG, LUG_U), (-LUG_O, LUG_U), (-LUG_O - (LUG_U + 4.0), -4.0), (-LG, -4.0)], v0, v1)
+    b = b.union(_prism_xu([(LG, LUG_U), (LUG_O, LUG_U), (LUG_O, -4.0), (LG, -4.0)], v0, v1))
+    b = b.union(box(-LG, LG, LUG_U - 0.6, LUG_U, v0, v1))                       # Steg aussen: Schlitzdecke wird eine Bruecke
+    b = b.cut(xcyl(PIN_SNUG / 2, -10, 10, LP[0], LP[1]))
+    # Anschlag fuer den geschlossenen Hebel
+    s0 = LP[1] - 15.5
+    fu = LP[0] + LG_["dq"][0] * 13.0 - 1.75 - 0.05
+    b = b.union(_prism_xu([(-LW, fu), (LW, fu), (LW, -8.0), (-LW - (fu + 8.0), -8.0)], s0, s0 + 3.0))
+    return _place(b, xc)
+
+
+def hebel_local():
+    import math as m
+    Pu, Pv = LP; Q = LG_["Q"]; dq = LG_["dq"]
+    T = (Pu + dq[0] * 18.5, Pv + dq[1] * 18.5)
+    nu, nv = -dq[1], dq[0]                            # quer zum Hebel
+    if nu < 0:
+        nu, nv = -nu, -nv                             # nach aussen
+    h = 1.75
+    bar = (cq.Workplane("YZ").workplane(offset=-LW)
+           .polyline([(Pu - nu * h, Pv - nv * h), (Pu + nu * h, Pv + nv * h), (T[0] + nu * h, T[1] + nv * h), (T[0] - nu * h, T[1] - nv * h)])
+           .close().extrude(2 * LW))
+    hb = bar.union(xcyl(2.5, -LW, LW, Pu, Pv)).union(xcyl(2.5, -LW, LW, Q[0], Q[1]))
+    hb = hb.union(xcyl(2.2, -LW, LW, T[0] + nu * 1.2, T[1] + nv * 1.2))      # Griff-Wulst an der Spitze
+    hb = hb.cut(xcyl(PIN_FREE / 2, -5, 5, Pu, Pv)).cut(xcyl(PIN_FREE / 2, -5, 5, Q[0], Q[1]))
+    try:
+        f = hb.edges("|X").fillet(0.6)
+        if f.val().isValid():
+            hb = f
+    except Exception:
+        pass
+    return hb
+
+
+def buegel_local(preload=True):
+    """Buegel im eigenen Rahmen: Gelenk bei 0, Querstange bei s = L; t = Dicke (aussen +)."""
+    Lb = LG_["L"] - (PRELOAD if preload else 0.0)
+    t0, t1 = -2.2, 2.2
+    b = box(-ARM1, ARM1, t0, t1, Lb - 1.2, Lb + 1.2)                       # Querstange
+    for sg in (1, -1):
+        b = b.union(box(*sorted((sg * ARM0, sg * ARM1)), t0, t1, -2.5, Lb))  # Arm
+        b = b.union(box(*sorted((sg * (LW + 0.2), sg * ARM1)), t0, t1, -2.5, 2.5))   # Querjoch unten
+    b = b.cut(cq.Workplane("YZ").workplane(offset=-20).circle(PIN_SNUG / 2).extrude(40))
+    b = b.cut(box(-LW - 0.2, LW + 0.2, t0 - 1, t1 + 1, -3, 3))               # Platz fuer den Hebel
+    try:
+        f = b.edges("|X").fillet(0.5)
+        if f.val().isValid():
+            b = f
+    except Exception:
+        pass
+    return b
+
+
+def hebel(xc, angle=0.0):
+    h = hebel_local()
+    if angle:
+        h = h.rotate((0, LP[0], LP[1]), (1, LP[0], LP[1]), angle)
+    return _place(h, xc)
+
+
+def buegel(xc, preload=True):
+    b = buegel_local(preload).rotate((0, 0, 0), (1, 0, 0), LG_["phi"]).translate((0, LG_["Q"][0], LG_["Q"][1]))
+    return _place(b, xc)
+
+
 # ---------------- Halterung (Oberschale) ----------------
 def halterung():
     arm = xcyl(R_ARM, X_END - 1, 1, 0, -R_ARM)
@@ -189,18 +310,9 @@ def halterung():
             top = top.cut(axis_cyl(3.2, t0 - 0.002, t1 + 0.002))
     # Absatz fuer die Lippe der Unterschale (Daumenseite) + Rastnut
     top = top.cut(ring_band(REC, -1).intersect(band(-1, LIP_H + 0.3, 1)))
-    top = top.cut(ring_band(REC + 0.45, REC - 0.1).intersect(band(3.4, 5.2, 1)))
-    # Griffmulde zum Oeffnen
-    xg = -60.0
-    pg = sp(xg)
-    top = top.cut(cq.Workplane("XY").sphere(6.0).translate((xg, pg["ao"] + 4.6, zline(xg) + LIP_H + 1.0)))
-    # Rastpfosten fuer die Haube
-    for xp in POSTS:
-        wi = w_in(xp)
-        for s in (1, -1):
-            top = top.union(rbox(xp - 4, xp + 4, *sym(wi - 2.6, wi - 0.15, s), -12, 6, 1.0, "|Z"))
-            top = top.union(wedge(xp - 3, xp + 3, [(s * (wi - 0.2), 1.5), (s * (wi + 0.55), 2.6),
-                                                   (s * (wi + 0.55), 3.4), (s * (wi - 0.2), 4.5)]))
+    for xc in LATCH_X:
+        top = top.union(nase(xc))
+    # MK4: keine Haube -> keine Rastpfosten
     body = body.union(top)
     body = body.cut(eloft(S_X0 - 1, S_X1 + 1, "ai", "bi"))
     body = body.cut(axis_cyl(1.0, -0.05, 1.05))
@@ -433,8 +545,8 @@ def unterschale(angle=0.0):
                                t1 + 0.002 + (0.05 if i == N_KN - 1 else 0)))
     # Lippe (Daumenseite) mit Rastwulst (gestuft = Rampe)
     c = c.union(ring_band(LIP_T, 0).intersect(band(-0.3, LIP_H, 1)))
-    for g, z0, z1 in ((LIP_T + 0.4, 4.4, 5.0), (LIP_T + 0.27, 4.0, 4.4), (LIP_T + 0.13, 3.6, 4.0)):
-        c = c.union(ring_band(g, LIP_T - 0.05).intersect(band(z0, z1, 1)))
+    for xc in LATCH_X:
+        c = c.union(lagerbock(xc))
     c = c.cut(eloft(S_X0 - 1, S_X1 + 1, "ai", "bi"))
     c = c.cut(axis_cyl(1.0, -0.05, 1.05))
     c = c.cut(box(U_X1, 60, -200, 200, -300, 300))      # vorne kuerzer: mehr Freiheit fuers Handgelenk
@@ -504,9 +616,9 @@ _haube0 = haube
 
 def haube(lift=0.0):
     h = _haube0(0).union(blende())
-    # MK4: Fenster fuer die Schraubenkoepfe (Achse fest, vordere Schraube wandert mit dem Abzug)
+    # MK4: Vertiefungen innen fuer die Schraubenkoepfe (Achse fest, vordere Schraube wandert mit dem Abzug)
     for sg in (1, -1):
-        y0, y1 = sym(CH1 - 0.5, 40, sg)
+        y0, y1 = sym(CH1 - 0.5, W_IN_F + 1.6, sg)     # nur innen, aussen bleibt die Haube zu (0,8 mm Wand)
         h = h.cut(ycyl(3.5, y0, y1, PIV_X, PIV_Z))
         for k in range(0, 15):
             a = math.radians(k)
@@ -531,6 +643,11 @@ L_VORN = 8                  # M3x8: Wange 4,2 (eingeschnitten) + Schieberarm, Sp
 
 def parts():
     return {"1_Oberschale_Halterung": halterung(), "2_Schieber_mit_Armen": schieber(),
-            "3_Abzug": abzug(), "5_Haube": haube(), "6_Unterschale": unterschale()}
+            "3_Abzug": abzug(), "6_Unterschale": unterschale()}
+
+
+def verschluss_teile():
+    """Druckteile Hebel + Buegel (je 2x), in Einbaulage des ersten Verschlusses."""
+    return hebel_local(), buegel_local()
 
 

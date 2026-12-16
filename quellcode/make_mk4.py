@@ -7,36 +7,49 @@ import webshooter_mk4 as w, raster
 REPO = "/home/claude/webshooter"
 SLUG = "webshooter-mk4"
 P = w.parts()
+HEB, BUE = w.verschluss_teile()
+HEB_W = w.hebel(w.LATCH_X[0]).union(w.hebel(w.LATCH_X[1]))
+BUE_W = w.buegel(w.LATCH_X[0], False).union(w.buegel(w.LATCH_X[1], False))
 SC_A, SC_V = w.schraube(w.L_ACHSE), w.schraube(w.L_VORN)
 
 
 PRINT = [("01_Oberschale_Halterung", "Oberschale / Halterung", 1, P["1_Oberschale_Halterung"]),
          ("02_Schieber_mit_Armen", "Schieber mit Armen", 1, P["2_Schieber_mit_Armen"]),
          ("03_Abzug", "Abzug (Zunge)", 1, P["3_Abzug"]),
-         ("05_Haube", "Haube (optional)", 1, P["5_Haube"]),
-         ("06_Unterschale", "Unterschale", 1, P["6_Unterschale"])]
+         ("06_Unterschale", "Unterschale", 1, P["6_Unterschale"]),
+         ("10_Verschluss_Hebel", "Verschluss-Hebel", 2, HEB),
+         ("11_Verschluss_Buegel", "Verschluss-Bügel", 2, BUE)]
 
 
 # ---------- Druckrichtung ----------
 import math
+STAND = ("halter", "unter", "01", "06", "hebel", "10")     # x wird z
 def rot_of(key):
     """3x3-Rotation aus CAD-Lage in Drucklage (z = oben auf dem Druckbett)."""
-    if key in ("halter", "unter", "01", "06"):      # stehend auf der Rueckseite
+    if key in STAND:      # stehend auf der Rueckseite / Hebel flach auf der Seite
         return np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)
+    if key in ("buegel", "11"):                     # flach auf der Rueckseite
+        return np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
     if key in ("schieber", "02"):                   # kopfueber
         return np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], float)
     return np.eye(3)
+
+
+def rot_shape(key, sh):
+    if key in STAND:
+        return sh.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -90)
+    if key in ("buegel", "11"):
+        return sh.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), -90)
+    if key in ("schieber", "02"):
+        return sh.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+    return sh
 
 
 def oriented(key, part):
     """CadQuery-Teil in Drucklage, auf z=0, in x/y zentriert."""
     Rm = rot_of(key)
     sh = part.val()
-    if not np.allclose(Rm, np.eye(3)):
-        if key in ("halter", "unter", "01", "06"):
-            sh = sh.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -90)
-        else:
-            sh = sh.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+    sh = rot_shape(key, sh)
     bb = sh.BoundingBox()
     sh = sh.translate(cq.Vector(-(bb.xmin + bb.xmax) / 2, -(bb.ymin + bb.ymax) / 2, -bb.zmin))
     return cq.Workplane(obj=sh)
@@ -83,17 +96,21 @@ def enc(wp):
 
 TEILE = {
  "halter": {"txt": ["Obere Hälfte der Armschale mit Flaschenbett, senkrechtem Schlitz für die Platte des Sprühkopfs, Achse des Abzugs und zwei Kanälen für die Schieberarme.",
-                    "Das Flaschenbett umfasst die Flasche etwas mehr als halb: Sie rastet ein und hält auch ohne Haube."],
+                    "Das Flaschenbett umfasst die Flasche etwas mehr als halb: Sie rastet ein. MK4 hat keine Haube. Auf der Daumenseite sitzen die zwei Nasen für die Verschlüsse."],
             "print": "PETG, 25 % Gyroid, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
- "unter": {"txt": ["Klappt auf der Kleinfingerseite am Scharnier auf. Die Armschale ist 5 mm schmaler als bei MK3. Endet 4 cm vor dem Handgelenk."], "print": "PETG, 20 %, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
+ "unter": {"txt": ["Klappt auf der Kleinfingerseite am Scharnier auf, auf der Daumenseite schließen zwei Kniehebel. Die Armschale ist 5 mm schmaler als bei MK3. Endet 4 cm vor dem Handgelenk."], "print": "PETG, 20 %, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
  "abzug": {"txt": ["Finger drücken die Zunge Richtung Handfläche. Sie dreht sich um die vordere Achse und zieht dabei die Schieberarme nach vorne.",
                    "Wangen 4,2 mm dick. Unten dreht sie auf einer Schraube M3 (Loch 3,3 mm), oben sitzt eine Schraube fest (Loch 2,6 mm)."],
            "print": "PETG, 60 % Gyroid, 5 Wände, flach auf der Unterseite, kein Rand, keine Stützen. Am stärksten belastet"},
  "schieber": {"name": "Schieber mit Armen", "txt": ["Druckplatte hinter dem Flaschenboden und zwei Arme bis vorne zum Abzug, alles ein Teil (früher Schieber + 2 Laschen).",
                     "Die Druckscheibe ist 7 mm dicker als bei MK3 und liegt direkt am Flaschenboden. Vorne hat jeder Arm ein Langloch für die Schraube des Abzugs."],
               "print": "PETG, 50 %, 4 Wände, kopfüber, kein Rand, keine Stützen"},
- "haube": {"name": "Haube (optional)", "txt": ["Wird für die Funktion nicht gebraucht: Die Flasche rastet im Bett ein und die Platte steckt im Schlitz.",
-                    "Wer sie druckt, steckt sie von oben auf. Sie verdeckt die Mechanik und hält die Flasche zusätzlich."], "print": "PETG, 15 %, 2 Wände, offen nach unten, Baumstützen nur auf der Platte (Schnittstelle PLA)"},
+ "hebel": {"name": "Verschluss-Hebel", "count": "2×", "txt": ["Kniehebel auf der Daumenseite. Dreht auf einem Stift (1,75-mm-Filament) im Lagerbock der Unterschale.",
+                    "Zu: Hebel an die Schale drücken, er schnappt über den Totpunkt und hält von selbst. Auf: Hebel mit dem Fingernagel wegklappen (geht ca. 35°)."],
+           "print": "PETG, 40 %, 4 Wände, flach auf der Seite, kein Rand, keine Stützen"},
+ "buegel": {"name": "Verschluss-Bügel", "count": "2×", "txt": ["Hängt mit der Querstange über der Nase an der Oberschale. Unten mit einem Filament-Stift am Hebel.",
+                    "0,25 mm kürzer als nötig: Er zieht die beiden Schalen zusammen, wenn der Hebel zu ist."],
+            "print": "PETG, 40 %, 4 Wände, flach, kein Rand, keine Stützen"},
  "flasche": {"name": "Flasche (nachgemessen)", "txt": ["Glasflasche: Ø 25,5 mm, Deckel Ø 23,6 mm, darüber ein Ring Ø 18,1 mm. Glas 7 mm kürzer als bei MK3 angenommen.",
                     "Fährt beim Drücken 4 mm nach vorne. Nicht drucken."]},
  "kopf": {"name": "Sprühkopf (nachgemessen)", "txt": ["Ovale Platte 30 × 15 × 2 mm, Düse 23 mm lang (unten Ø 12,7, oben Ø 6,4 mm).",
@@ -106,13 +123,14 @@ TEILE = {
            "print": "Kaufteil"},
 }
 STEPS = [
- {"t": "Oberschale bereitlegen", "parts": ["halter"], "x": "Flaschenbett nach oben hinlegen. Du brauchst 2 Linsenkopfschrauben M3 × 10 und 2 × M3 × 8 und einen Inbus 2 mm."},
+ {"t": "Oberschale bereitlegen", "parts": ["halter"], "x": "Flaschenbett nach oben hinlegen. Du brauchst 2 Linsenkopfschrauben M3 × 10, 2 × M3 × 8, einen Inbus 2 mm und etwas 1,75-mm-Filament für die Stifte."},
  {"t": "Unterschale anbauen", "parts": ["unter", "pin"], "x": "Scharnierglieder ineinanderstecken und das Stück Filament (1,75 mm, ca. 11 cm) durchschieben. Beide Enden kurz anwärmen und platt drücken."},
  {"t": "Schieber einsetzen", "parts": ["schieber"], "x": "Die Druckscheibe hinten ins Flaschenbett legen, die beiden Arme vorne in die Kanäle links und rechts."},
  {"t": "Abzug ansetzen", "parts": ["abzug", "sachse"], "x": "Die Wangen des Abzugs außen an die Halterung führen und je eine Schraube M3 × 10 durch das untere Wangenloch ins Gehäuse drehen. Nur so fest, dass der Abzug noch leicht dreht."},
  {"t": "Abzug mit den Armen verbinden", "parts": ["svorn"], "x": "Das obere Wangenloch über das Langloch im Arm legen und je eine Schraube M3 × 8 eindrehen. Sie schneidet sich in die Wange. Abzug bewegen: Er muss leicht laufen."},
  {"t": "Flasche einsetzen", "parts": ["flasche", "kopf"], "x": "Erst die Platte des Sprühkopfs senkrecht von oben in den Schlitz vorne stecken, dann die Flasche ins Bett drücken, bis sie einrastet. Der Boden liegt jetzt direkt an der Druckscheibe."},
- {"t": "Haube aufsetzen (optional)", "parts": ["haube"], "x": "Nur wenn gedruckt: gerade von oben aufdrücken, bis sie einrastet."},
+ {"t": "Verschlüsse vorbereiten", "parts": ["hebel", "buegel"], "x": "Je einen Bügel mit einem Stück Filament (ca. 13 mm) unten am Hebel einhängen, dann den Hebel mit einem Stück Filament (ca. 12 mm) im Lagerbock an der Unterschale befestigen. Alle Stiftenden kurz anwärmen und platt drücken."},
+ {"t": "Zumachen", "parts": [], "x": "Unterschale um den Arm klappen, beide Bügel über die Nasen an der Oberschale hängen und die Hebel an die Schale drücken, bis sie über den Totpunkt schnappen. Aufmachen: Hebel mit dem Fingernagel wegklappen."},
  {"t": "Testen", "parts": [], "press": True, "x": "Zuerst mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 4 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten."}]
 
 
@@ -176,19 +194,13 @@ von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
   Fülldichte ....... 60 %, Gyroid
   Stützen AUS, Kein Rand
 
-05 Haube (optional, 1x) - offen nach unten
+10 Verschluss-Hebel (2x) und 11 Verschluss-Bügel (2x) - flach, liegen schon richtig
   Schichthöhe ...... 0,20 mm
-  Wandschleifen .... 2
-  Obere / Untere Schalenschichten ... 4 / 3
-  Fülldichte ....... 15 %, Gyroid
-  Stützen -> Stützen aktivieren .................. AN
-  Stützen -> Typ (Type) .......................... Baum (automatisch) / Tree (auto)
-  Stützen -> Nur auf der Druckplatte (On build plate only) ... AN
-  Stützen -> Filament für Schnittstelle (Support interface filament) ... PLA
-             (PLA in die LINKE Düse legen. Der H2D wechselt dann einfach die Düse,
-              das macht kaum Abfall. PLA klebt nicht an PETG, die Stützen fallen
-              fast von selbst ab.)
-  Ohne PLA stattdessen: Stützen -> Oberer Z-Abstand (Top Z distance) ... 0,24 mm
+  Wandschleifen .... 4
+  Obere / Untere Schalenschichten ... 4 / 4
+  Fülldichte ....... 40 %, Gyroid
+  Stützen AUS, Kein Rand
+  Tipp: alle 4 kleinen Teile zusammen auf eine Platte.
 
 
 REIHENFOLGE
@@ -196,13 +208,15 @@ REIHENFOLGE
 1. Alle Teile zusammen auf eine Platte.
    Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
 2. Schrauben kaufen: 2x M3 x 10 und 2x M3 x 8, Linsenkopf (ISO 7380).
+3. Fuer die Stifte (Scharnier, Hebel, Buegel): 1,75-mm-Filament, ca. 20 cm.
 """
 
 
 def pack(path):
     a, b = w.hinge_axis(); d = b - a
     pin = cq.Workplane(obj=cq.Solid.makeCylinder(0.87, d.Length + 6, a - d.normalized() * 3, d.normalized()))
-    meshes = {"halter": P["1_Oberschale_Halterung"], "unter": P["6_Unterschale"], "haube": P["5_Haube"],
+    meshes = {"halter": P["1_Oberschale_Halterung"], "unter": P["6_Unterschale"],
+              "hebel": HEB_W, "buegel": BUE_W, "hebel_p": HEB, "buegel_p": BUE,
               "schieber": P["2_Schieber_mit_Armen"], "abzug": P["3_Abzug"].translate((-w.PIV_X, 0, -w.PIV_Z)),
               "fl_body": body_only(), "fl_head": head_only(), "pin": pin, "screw8": SC_A, "screw5": SC_V}
     out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "schrauben", "teile": TEILE, "steps": STEPS, "ar": f"ar/{SLUG}.usdz"}
@@ -210,14 +224,14 @@ def pack(path):
                     LK0=w.LK0, LK1=w.LK1, CH1=w.CH1, STROKE=w.STROKE, LEER=w.LEER, HW=w.HW, AZ=w.AZ,
                     hinge=[a.toTuple(), b.toTuple()], pin_len=round(d.Length + 6))
     dr = {}
-    for k, p in {"halter": P["1_Oberschale_Halterung"], "unter": P["6_Unterschale"], "haube": P["5_Haube"],
+    for k, p in {"halter": P["1_Oberschale_Halterung"], "unter": P["6_Unterschale"], "hebel": HEB, "buegel": BUE,
                  "schieber": P["2_Schieber_mit_Armen"], "abzug": P["3_Abzug"]}.items():
         s = p.val(); dr[k] = {"v": round(s.Volume(), 1), "a": round(s.Area(), 1)}
     out["druck"] = dr
     # ---- virtuelles Druckbett (Bambu Lab H2D, sicher nutzbar 300 x 320 mm) ----
     BW, BD, GAP = 300.0, 320.0, 10.0
     inst = [("halter", "halter", 1), ("unter", "unter", 1), ("abzug", "abzug", 1), ("schieber", "schieber", 1),
-            ("haube", "haube", 1)]
+            ("hebel", "hebel_p", 2), ("buegel", "buegel_p", 2)]
     placed = []
     x, y, rowd = GAP, GAP, 0.0
     for pid, gk, cnt in inst:
@@ -231,21 +245,15 @@ def pack(path):
             # Matrix Paket-Geometrie -> Bett: erst rotieren, dann verschieben
             Rm = rot_of(pid)
             sh = part.val()
-            if not np.allclose(Rm, np.eye(3)):
-                sh = sh.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -90) if pid in ("halter", "unter") else \
-                     sh.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 180)
+            sh = rot_shape(pid, sh)
             b2 = sh.BoundingBox()
             t = np.array([px - (b2.xmin + b2.xmax) / 2, py - (b2.ymin + b2.ymax) / 2, -b2.zmin])
             M = np.eye(4); M[:3, :3] = Rm; M[:3, 3] = t
             e = {"id": pid, "geo": gk, "m": [round(float(v), 4) for v in M.flatten()]}
-            if pid == "haube":
-                mm = raster.mesh_of(cq.Workplane(obj=sh.translate(cq.Vector(*t))), 0.1, 0.3)
-                e["stuetzen"] = supports_for(mm)
             placed.append(e)
             x += fw + GAP; rowd = max(rowd, fd)
     out["bett"] = {"w": BW, "d": BD, "name": "Bambu Lab H2D", "teile": placed}
-    print("Druckbett:", len(placed), "Teile, belegt bis y =", round(y + rowd, 1), "mm; Stuetzen Haube:",
-          len(next(p for p in placed if p["id"] == "haube").get("stuetzen", [])))
+    print("Druckbett:", len(placed), "Teile, belegt bis y =", round(y + rowd, 1), "mm")
     json.dump(out, open(path, "w"))
     print("Paket", round(os.path.getsize(path) / 1e6, 2), "MB")
 
@@ -254,7 +262,7 @@ def downloads():
     d = f"{REPO}/downloads/{SLUG}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     hw = ("Dazu kaufen: 2x Linsenkopfschraube M3 x 10 und 2x M3 x 8 (ISO 7380). Material PETG (PLA geht auch). "
           "Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, "
-          "Unterschale 20 %, Haube 15 % (optional). Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.")
+          "Unterschale 20 %, Verschluss-Hebel und -Bügel 40 %. Stifte für Scharnier und Verschlüsse aus 1,75-mm-Filament (zusammen ca. 20 cm), Enden leicht platt drücken.")
     man = {"titel": "Webshooter MK4", "teile": [], "hinweis": hw}
     for key, name, count, p in PRINT:
         p = oriented(key[:2], p)                     # schon richtig gedreht fuers Druckbett
@@ -265,9 +273,12 @@ def downloads():
         man["teile"].append({"name": name, "anzahl": count, "dateien": files, "key": key,
                              "groesse": {f: os.path.getsize(f"{d}/{v}") for f, v in files.items()}})
     asm = cq.Assembly()
-    for key, name, count, p in PRINT[:5]:
+    for key, name, count, p in PRINT[:4]:
         asm.add(p, name=key)
     asm.add(w.flasche(), name="Flasche_nur_Ansicht")
+    for i, xc in enumerate(w.LATCH_X):
+        asm.add(w.hebel(xc), name=f"Verschluss_Hebel_{i + 1}")
+        asm.add(w.buegel(xc, False), name=f"Verschluss_Buegel_{i + 1}")
     for i, s in enumerate((1, -1)):
         for st, x, y, z, n in ((SC_A, w.PIV_X, w.CH1, w.PIV_Z, "M3x10_Achse"), (SC_V, w.PIV_X, w.CH1, w.LINK_Z, "M3x8_vorne")):
             t = st if s > 0 else st.rotate((0, 0, 0), (0, 0, 1), 180)

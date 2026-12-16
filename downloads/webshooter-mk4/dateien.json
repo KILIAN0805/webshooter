@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 1070334,
-    "step": 1368547,
-    "3mf": 353806,
-    "obj": 774720
+    "stl": 780484,
+    "step": 989222,
+    "3mf": 251239,
+    "obj": 562681
    }
   },
   {
@@ -31,7 +31,7 @@
    "groesse": {
     "stl": 137884,
     "step": 185067,
-    "3mf": 35355,
+    "3mf": 35353,
     "obj": 92329
    }
   },
@@ -48,25 +48,8 @@
    "groesse": {
     "stl": 3066084,
     "step": 1607836,
-    "3mf": 1010530,
+    "3mf": 1010529,
     "obj": 2341116
-   }
-  },
-  {
-   "name": "Haube (optional)",
-   "anzahl": 1,
-   "dateien": {
-    "stl": "05_Haube.stl",
-    "step": "05_Haube.step",
-    "3mf": "05_Haube.3mf",
-    "obj": "05_Haube.obj"
-   },
-   "key": "05_Haube",
-   "groesse": {
-    "stl": 949334,
-    "step": 1399400,
-    "3mf": 288132,
-    "obj": 684059
    }
   },
   {
@@ -80,17 +63,51 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 251584,
-    "step": 363193,
-    "3mf": 92028,
-    "obj": 176324
+    "stl": 401784,
+    "step": 530127,
+    "3mf": 134581,
+    "obj": 283108
+   }
+  },
+  {
+   "name": "Verschluss-Hebel",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "10_Verschluss_Hebel.stl",
+    "step": "10_Verschluss_Hebel.step",
+    "3mf": "10_Verschluss_Hebel.3mf",
+    "obj": "10_Verschluss_Hebel.obj"
+   },
+   "key": "10_Verschluss_Hebel",
+   "groesse": {
+    "stl": 101484,
+    "step": 48224,
+    "3mf": 33525,
+    "obj": 64711
+   }
+  },
+  {
+   "name": "Verschluss-Bügel",
+   "anzahl": 2,
+   "dateien": {
+    "stl": "11_Verschluss_Buegel.stl",
+    "step": "11_Verschluss_Buegel.step",
+    "3mf": "11_Verschluss_Buegel.3mf",
+    "obj": "11_Verschluss_Buegel.obj"
+   },
+   "key": "11_Verschluss_Buegel",
+   "groesse": {
+    "stl": 129884,
+    "step": 107642,
+    "3mf": 28146,
+    "obj": 86483
    }
   }
  ],
- "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10 und 2x M3 x 8 (ISO 7380). Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Haube 15 % (optional). Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10 und 2x M3 x 8 (ISO 7380). Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Verschluss-Hebel und -Bügel 40 %. Stifte für Scharnier und Verschlüsse aus 1,75-mm-Filament (zusammen ca. 20 cm), Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 4964061,
+ "zusammenbau_groesse": 3751283,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4_alle_Dateien.zip",
- "zip_groesse": 7270653
+ "zip_groesse": 5768620
 }

@@ -395,6 +395,8 @@ const BASE=[
  {id:'unter',grp:'G',name:'Unterschale',count:'1×',col:GRA,ord:1,txt:['Klappt auf der Kleinfingerseite am Scharnier auf.','Auf der Daumenseite schnappt eine Lippe bündig über die Oberschale. Zum Öffnen an der Griffmulde ziehen.'],print:'PETG, aufrecht, ohne Stützen'},
  {id:'abzug',grp:'M',name:'Abzug (Zunge)',count:'1×',col:ORA,ord:2,txt:['Mittel- und Ringfinger drücken die Zunge Richtung Handfläche.','Sie dreht sich um die vordere Achse, die oberen Enden der Wangen ziehen dabei die Laschen nach vorne.'],print:'PETG, auf der Seite liegend'},
  {id:'lasche',grp:'M',name:'Lasche',count:'2×',col:MECH,ord:3,txt:['Verbindet die Wange des Abzugs mit dem Schieber. Läuft innen im Gehäuse.'],print:'PETG, flach liegend'},
+ {id:'hebel',grp:'M',name:'Verschluss-Hebel',count:'2×',col:MECH,ord:3,txt:['Kniehebel auf der Daumenseite. Dreht auf einem Stift im Lagerbock der Unterschale.'],print:'PETG, flach'},
+ {id:'buegel',grp:'M',name:'Verschluss-Bügel',count:'2×',col:MECH,ord:3,txt:['Hängt über der Nase an der Oberschale und wird vom Hebel straff gezogen.'],print:'PETG, flach'},
  {id:'schieber',grp:'M',name:'Schieber',count:'1×',col:MECH,ord:2,txt:['Sitzt hinter dem Flaschenboden und schiebt die Flasche 7 mm nach vorne gegen den festen Sprühkopf.'],print:'PETG, Scheibe nach unten'},
  {id:'flasche',grp:'P',name:'Flasche (Platzhalter)',count:'–',col:BOT,ord:1,txt:['Bewegt sich beim Drücken nach vorne. Nicht drucken.'],print:'–'},
  {id:'kopf',grp:'P',name:'Sprühkopf (Platzhalter)',count:'–',col:BOT,ord:1,txt:['Steckt fest in der Tasche vorne und bewegt sich nicht. So bleibt das Zielen ruhig.'],print:'–'},
@@ -451,7 +453,9 @@ function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.ma
  K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);buildBed(D.bett||null,G);
  add('halter',G.halter,null,{});
  add('unter',G.unter,null,{eI:V(0,-10,-62),eG:V(0,-10,-62)});
- add('haube',G.haube,null,{eI:V(0,0,85),eG:V(0,0,85)});
+ if(G.haube)add('haube',G.haube,null,{eI:V(0,0,85),eG:V(0,0,85)});
+ if(G.hebel)add('hebel',G.hebel,null,{eI:V(0,28,-8),eG:V(0,22,-6)});
+ if(G.buegel)add('buegel',G.buegel,null,{eI:V(0,44,6),eG:V(0,22,-6)});
  add('flasche',G.fl_body,null,{eI:V(0,0,50),eG:V(0,0,50),mov:'push'});
  add('kopf',G.fl_head,null,{eI:V(0,0,50),eG:V(0,0,50)});
  sch=add('schieber',G.schieber,null,{eI:V(-48,0,22),eG:V(-36,0,46),mov:'push'});
@@ -531,7 +535,7 @@ const ICDL=svg('<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 19.5h
 const ICBACK=svg('<path d="M15 5l-7 7 7 7"/>');
 const DLICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/></svg>';
 const FMT=[['stl','STL','für den Slicer (Standard)'],['3mf','3MF','für den Slicer, kleinere Datei'],['step','STEP','für CAD, z. B. Shapr3D'],['obj','OBJ','für andere 3D-Programme']];
-const KEY2PART={'09':'ttest','01':'halter','02':'schieber','03':'abzug','04':'lasche','05':'haube','06':'unter','07':'pachse','08':'pvorn'};
+const KEY2PART={'10':'hebel','11':'buegel','09':'ttest','01':'halter','02':'schieber','03':'abzug','04':'lasche','05':'haube','06':'unter','07':'pachse','08':'pvorn'};
 const PART2KEY={halter:'01',schieber:'02',abzug:'03',lasche:'04',haube:'05',unter:'06',pachse:'07',phint:'07',pvorn:'08'};
 function entryFor(id){if(!DLM||!PART2KEY[id])return null;return DLM.M.teile.find(t=>t.key&&t.key.startsWith(PART2KEY[id]+'_'))||null}
 function openDl(t){const m=document.getElementById('modal');document.getElementById('mT').textContent=t.name+' herunterladen';
@@ -849,7 +853,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 const FIL=[['Orange',0xf0702a],['Schwarz',0x1b1c1e],['Grau',0x8d939c],['Weiß',0xefefeb],['Rot',0xc8312b],['Blau',0x2f5fd0],['Grün',0x2e9e6b],['Gelb',0xe6c65a],['Silber',0xcfd4db]];
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const colName=c=>{const f=FIL.find(x=>x[1]===c);return f?f[0]:({[GRA]:'Graphit',[MECH]:'Grau',[PINC]:'Gelb',[STEEL]:'Metall',[BOT]:'Klar'})[c]||hex(c)};
-const PRINTABLE=['ttest','halter','unter','haube','abzug','schieber','lasche','pachse','phint','pvorn'];
+const PRINTABLE=['ttest','halter','unter','haube','abzug','schieber','hebel','buegel','lasche','pachse','phint','pvorn'];
 const FIL_STD=0x1b1c1e;
 const filOf=id=>FILMAP[id]!=null?FILMAP[id]:FIL_STD;
 function loadColors(){COLMAP=LS.get('ws-colors-'+slugCur,{})||{};FILMAP=LS.get('ws-fil-'+slugCur,{})||{};colFilter=null}

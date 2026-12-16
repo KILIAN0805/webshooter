@@ -58,19 +58,13 @@ von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
   Fülldichte ....... 60 %, Gyroid
   Stützen AUS, Kein Rand
 
-05 Haube (optional, 1x) - offen nach unten
+10 Verschluss-Hebel (2x) und 11 Verschluss-Bügel (2x) - flach, liegen schon richtig
   Schichthöhe ...... 0,20 mm
-  Wandschleifen .... 2
-  Obere / Untere Schalenschichten ... 4 / 3
-  Fülldichte ....... 15 %, Gyroid
-  Stützen -> Stützen aktivieren .................. AN
-  Stützen -> Typ (Type) .......................... Baum (automatisch) / Tree (auto)
-  Stützen -> Nur auf der Druckplatte (On build plate only) ... AN
-  Stützen -> Filament für Schnittstelle (Support interface filament) ... PLA
-             (PLA in die LINKE Düse legen. Der H2D wechselt dann einfach die Düse,
-              das macht kaum Abfall. PLA klebt nicht an PETG, die Stützen fallen
-              fast von selbst ab.)
-  Ohne PLA stattdessen: Stützen -> Oberer Z-Abstand (Top Z distance) ... 0,24 mm
+  Wandschleifen .... 4
+  Obere / Untere Schalenschichten ... 4 / 4
+  Fülldichte ....... 40 %, Gyroid
+  Stützen AUS, Kein Rand
+  Tipp: alle 4 kleinen Teile zusammen auf eine Platte.
 
 
 REIHENFOLGE
@@ -78,3 +72,4 @@ REIHENFOLGE
 1. Alle Teile zusammen auf eine Platte.
    Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
 2. Schrauben kaufen: 2x M3 x 10 und 2x M3 x 8, Linsenkopf (ISO 7380).
+3. Fuer die Stifte (Scharnier, Hebel, Buegel): 1,75-mm-Filament, ca. 20 cm.

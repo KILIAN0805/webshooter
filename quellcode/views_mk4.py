@@ -5,7 +5,8 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 P=w.parts()
 parts=[("Unterschale",P["6_Unterschale"],"#5a5e66"),("Oberschale",P["1_Oberschale_Halterung"],"#3a3d44"),
-       ("Schieber",P["2_Schieber_mit_Armen"],"#a9afb8"),("Flasche",w.flasche(),"#9cc3ec"),("Abzug",P["3_Abzug"],"#f0702a")]
+       ("Schieber",P["2_Schieber_mit_Armen"],"#a9afb8"),("Flasche",w.flasche(),"#9cc3ec"),("Abzug",P["3_Abzug"],"#f0702a"),
+       ("Hebel",w.hebel(w.LATCH_X[0]).union(w.hebel(w.LATCH_X[1])),"#2f8f6f"),("Buegel",w.buegel(w.LATCH_X[0],False).union(w.buegel(w.LATCH_X[1],False)),"#47b08a")]
 M=[]
 for n,p,c in parts:
     m=raster.mesh_of(p,0.15,0.3); M.append((n,m,c))
@@ -37,6 +38,6 @@ for ax,(t,u,v,d,su,sv,sd) in zip(axs.flat,V):
     ax.text((u0+u1)/2,v0-pad*0.6-1,f"{NM[u]} {u1-u0:.0f} mm",ha='center',va='top',fontsize=11)
     ax.annotate('',(u1+pad*0.6,v0),(u1+pad*0.6,v1),arrowprops=dict(arrowstyle='<->',lw=1))
     ax.text(u1+pad*0.6+1.5,(v0+v1)/2,f"{NM[v]}\n{v1-v0:.0f} mm",va='center',fontsize=11)
-fig.suptitle("Webshooter MK4 ohne Haube, Raster 10 mm",fontsize=18,x=0.02,ha='left')
+fig.suptitle("Webshooter MK4 ohne Haube, mit 2 Kniehebel-Verschlüssen, Raster 10 mm",fontsize=18,x=0.02,ha='left')
 plt.tight_layout(rect=(0,0,1,0.97)); plt.savefig('/home/claude/MK4_Ansichten.png',dpi=110)
 print(lo.round(1),hi.round(1))
