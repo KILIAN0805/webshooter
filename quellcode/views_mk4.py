@@ -4,7 +4,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 P=w.parts()
-parts=[("Unterschale",P["6_Unterschale"],"#5a5e66"),("Oberschale",P["1_Oberschale_Halterung"],"#3a3d44"),
+parts=([("Unterschale",P["6_Unterschale"],"#5a5e66")] if "6_Unterschale" in P else [])+[("Oberschale",P["1_Oberschale_Halterung"],"#3a3d44"),
        ("Schieber",P["2_Schieber_mit_Armen"],"#a9afb8"),("Flasche",w.flasche(),"#9cc3ec"),("Abzug",P["3_Abzug"],"#f0702a"),
        ("Rest",w.flasche_kopf(),"#9cc3ec")]
 M=[]

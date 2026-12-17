@@ -2,17 +2,12 @@
 
 Live: https://kilian0805.github.io/webshooter/
 
-## MK4 (16.12.2026)
-- Echte Schrauben statt gedruckter Steckstifte: 2x M3x10 (Achse) und 2x M3x8 (vorne), Linsenkopf ISO 7380, runde Löcher (2,6 mm zum Einschrauben, 3,3 mm zum Drehen)
-- Armschale 5 mm schmaler (2,5 mm je Seite)
-- Druckscheibe 7 mm dicker nach vorne: liegt direkt am Flaschenboden
-- Kein Toleranz-Testteil mehr
-- Ohne Haube
-- Verschluss wie MK3 (Rastlippe); Variante MK4 Gummiband: 2 Knopfpaare für Haushaltsgummis (`WS_CLOSURE=gummi`)
-- Schieber kann nicht mehr aus dem Lauf: Bettwände greifen hinten gut 1 mm über die Druckscheibe
-- Innenkanten der Armschale vorne und hinten abgerundet
-- Schlitz für die Sprühkopf-Platte 0,2 mm enger (2,2 mm)
-- Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py`, Kollisionstest `quellcode/check_mk4.py`
+## MK4 (Stand 17.12.2026)
+- Echte Schrauben mit Metallgewinde: unten 2x M3x12 + Stoppmutter (fällt in einen Schlitz in der Halterung), oben 2x M3x8 + Mutter (Sechskanttasche innen in der Wange); alle Löcher 3,3 mm, rund
+- Schieber: Druckscheibe wieder 6 mm, liegt direkt am Flaschenboden; hinten eine Zunge im Tunnel der Rückwand -> kann nicht aus dem Lauf
+- Armschale 5 mm schmaler, Innenkanten am Arm abgerundet, Plattenschlitz 2,2 mm
+- Varianten (auf der Website als Umschalter): Befestigung Armschale oder Gummiband (keine Armschale, Gummiring in 4 Haken), Haube mit oder ohne
+- Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py` (`WS_CLOSURE=rast|gummi`, `WS_HAUBE=0|1`)
 
 ## Neues Modell hinzufügen
 1. Datei in den Ordner `modelle` hochladen (auf github.com: Ordner öffnen → „Add file“ → „Upload files“).

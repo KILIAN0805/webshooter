@@ -1,0 +1,75 @@
+SLICER-EINSTELLUNGEN WEBSHOOTER MK4 - Bambu Lab H2D, Bambu Studio
+=====================================================================
+
+GRUNDEINSTELLUNG (oben links, gilt für alle Teile)
+---------------------------------------------------------------------
+Drucker:   Bambu Lab H2D, Düse 0,4 mm
+Düse:      Alles mit EINER Düse drucken (die rechte), nur ein Filament.
+           Weil alles schwarz ist, gibt es keinen Farbwechsel und kein Spül-Abfall.
+Platte:    Textured PEI Plate
+Filament:  PETG (Bambu PETG HF oder Generic PETG), Schwarz
+           Temperaturen NICHT ändern, die kommen aus dem Filament-Profil.
+Prozess:   "0.20mm Standard"
+
+Dann im Prozess-Bereich (Ansicht "Erweitert" einschalten) GLOBAL ändern:
+  Andere   (Others)   -> Rand-Typ (Brim type) ..................... Kein Rand (No brim)
+  Stützen  (Support)  -> Stützen aktivieren (Enable support) ....... AUS
+  Qualität (Quality)  -> Nahtposition (Seam position) .............. Hinten (Back)
+  Qualität (Quality)  -> Elefantenfuß-Kompensation (Elephant foot) . 0,15 mm
+
+Die Dateien sind schon richtig gedreht: NICHT drehen, NICHT "Auf Fläche legen".
+Vor dem Druck die Platte mit Spülmittel und warmem Wasser waschen und gut trocknen.
+
+
+PRO TEIL EINSTELLEN
+---------------------------------------------------------------------
+So geht's: Teil in der Objektliste links anklicken, dann oben im Prozess-Bereich
+von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
+"Einstellungen hinzufügen"). Alles, was unten nicht steht, bleibt wie global.
+
+01 Oberschale / Halterung (1x) - steht auf der flachen Rückseite
+  Schichthöhe (Layer height) ............................ 0,20 mm
+  Stärke -> Wandschleifen (Wall loops) .................. 3
+  Stärke -> Obere Schalenschichten (Top shell layers) ... 5
+  Stärke -> Untere Schalenschichten (Bottom shell layers) 4
+  Stärke -> Fülldichte (Sparse infill density) .......... 25 %
+  Stärke -> Füllmuster (Sparse infill pattern) .......... Gyroid
+  Stützen ............................................... AUS
+  Rand .................................................. Kein Rand
+
+06 Unterschale (1x) - steht auf der flachen Rückseite
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 3
+  Obere / Untere Schalenschichten ... 4 / 4
+  Fülldichte ....... 20 %, Gyroid
+  Stützen AUS, Kein Rand
+
+02 Schieber mit Armen (1x) - kopfüber, flache Seite unten
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 4
+  Obere / Untere Schalenschichten ... 5 / 5
+  Fülldichte ....... 50 %, Gyroid
+  Stützen AUS, Kein Rand
+
+03 Abzug / Zunge (1x) - flach auf der Unterseite  (am stärksten belastet!)
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 5
+  Obere / Untere Schalenschichten ... 6 / 6
+  Fülldichte ....... 60 %, Gyroid
+  Stützen AUS, Kein Rand
+
+05 Haube (1x) - offen nach unten, flache Oberseite unten
+  Schichthöhe ...... 0,20 mm
+  Wandschleifen .... 3
+  Fülldichte ....... 15 %, Gyroid
+  Stützen EIN: Baum (Tree), nur Bauplatte (On build plate only), Winkel 40 Grad
+  Stützen -> Filament für Schnittstelle ... PLA (dann fallen sie fast von selbst ab)
+  Kein Rand
+
+
+REIHENFOLGE
+---------------------------------------------------------------------
+1. Alle Teile zusammen auf eine Platte.
+   Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
+2. Kaufen: 2x M3 x 12 und 2x M3 x 8 Linsenkopf (ISO 7380), 2x Stoppmutter M3 (DIN 985), 2x Mutter M3 (DIN 934).
+3. Scharnierstift: 1,75-mm-Filament, ca. 11 cm.

@@ -37,13 +37,6 @@ von "Global" auf "Objekt" umschalten (oder Rechtsklick auf das Teil ->
   Stützen ............................................... AUS
   Rand .................................................. Kein Rand
 
-06 Unterschale (1x) - steht auf der flachen Rückseite
-  Schichthöhe ...... 0,20 mm
-  Wandschleifen .... 3
-  Obere / Untere Schalenschichten ... 4 / 4
-  Fülldichte ....... 20 %, Gyroid
-  Stützen AUS, Kein Rand
-
 02 Schieber mit Armen (1x) - kopfüber, flache Seite unten
   Schichthöhe ...... 0,20 mm
   Wandschleifen .... 4
@@ -62,5 +55,5 @@ REIHENFOLGE
 ---------------------------------------------------------------------
 1. Alle Teile zusammen auf eine Platte.
    Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
-2. Schrauben kaufen: 2x M3 x 10 und 2x M3 x 8, Linsenkopf (ISO 7380).
-3. Scharnierstift: 1,75-mm-Filament, ca. 11 cm.
+2. Kaufen: 2x M3 x 12 und 2x M3 x 8 Linsenkopf (ISO 7380), 2x Stoppmutter M3 (DIN 985), 2x Mutter M3 (DIN 934).
+3. Gummiring zum Befestigen am Arm (z. B. Einmachgummi).

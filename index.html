@@ -39,6 +39,7 @@ aside{border-left:1px solid var(--line);padding:20px 16px;display:flex;flex-dire
 .ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:6px}
 .ctl label span{color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+#varBar{display:flex;flex-direction:column;gap:8px;margin-top:10px}#varBar:empty{display:none}.vrow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px}.vrow>span{font-size:13px;font-weight:600;color:var(--mut)}.vrow .seg{grid-template-columns:repeat(var(--n),1fr)}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--card)}
 .seg button{border:0;border-radius:9px;min-height:40px;background:transparent;color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--acc);color:#1a0d05}
@@ -269,7 +270,7 @@ ul{border-radius:14px}
   </div>
   <aside>
     <div class="head"><h1>Webshooter</h1><p>Ein Finger dreht, zwei Finger zoomen und verschieben, Teil antippen zum Auswählen.</p></div>
-    <div class="modelbar"><select id="pick" aria-label="Modell auswählen"></select><p class="note" id="srcNote"></p></div>
+    <div class="modelbar"><select id="pick" aria-label="Modell auswählen"></select><div id="varBar"></div><p class="note" id="srcNote"></p></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="ansehen" aria-selected="true">Ansehen</button>
       <button role="tab" data-tab="drucken" aria-selected="false">Drucken</button>
@@ -452,7 +453,7 @@ function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.ma
  PARTS=BASEV.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
  K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);buildBed(D.bett||null,G);
  add('halter',G.halter,null,{});
- add('unter',G.unter,null,{eI:V(0,-10,-62),eG:V(0,-10,-62)});
+ if(G.unter)add('unter',G.unter,null,{eI:V(0,-10,-62),eG:V(0,-10,-62)});
  if(G.haube)add('haube',G.haube,null,{eI:V(0,0,85),eG:V(0,0,85)});
  if(G.hebel)add('hebel',G.hebel,null,{eI:V(0,28,-8),eG:V(0,22,-6)});
  if(G.buegel)add('buegel',G.buegel,null,{eI:V(0,44,6),eG:V(0,22,-6)});
@@ -468,7 +469,7 @@ function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.ma
   if(G.lasche)add(st?'phint':'shint',st?G.stift8:G.screw8,sch.g,{base:V(K.X_PIN,s*(K.LK1),K.LINK_Z),eI:V(0,s*34,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
  }
  const h0=V(...K.hinge[0]),h1=V(...K.hinge[1]),hd=h1.clone().sub(h0).normalize();
- add('pin',G.pin,null,{eI:hd.clone().multiplyScalar(-95).add(V(0,-26,-62)),eG:V(0,-10,-62)});
+ if(G.pin)add('pin',G.pin,null,{eI:hd.clone().multiplyScalar(-95).add(V(0,-26,-62)),eG:V(0,-10,-62)});
  PARTS=BASEV.filter(p=>items.some(i=>i.part===p.id));byId=Object.fromEntries(BASEV.map(p=>[p.id,p]));
  HOME=V(-25,8,0);homeDist=470;
  afterLoad(label||'Webshooter','abzug',false)}
@@ -524,9 +525,30 @@ function listFromGitHub(){if(!/github\.io$/i.test(location.hostname))return Prom
 function pretty(f){return f.replace(/\.[^.]+$/,'').split(/[-_ ]+/).map(w=>/^mk\d+$/i.test(w)?w.toUpperCase():/^(mit|ohne|und|v\d+)$/i.test(w)?w.toLowerCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}
 function listFromManifest(){return fetch('modelle/liste.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})}
 function natural(a,b){return a.name.localeCompare(b.name,'de',{numeric:true})}
-function fillPicker(list){MODELS=list.sort(natural);
- pickEl.innerHTML='';for(const m of MODELS){const o=document.createElement('option');o.value=m.file;o.textContent=m.name;pickEl.append(o)}
+// Varianten: ein Eintrag pro Version (MK1, MK2 ...), Unterschiede als Umschalter darunter
+const VDEF={Befestigung:'Armschale',Haube:'ohne'};const VORD=['Befestigung','Schrauben','Haube'];
+function variantOf(m){const slug=m.file.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();const mk=slug.match(/mk\d+/);
+ const grp=mk?'Webshooter '+mk[0].toUpperCase():m.name;const o={};
+ if(/mit-schrauben/.test(slug))o.Schrauben='mit';else if(/ohne-schrauben/.test(slug))o.Schrauben='ohne';
+ o.Befestigung=/gummiband/.test(slug)?'Gummiband':'Armschale';o.Haube=/-haube(\b|$|-)/.test(slug)?'mit':'ohne';
+ m.grp=grp;m.opt=o;return m}
+let VGROUPS={},CUR=null;
+function fillPicker(list){MODELS=list.sort(natural);VGROUPS={};
+ for(const m of MODELS){variantOf(m);(VGROUPS[m.grp]=VGROUPS[m.grp]||[]).push(m)}
+ pickEl.innerHTML='';for(const g of Object.keys(VGROUPS).sort((a,b)=>a.localeCompare(b,'de',{numeric:true}))){const o=document.createElement('option');o.value=g;o.textContent=g;pickEl.append(o)}
  pickEl.hidden=!MODELS.length}
+function dimsOf(g){const ms=VGROUPS[g]||[];return VORD.filter(d=>new Set(ms.map(m=>m.opt[d])).size>1)}
+function bestIn(g,want){const ms=VGROUPS[g]||[];let best=null,bs=-1;
+ for(const m of ms){let sc=0;for(const d of VORD){const w=want&&want[d]!==undefined?want[d]:VDEF[d];if(m.opt[d]===w)sc+=(want&&want[d]!==undefined)?2:1}
+  if(/\.json$/i.test(m.file))sc+=0.5;if(sc>bs){bs=sc;best=m}}return best}
+function renderVar(){const bar=document.getElementById('varBar');bar.innerHTML='';if(!CUR)return;
+ for(const d of dimsOf(CUR.grp)){const vals=[...new Set(VGROUPS[CUR.grp].map(m=>m.opt[d]))].sort((a,b)=>(a===VDEF[d]?-1:b===VDEF[d]?1:a.localeCompare(b)));
+  const row=document.createElement('div');row.className='vrow';const lab=document.createElement('span');lab.textContent=d;
+  const sg=document.createElement('div');sg.className='seg';sg.style.setProperty('--n',vals.length);sg.setAttribute('role','group');sg.setAttribute('aria-label',d);
+  for(const v of vals){const b=document.createElement('button');b.textContent=v.charAt(0).toUpperCase()+v.slice(1);b.setAttribute('aria-pressed',CUR.opt[d]===v);
+   b.onclick=()=>{if(CUR.opt[d]===v)return;const want=Object.assign({},CUR.opt,{[d]:v});const m=VGROUPS[CUR.grp].find(x=>VORD.every(k=>x.opt[k]===want[k]))||bestIn(CUR.grp,{[d]:v});if(m)openMember(m)};sg.append(b)}
+  row.append(lab,sg);bar.append(row)}}
+function openMember(m){CUR=m;pickEl.value=m.grp;renderVar();openModel(m);try{history.replaceState(null,'','#'+m.file.split('/').pop().replace(/\.[^.]+$/,''))}catch(e){}}
 let DLM=null;
 const svg=d=>`<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const EYE=svg('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>');
@@ -611,12 +633,12 @@ function openModel(m){slugCur=m.file.split('/').pop().replace(/\.[^.]+$/,'');con
    if(d instanceof Blob){const f=new File([d],m.file.split('/').pop());return fileToMeshes(f).then(ms=>loadMeshes(ms,m.name))}
    if(!d.geo||!d.k)throw 0;loadPackage(d,m.name);showDownloads(m.file)})
   .catch(()=>{note.textContent=m.name+' konnte nicht geladen werden.';if(ld)ld.textContent='Modell konnte nicht geladen werden.'})}
-pickEl.onchange=()=>{const m=MODELS.find(x=>x.file===pickEl.value);if(m){openModel(m);try{history.replaceState(null,'','#'+m.file.split('/').pop().replace(/\.[^.]+$/,''))}catch(e){}}};
-listFromGitHub().catch(()=>listFromManifest()).catch(()=>[{name:'Webshooter MK1 ohne Schrauben',file:'modelle/webshooter-mk1-ohne-schrauben.json'},{name:'Webshooter MK1 mit Schrauben',file:'modelle/webshooter-mk1-mit-schrauben.json'}])
+pickEl.onchange=()=>{const m=bestIn(pickEl.value,CUR?CUR.opt:null);if(m)openMember(m)};
+listFromManifest().catch(()=>listFromGitHub()).catch(()=>[{name:'Webshooter MK1 ohne Schrauben',file:'modelle/webshooter-mk1-ohne-schrauben.json'},{name:'Webshooter MK1 mit Schrauben',file:'modelle/webshooter-mk1-mit-schrauben.json'}])
  .then(list=>{fillPicker(list);const want=decodeURIComponent(location.hash.slice(1).split('?')[0]);
-  const pk=MODELS.filter(m=>/\.json$/i.test(m.file));
-  const first=(want&&MODELS.find(m=>m.file.split('/').pop().replace(/\.[^.]+$/,'')===want))||pk[pk.length-1]||MODELS[MODELS.length-1];
-  if(first){pickEl.value=first.file;openModel(first)}});
+  const gs=[...pickEl.options].map(o=>o.value);
+  const first=(want&&MODELS.find(m=>m.file.split('/').pop().replace(/\.[^.]+$/,'')===want))||bestIn(gs[gs.length-1],null);
+  if(first){CUR=first;pickEl.value=first.grp;renderVar();openModel(first)}});
 const ease=t=>t<=0?0:t>=1?1:1-Math.pow(1-t,3);
 const exEl=document.getElementById('ex'),prEl=document.getElementById('pr');
 function update(){idle=0;syncBed();if(!items.length)return;

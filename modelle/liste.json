@@ -26,5 +26,13 @@
  {
   "name": "Webshooter MK4 Gummiband",
   "file": "modelle/webshooter-mk4-gummiband.json"
+ },
+ {
+  "name": "Webshooter MK4 Gummiband mit Haube",
+  "file": "modelle/webshooter-mk4-gummiband-haube.json"
+ },
+ {
+  "name": "Webshooter MK4 mit Haube",
+  "file": "modelle/webshooter-mk4-haube.json"
  }
 ]

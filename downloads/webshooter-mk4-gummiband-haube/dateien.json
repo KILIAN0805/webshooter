@@ -1,0 +1,79 @@
+{
+ "titel": "Webshooter MK4 Gummiband mit Haube",
+ "teile": [
+  {
+   "name": "Oberschale / Halterung",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "01_Oberschale_Halterung.stl",
+    "step": "01_Oberschale_Halterung.step",
+    "3mf": "01_Oberschale_Halterung.3mf",
+    "obj": "01_Oberschale_Halterung.obj"
+   },
+   "key": "01_Oberschale_Halterung",
+   "groesse": {
+    "stl": 786284,
+    "step": 980604,
+    "3mf": 215428,
+    "obj": 557778
+   }
+  },
+  {
+   "name": "Schieber mit Armen",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "02_Schieber_mit_Armen.stl",
+    "step": "02_Schieber_mit_Armen.step",
+    "3mf": "02_Schieber_mit_Armen.3mf",
+    "obj": "02_Schieber_mit_Armen.obj"
+   },
+   "key": "02_Schieber_mit_Armen",
+   "groesse": {
+    "stl": 138684,
+    "step": 197717,
+    "3mf": 35427,
+    "obj": 92956
+   }
+  },
+  {
+   "name": "Abzug (Zunge)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "03_Abzug.stl",
+    "step": "03_Abzug.step",
+    "3mf": "03_Abzug.3mf",
+    "obj": "03_Abzug.obj"
+   },
+   "key": "03_Abzug",
+   "groesse": {
+    "stl": 3068484,
+    "step": 1657351,
+    "3mf": 1008784,
+    "obj": 2343024
+   }
+  },
+  {
+   "name": "Haube",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "05_Haube.stl",
+    "step": "05_Haube.step",
+    "3mf": "05_Haube.3mf",
+    "obj": "05_Haube.obj"
+   },
+   "key": "05_Haube",
+   "groesse": {
+    "stl": 955534,
+    "step": 1382871,
+    "3mf": 287027,
+    "obj": 688622
+   }
+  }
+ ],
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 12 + 2 Stoppmuttern M3, 2x M3 x 8 + 2 Muttern M3. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm hält ein Gummiring in 4 Haken. Haube 15 %, Stützen nur unter dem Deckel.",
+ "zusammenbau": "00_Zusammenbau.step",
+ "zusammenbau_groesse": 4296233,
+ "anleitung": "Druckanleitung_Bambu_H2D.txt",
+ "zip": "webshooter-mk4-gummiband-haube_alle_Dateien.zip",
+ "zip_groesse": 6255630
+}
