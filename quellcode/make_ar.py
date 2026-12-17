@@ -85,7 +85,7 @@ def build(pkg_path, out_usdz, mit_haube=True):
     grey = material(st, L + "/Grau", (0.55, 0.56, 0.58), 0.5)
     base = "/Webshooter/CAD"
     add_mesh(st, base + "/Oberschale", geo["halter"], black)
-    add_mesh(st, base + "/Unterschale", geo["unter"], black)
+    if "unter" in geo: add_mesh(st, base + "/Unterschale", geo["unter"], black)
     for gk, nm in (("hebel", "Verschluss_Hebel"), ("buegel", "Verschluss_Buegel")):
         if gk in geo: add_mesh(st, f"{base}/{nm}", geo[gk], black)
     if mit_haube and "haube" in geo: add_mesh(st, base + "/Haube", geo["haube"], black)
