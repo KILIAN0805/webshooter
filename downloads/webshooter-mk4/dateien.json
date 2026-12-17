@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 780484,
-    "step": 989222,
-    "3mf": 251239,
-    "obj": 562681
+    "stl": 879734,
+    "step": 1024782,
+    "3mf": 285167,
+    "obj": 631824
    }
   },
   {
@@ -31,7 +31,7 @@
    "groesse": {
     "stl": 137884,
     "step": 185067,
-    "3mf": 35353,
+    "3mf": 35350,
     "obj": 92329
    }
   },
@@ -48,7 +48,7 @@
    "groesse": {
     "stl": 3066084,
     "step": 1607836,
-    "3mf": 1010529,
+    "3mf": 1010536,
     "obj": 2341116
    }
   },
@@ -63,51 +63,17 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 401784,
-    "step": 530127,
-    "3mf": 134581,
-    "obj": 283108
-   }
-  },
-  {
-   "name": "Verschluss-Hebel",
-   "anzahl": 2,
-   "dateien": {
-    "stl": "10_Verschluss_Hebel.stl",
-    "step": "10_Verschluss_Hebel.step",
-    "3mf": "10_Verschluss_Hebel.3mf",
-    "obj": "10_Verschluss_Hebel.obj"
-   },
-   "key": "10_Verschluss_Hebel",
-   "groesse": {
-    "stl": 101484,
-    "step": 48224,
-    "3mf": 33525,
-    "obj": 64711
-   }
-  },
-  {
-   "name": "Verschluss-Bügel",
-   "anzahl": 2,
-   "dateien": {
-    "stl": "11_Verschluss_Buegel.stl",
-    "step": "11_Verschluss_Buegel.step",
-    "3mf": "11_Verschluss_Buegel.3mf",
-    "obj": "11_Verschluss_Buegel.obj"
-   },
-   "key": "11_Verschluss_Buegel",
-   "groesse": {
-    "stl": 129884,
-    "step": 107642,
-    "3mf": 28146,
-    "obj": 86483
+    "stl": 351084,
+    "step": 432849,
+    "3mf": 122858,
+    "obj": 247796
    }
   }
  ],
- "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10 und 2x M3 x 8 (ISO 7380). Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %, Verschluss-Hebel und -Bügel 40 %. Stifte für Scharnier und Verschlüsse aus 1,75-mm-Filament (zusammen ca. 20 cm), Enden leicht platt drücken.",
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10 und 2x M3 x 8 (ISO 7380). Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 3751283,
+ "zusammenbau_groesse": 3360835,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4_alle_Dateien.zip",
- "zip_groesse": 5768620
+ "zip_groesse": 5595410
 }

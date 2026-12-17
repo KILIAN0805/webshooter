@@ -8,7 +8,9 @@ Live: https://kilian0805.github.io/webshooter/
 - Druckscheibe 7 mm dicker nach vorne: liegt direkt am Flaschenboden
 - Kein Toleranz-Testteil mehr
 - Ohne Haube
-- 2 Kniehebel-Verschlüsse auf der Daumenseite (Hebel + Bügel je 2x, Gelenke aus 1,75-mm-Filament), ohne Stützen druckbar
+- Verschluss wie MK3 (Rastlippe); Variante MK4 Gummiband: 2 Knopfpaare für Haushaltsgummis (`WS_CLOSURE=gummi`)
+- Schieber kann nicht mehr aus dem Lauf: Bettwände greifen hinten gut 1 mm über die Druckscheibe
+- Innenkanten der Armschale vorne und hinten abgerundet
 - Schlitz für die Sprühkopf-Platte 0,2 mm enger (2,2 mm)
 - Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py`, Kollisionstest `quellcode/check_mk4.py`
 

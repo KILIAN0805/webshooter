@@ -22,5 +22,9 @@
  {
   "name": "Webshooter MK4",
   "file": "modelle/webshooter-mk4.json"
+ },
+ {
+  "name": "Webshooter MK4 Gummiband",
+  "file": "modelle/webshooter-mk4-gummiband.json"
  }
 ]
