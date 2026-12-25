@@ -24,7 +24,7 @@ PUSH_MAX = STROKE + 0.3     # Mechanik schafft etwas mehr als den Hub
 # ---------------- Arm (16 / 21 cm) ----------------
 WRIST_C, FORE_C, FORE_D = 168.0, 218.0, 120.0
 R_ARM = 50.0
-S_X0, S_X1 = -94.0, -40.0      # Armroehre buendig mit dem Gehaeuse hinten (stehend druckbar)
+S_X0, S_X1 = -99.0, -40.0      # Armroehre buendig mit dem Gehaeuse hinten (stehend druckbar)
 S_CL, S_T = 1.5, 2.8
 NARROW = 2.5               # Schale je Seite 2,5 mm schmaler (MK4)
 U_X1 = -40.0               # Unterschale endet 4 cm vor dem Handgelenk (Oberschale: 1,4 cm)
@@ -46,10 +46,11 @@ X_FL_BACK = -3.0 - T_FL
 T_SLOT = T_FL + 0.2          # MK4: 0,2 mm enger (Platte hatte zu viel Luft)
 D_PIN, H_FIX, H_ROT = 3.0, 3.3, 3.3      # Schraube M3: alle Loecher 3,3 mm, Gewinde kommt von Metallmuttern
 INS_D = 4.0                              # Loch fuer Messing-Gewindeeinsatz M3 (wird eingeschmolzen)
-INS_U_L, INS_O_L = 5.7, 4.0              # Einsatz unten (Halterung) / oben (Wange)
+INS_U_L = 5.7                            # Einsatz unten (Halterung)
+LOCK_AF, LOCK_T = 5.5, 4.0               # Stoppmutter M3 DIN 985 oben, sitzt innen am Schieberarm
 X_CAP = X_FL_BACK - GAP
 X_BOT = X_CAP - L_CAP - L_BODY
-PUSH_T = 6.0              # Druckscheibe wieder duenn; liegt trotzdem direkt am Flaschenboden
+PUSH_T = 11.0             # lang, damit sie auch bei vollem Hub tief unter den Ueberhaengen bleibt
 LEER = 1.0                 # kaum Luft hinter dem Schieber (Flasche wird von oben eingeklickt)
 X_REAR = X_BOT - PUSH_T - LEER
 X_END = X_REAR - 4.0          # Rueckwand 4 mm
@@ -201,7 +202,8 @@ def knopf(xc, up):
 
 WING_Y = 26.0                 # Gummiband-Variante: Auflageflaechen bis hierhin
 BAND_W = 32.0                 # Kanal fuer 30-mm-Stoffgummiband (Ring, ueber die Hand gezogen)
-BAND_PAD = 2.5                # so dick sind die Polster zwischen den Kanaelen (= Bandfreiraum)
+BAND_PAD = 3.5                # Hoehe des Tunnels fuers Band (Naht liegt mit drin)
+BAND_FLOOR = 1.2              # Boden unter dem Tunnel, liegt auf der Haut
 N_BAND = int(os.environ.get("WS_BAENDER", "2"))
 BAND_X = ((X_END + 2 + BAND_W / 2, -10.0 - BAND_W / 2) if N_BAND == 2 else ((X_END - 8.0) / 2,))
 
@@ -222,10 +224,10 @@ def _gummi_basis(body):
     durch die das Stoffgummiband quer unter der Halterung durchlaeuft."""
     shell_ = xcyl(R_ARM + 3.0, X_END, -8.0, 0, -R_ARM).cut(xcyl(R_ARM, X_END - 1, 0, 0, -R_ARM))
     body = body.union(shell_.intersect(box(X_END, -8.0, -WING_Y, WING_Y, -12.0, 0.5)))
-    pad = xcyl(R_ARM, X_END, -8.0, 0, -R_ARM).cut(xcyl(R_ARM - BAND_PAD, X_END - 1, 0, 0, -R_ARM))
+    pad = xcyl(R_ARM, X_END, -8.0, 0, -R_ARM).cut(xcyl(R_ARM - BAND_PAD - BAND_FLOOR, X_END - 1, 0, 0, -R_ARM))
     pad = pad.intersect(box(X_END, -8.0, -WING_Y, WING_Y, -15.0, 0.5))
     for xc in BAND_X:
-        pad = pad.cut(box(xc - BAND_W / 2, xc + BAND_W / 2, -40, 40, -20, 2))
+        pad = pad.cut(xcyl(R_ARM, xc - BAND_W / 2, xc + BAND_W / 2, 0, -R_ARM).cut(xcyl(R_ARM - BAND_PAD, xc - 20, xc + 20, 0, -R_ARM)))   # Tunnel, unten bleibt der Boden
     body = body.union(pad)
     try:
         f = body.edges(cq.selectors.BoxSelector((X_END - 1, WING_Y - 0.5, -16), (0, WING_Y + 0.5, 1))).fillet(1.2)
@@ -238,7 +240,7 @@ def _gummi_basis(body):
         pass
     if HAUBE:
         body = rastpfosten(body)
-    return body.cut(xcyl(R_ARM - BAND_PAD, X_END - 1, 1, 0, -R_ARM))
+    return body.cut(xcyl(R_ARM - BAND_PAD - BAND_FLOOR, X_END - 1, 1, 0, -R_ARM))
 
 
 def flare(c, x_edge, d):
@@ -259,18 +261,17 @@ def flare(c, x_edge, d):
 def halterung():
     arm = xcyl(R_ARM, X_END - 1, 1, 0, -R_ARM)
     body = rbox(X_END, 0, -HW, HW, -9, RAIL_TOP, 2.5, "|X")     # Rueckseite plan, nur Laengskanten rund
-    body = body.union(rbox(-16, 0, -HWF, HWF, -9, RAIL_TOP, 2.5))
-    body = body.union(rbox(-6.4, 0, -HWF, HWF, -9, TOP, 2.0))
-    # 45-Grad-Uebergaenge: stehend gedruckt (Rueckseite unten) gibt es keine Ueberhaenge
-    dw = HWF - HW
-    for sg in (1, -1):
-        body = body.union(cq.Workplane("XY").workplane(offset=-9)
-                          .polyline([(-16 - dw - 0.5, sg * (HW - 0.5)), (-15.5, sg * (HW - 0.5)), (-15.5, sg * HWF)]).close()
-                          .extrude(RAIL_TOP + 9))
-    dz = TOP - RAIL_TOP
-    body = body.union(wedge(-HWF, HWF, [(-6.4 - dz - 0.5, RAIL_TOP - 0.5), (-6.0, RAIL_TOP - 0.5), (-6.0, TOP)])
-                      if False else
-                      cq.Workplane("XZ").workplane(offset=-HWF).polyline([(-6.4 - dz - 0.5, RAIL_TOP - 0.5), (-6.0, RAIL_TOP - 0.5), (-6.0, TOP)]).close().extrude(2 * HWF))
+    # Kopf vorne: ein Block bis TOP, weich aus dem Flaschenbett herausgeformt (Loft statt Keile und Stufen)
+    HEAD_TOP = LINK_Z - 5.0 - 0.6                                  # Augen der Schieberarme laufen knapp darueber
+    body = body.union(rbox(-16, 0, -HWF, HWF, -9, HEAD_TOP, 2.5, "|X"))
+    secs = []
+    for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+        e = t * t * (3 - 2 * t)                                   # weicher Anfang und Ende
+        x = -30.0 + 14.0 * t
+        hw_, zt_ = HW + (HWF - HW) * e, RAIL_TOP + (HEAD_TOP - RAIL_TOP) * e
+        wr = cq.Workplane("YZ").workplane(offset=x).center(0, (zt_ - 9) / 2).rect(2 * hw_, zt_ + 9).val()
+        secs.append(wr.fillet2D(2.5, wr.Vertices()))
+    body = body.union(cq.Workplane(obj=cq.Solid.makeLoft(secs, False)))
     body = body.cut(arm)
     if CLOSURE == "gummi":
         return _halter_rest(_gummi_basis(body))
@@ -307,6 +308,9 @@ def _halter_rest(body):
     op = math.sqrt(R ** 2 - LIP ** 2)
     body = body.cut(box(X_REAR, -40, -op, op, AZ, TOP + 10))
     body = body.cut(box(-40, XS, -R, R, AZ, TOP + 10))
+    for sg in (1, -1):                                   # Bettkante laeuft schraeg aus statt Stufe
+        body = body.cut(cq.Workplane("XY").workplane(offset=AZ).polyline(
+            [(-48, sg * op), (-40, sg * R), (-40, sg * (op - 1)), (-48, sg * (op - 1))]).close().extrude(TOP + 10 - AZ))
     rh = D_HUB / 2 + 0.6                         # Hubzone durch die Wand
     body = body.cut(xcyl(rh, -6.5, -3 - T_SLOT + 0.05, 0, AZ))
     body = body.cut(box(-6.5, -3 - T_SLOT + 0.05, -rh, rh, AZ, TOP + 10))
@@ -318,7 +322,6 @@ def _halter_rest(body):
     body = body.cut(xcyl(rn, -3.1, 0.1, 0, AZ))
     body = body.cut(box(-3.1, 0.1, -rn, rn, AZ, TOP + 10))
     for s in (1, -1):
-        body = body.cut(box(-17, 2.0, *sym(LK0 - 1.4, LK1 + 0.3, s), LINK_Z - 5.6, 60))   # Kanal Schieberarme (+ Platz fuer die Schraubenspitze)
         body = body.cut(ycyl(INS_D / 2, *sym(HWF - INS_U_L - 0.6, HWF + 0.1, s), PIV_X, PIV_Z))   # Messing-Einsatz M3x5,7 von aussen
     # Hinten greifen die Bettwaende weit ueber die Druckscheibe (Oeffnung nur fuer den Steg des Schiebers).
     # Vorne bleibt das Bett offen: Schieber dort einlegen und nach hinten unter die Ueberhaenge schieben.
@@ -455,7 +458,7 @@ def abzug(angle=0.0):
         a = a.cut(reg)
     a = a.cut(ycyl(H_ROT / 2, -30, 30, PIV_X, PIV_Z))        # dreht auf der Achsschraube
     a = a.cut(ycyl(H_FIX / 2, -30, 30, PIV_X, LINK_Z))       # Schraube geht durch die Wange, laeuft im Langloch
-    a = a.cut(ycyl(INS_D / 2, *sym(CH1 - INS_O_L - 0.3, CH1 + 0.1, 1), PIV_X, LINK_Z)).cut(ycyl(INS_D / 2, *sym(CH1 - INS_O_L - 0.3, CH1 + 0.1, -1), PIV_X, LINK_Z))   # Messing-Einsatz M3x4 von aussen
+    pass                                                     # oben: Schraube M3x14 durch, Stoppmutter innen am Schieberarm   # Messing-Einsatz M3x4 von aussen
     if angle:
         a = a.rotate((PIV_X, 0, PIV_Z), (PIV_X, 1, PIV_Z), angle)
     return a
@@ -622,7 +625,7 @@ def haube(lift=0.0):
     h = _haube0(0).union(blende())
     if CLOSURE == "gummi":
         h = h.cut(xcyl(R_ARM + 3.3, X_END - 5, 5, 0, -R_ARM))       # liegt auf den Fluegeln auf
-        h = h.cut(xcyl(R_ARM - BAND_PAD - 0.5, X_END - 5, 5, 0, -R_ARM))
+        h = h.cut(xcyl(R_ARM - BAND_PAD - BAND_FLOOR - 0.5, X_END - 5, 5, 0, -R_ARM))
     # MK4: Vertiefungen innen fuer die Schraubenkoepfe (Achse fest, vordere Schraube wandert mit dem Abzug)
     for sg in (1, -1):
         y0, y1 = sym(CH1 - 0.5, W_IN_F + 1.6, sg)     # nur innen, aussen bleibt die Haube zu (0,8 mm Wand)
@@ -632,6 +635,13 @@ def haube(lift=0.0):
             z = PIV_Z + ARM_S * math.cos(a)
             h = h.cut(ycyl(3.5, y0, y1, PIV_X + ARM_S * math.sin(a), z))
     return h.translate((0, 0, lift)) if lift else h
+
+
+def stoppmutter():
+    """M3 DIN 985 (nur Ansicht): Sechskant 2,9 mm + Kunststoffring, Achse Y, Auflageflaeche bei y=0, nach -Y."""
+    hx = cq.Workplane("XZ").polygon(6, LOCK_AF / math.cos(math.pi / 6)).extrude(2.9).translate((0, 0, 0))
+    ring = ycyl(2.5, -LOCK_T, -2.9, 0, 0)
+    return hx.union(ring).cut(ycyl(1.5, -LOCK_T - 1, 1, 0, 0))
 
 
 def einsatz(L, od=4.6):
@@ -665,7 +675,7 @@ def schraube(L, head=1.65, hr=2.85):
 
 
 L_ACHSE = 10                # M3x10: Wange + Luft + Messing-Einsatz unten (5,7)
-L_VORN = 8                  # M3x8: Messing-Einsatz in der Wange + Schieberarm, Spitze im Kanal
+L_VORN = 14                 # M3x14: Wange + Schieberarm + Stoppmutter innen, 1 mm Ueberstand
 
 
 def parts():

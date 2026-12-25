@@ -120,6 +120,8 @@ def build(pkg_path, out_usdz, mit_haube=True):
             add_mesh(st, f"{base}/Stift_Achse_{i}", st8, pmat, (R, np.array([k["PIV_X"], s * k["CH1"], k["PIV_Z"]])))
         if "ins_u" in geo:
             add_mesh(st, f"{base}/Einsatz_unten_{i}", geo["ins_u"], brass, (R, np.array([k["PIV_X"], s * k["HWF"], k["PIV_Z"]])))
+        if "nut" in geo:
+            add_mesh(st, f"{base}/Abzug_dreht/Stoppmutter_{i}", geo["nut"], grey, (R, np.array([0, s * (k["LK0"] - 0.1), k["LINK_Z"] - k["PIV_Z"]])))
         if "ins_o" in geo:
             add_mesh(st, f"{base}/Abzug_dreht/Einsatz_oben_{i}", geo["ins_o"], brass, (R, np.array([0, s * k["CH1"], k["LINK_Z"] - k["PIV_Z"]])))
     # alte Versionen: Laschen

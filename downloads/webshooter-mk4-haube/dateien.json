@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 1036884,
-    "step": 1423784,
-    "3mf": 341554,
-    "obj": 745511
+    "stl": 923884,
+    "step": 1278737,
+    "3mf": 310518,
+    "obj": 660612
    }
   },
   {
@@ -30,8 +30,8 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 133884,
-    "step": 186111,
-    "3mf": 32921,
+    "step": 186119,
+    "3mf": 32952,
     "obj": 89556
    }
   },
@@ -47,8 +47,8 @@
    "key": "03_Abzug",
    "groesse": {
     "stl": 3066084,
-    "step": 1607827,
-    "3mf": 1010446,
+    "step": 1607834,
+    "3mf": 1009469,
     "obj": 2341116
    }
   },
@@ -63,10 +63,10 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 946334,
-    "step": 1159489,
-    "3mf": 289434,
-    "obj": 682272
+    "stl": 947134,
+    "step": 1159674,
+    "3mf": 289531,
+    "obj": 682904
    }
   },
   {
@@ -80,17 +80,17 @@
    },
    "key": "06_Unterschale",
    "groesse": {
-    "stl": 346984,
-    "step": 423270,
-    "3mf": 121578,
-    "obj": 244745
+    "stl": 344284,
+    "step": 433391,
+    "3mf": 121014,
+    "obj": 242925
    }
   }
  ],
- "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 8, 2x Messing-Gewindeeinsatz M3 x 5,7, 2x M3 x 4, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken. Haube 15 %, Stützen nur unter dem Deckel.",
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 14, 2x Stoppmutter M3, 2x Messing-Gewindeeinsatz M3 x 5,7, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken. Haube 15 %, Stützen nur unter dem Deckel.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 6833350,
+ "zusammenbau_groesse": 7217676,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4-haube_alle_Dateien.zip",
- "zip_groesse": 7779808
+ "zip_groesse": 7781761
 }

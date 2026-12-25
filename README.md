@@ -2,13 +2,13 @@
 
 Live: https://kilian0805.github.io/webshooter/
 
-## MK4 (Stand 25.12.2026)
-- Messing-Gewindeeinsätze statt Muttern: unten 2x M3x5,7 in der Halterung (Loch 4,0 mm), Schraube M3x10 läuft frei durch den Abzug und wird mit Schraubensicherung leicht lose gesichert; oben 2x M3x4 in der Wange, Schraube M3x8 fest
-- Schieber: keine Zunge mehr. Hinten greifen die Bettwände weit über die Druckscheibe (Öffnung 15 mm), vorne bleibt das Bett offen zum Einlegen
-- Rückseite der Halterung ganz plan, Überhänge vorne angefast
-- Armschale 5 mm schmaler, Innenkanten am Arm abgerundet, Plattenschlitz 2,2 mm
-- Varianten (Umschalter auf der Website): Armschale oder Gummiband (Stoffgummi 30 mm als genähter Ring, 1 oder 2 Kanäle unter der Halterung), Haube mit oder ohne
-- Schrauben mit modelliertem Gewinde, Einsätze als eigene Teile im Viewer und im AR-Modell
+## MK4 (Stand 25.12.2026, abends)
+- Unten: Messing-Gewindeeinsatz M3x5,7 in der Halterung (Loch 4,0 mm), Schraube M3x10 läuft frei durch den Abzug, mit Schraubensicherung leicht lose gesichert
+- Oben: Schraube M3x14 von außen durch Wange und Langloch, Stoppmutter innen am Schieberarm (nicht festziehen)
+- Schieber: Druckscheibe 11 mm, hinten greifen die Bettwände weit drüber; bei vollem Hub stecken noch ca. 6 mm darunter. Halterung dafür 5 mm länger
+- Kopf vorne neu: ein Block, weich aus dem Flaschenbett herausgeformt, keine Keile, Stufen und Kanalreste mehr; Bettkante läuft bei x = -40 schräg aus statt mit Sprung
+- Rückseite der Halterung plan
+- Varianten (Umschalter): Armschale oder Gummiband (Stoffgummi 30 mm, 1 oder 2 geschlossene Tunnel, Band durchfädeln und zum Ring nähen), Haube mit oder ohne
 - Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py` (`WS_CLOSURE=rast|gummi`, `WS_BAENDER=1|2`, `WS_HAUBE=0|1`)
 
 ## Neues Modell hinzufügen

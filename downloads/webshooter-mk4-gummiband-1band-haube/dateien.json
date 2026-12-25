@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 632484,
-    "step": 913140,
-    "3mf": 174488,
-    "obj": 451031
+    "stl": 438884,
+    "step": 669140,
+    "3mf": 122239,
+    "obj": 310170
    }
   },
   {
@@ -30,8 +30,8 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 133884,
-    "step": 186111,
-    "3mf": 32919,
+    "step": 186119,
+    "3mf": 32947,
     "obj": 89556
    }
   },
@@ -47,8 +47,8 @@
    "key": "03_Abzug",
    "groesse": {
     "stl": 3066084,
-    "step": 1607827,
-    "3mf": 1010448,
+    "step": 1607834,
+    "3mf": 1009476,
     "obj": 2341116
    }
   },
@@ -63,17 +63,17 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 949134,
-    "step": 1223680,
-    "3mf": 289995,
-    "obj": 684285
+    "stl": 953834,
+    "step": 1489414,
+    "3mf": 292948,
+    "obj": 687616
    }
   }
  ],
- "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 8, 2x Messing-Gewindeeinsatz M3 x 5,7, 2x M3 x 4, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm hält ein Ring aus Stoffgummiband 30 mm, durch den Kanal unter der Halterung. Haube 15 %, Stützen nur unter dem Deckel.",
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 14, 2x Stoppmutter M3, 2x Messing-Gewindeeinsatz M3 x 5,7, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm hält ein Ring aus Stoffgummiband 30 mm, durch den Tunnel unter der Halterung, zusammengenäht. Haube 15 %, Stützen nur unter dem Deckel.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 6384609,
+ "zusammenbau_groesse": 6939863,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4-gummiband-1band-haube_alle_Dateien.zip",
- "zip_groesse": 6651576
+ "zip_groesse": 6721928
 }

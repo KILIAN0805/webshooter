@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 461684,
-    "step": 550029,
-    "3mf": 127985,
-    "obj": 328602
+    "stl": 267284,
+    "step": 316173,
+    "3mf": 77972,
+    "obj": 187576
    }
   },
   {
@@ -30,8 +30,8 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 133884,
-    "step": 186111,
-    "3mf": 32918,
+    "step": 186119,
+    "3mf": 32951,
     "obj": 89556
    }
   },
@@ -47,16 +47,16 @@
    "key": "03_Abzug",
    "groesse": {
     "stl": 3066084,
-    "step": 1607827,
-    "3mf": 1010452,
+    "step": 1607834,
+    "3mf": 1009475,
     "obj": 2341116
    }
   }
  ],
- "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 8, 2x Messing-Gewindeeinsatz M3 x 5,7, 2x M3 x 4, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm hält ein Ring aus Stoffgummiband 30 mm, durch den Kanal unter der Halterung.",
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 14, 2x Stoppmutter M3, 2x Messing-Gewindeeinsatz M3 x 5,7, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm hält ein Ring aus Stoffgummiband 30 mm, durch den Tunnel unter der Halterung, zusammengenäht.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 4831203,
+ "zusammenbau_groesse": 5121519,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4-gummiband-1band_alle_Dateien.zip",
- "zip_groesse": 5025626
+ "zip_groesse": 4929897
 }

@@ -405,6 +405,7 @@ const BASE=[
  {id:'svorn',grp:'K',name:'Schraube Lasche vorne M3×5',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf. Durch die Wange in die Lasche.'],print:'Kaufteil'},
  {id:'eunten',grp:'K',name:'Gewindeeinsatz unten M3',count:'2×',col:BRASS,ord:4,txt:['Messing-Gewindeeinsatz, mit dem Lötkolben in die Halterung eingeschmolzen.'],print:'Kaufteil'},
  {id:'eoben',grp:'K',name:'Gewindeeinsatz oben M3',count:'2×',col:BRASS,ord:4,txt:['Kurzer Messing-Gewindeeinsatz in der Wange des Abzugs.'],print:'Kaufteil'},
+ {id:'mutter',grp:'K',name:'Stoppmutter M3',count:'2×',col:STEEL,ord:4,txt:['DIN 985, innen am Schieberarm.'],print:'Kaufteil'},
  {id:'shint',grp:'K',name:'Schraube Lasche hinten M3×8',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf. Durch die Lasche in den Schieber.'],print:'Kaufteil'},
  {id:'ttest',grp:'-',name:'Toleranz-Testteil',count:'1×',col:0x1b1c1e,ord:9,txt:['Prüft vor dem eigentlichen Druck, ob Stifte und Sprühkopf-Platte passen.'],print:'PETG, 20 %, flach'},
  {id:'pachse',grp:'K',name:'Steckstift Achse',count:'2×',col:PINC,ord:4,txt:['Gedruckter Stift statt Schraube: Schaft 3,0 mm, 8 mm lang, Kopf 5,7 mm.','Dreht sich frei im Abzug und sitzt stramm (Presssitz) in der Halterung. Die Haube liegt direkt vor dem Kopf, dadurch kann er nicht herausrutschen.'],print:'PETG, liegend auf der flachen Seite'},
@@ -470,6 +471,7 @@ function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.ma
   add(st?'pvorn':'svorn',st?G.stift5:G.screw5,abz.g,{base:V(0,s*K.CH1,K.LINK_Z-K.PIV_Z),eI:V(0,s*32,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
   if(G.ins_u)add('eunten',G.ins_u,null,{base:V(K.PIV_X,s*K.HWF,K.PIV_Z),eI:V(56,s*29,-20),eG:V(0,0,0),rz:s<0?Math.PI:0});
   if(G.ins_o)add('eoben',G.ins_o,abz.g,{base:V(0,s*K.CH1,K.LINK_Z-K.PIV_Z),eI:V(0,s*26,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
+  if(G.nut)add('mutter',G.nut,abz.g,{base:V(0,s*(K.LK0-0.1),K.LINK_Z-K.PIV_Z),eI:V(0,s*6,16),eG:V(0,0,0),rz:s<0?Math.PI:0});
   if(G.lasche)add(st?'phint':'shint',st?G.stift8:G.screw8,sch.g,{base:V(K.X_PIN,s*(K.LK1),K.LINK_Z),eI:V(0,s*34,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
  }
  const h0=V(...K.hinge[0]),h1=V(...K.hinge[1]),hd=h1.clone().sub(h0).normalize();
@@ -1000,7 +1002,7 @@ function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!too
    row('Blau zeigen (andere Version):',ids=>!ids.some(id=>CMPHIDE.has(id)),(ids,on)=>ids.forEach(id=>on?CMPHIDE.delete(id):CMPHIDE.add(id)));
    row('Aktuelle Version zeigen:',ids=>!ids.some(id=>hidden.has(id)),(ids,on)=>{ids.forEach(id=>on?hidden.delete(id):hidden.add(id));buildList()});
    P.append(box)}}}
-const CMPG=[['Oberschale',['halter','eunten']],['Unterschale',['unter','pin']],['Haube',['haube']],['Schieber',['schieber','lasche','phint','shint']],['Abzug',['abzug','pachse','pvorn','sachse','svorn','eoben']],['Flasche',['flasche','kopf']]];
+const CMPG=[['Oberschale',['halter','eunten']],['Unterschale',['unter','pin']],['Haube',['haube']],['Schieber',['schieber','lasche','phint','shint']],['Abzug',['abzug','pachse','pvorn','sachse','svorn','eoben','mutter']],['Flasche',['flasche','kopf']]];
 const CMPHIDE=new Set();
 function placeCut(){const s3=sphereOf(items.filter(i=>i.m.visible));if(!s3)return;
  const nC=cutAxis==='laengs'?V(0,1,0):cutAxis==='quer'?V(-1,0,0):V(0,0,-1);let n=V(nC.x,nC.z,-nC.y);if(cutFlip)n.negate();
