@@ -71,5 +71,7 @@ REIHENFOLGE
 ---------------------------------------------------------------------
 1. Alle Teile zusammen auf eine Platte.
    Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
-2. Kaufen: 2x M3 x 12 und 2x M3 x 8 Linsenkopf (ISO 7380), 2x Stoppmutter M3 (DIN 985), 2x Mutter M3 (DIN 934).
+2. Kaufen: 2x M3 x 10 und 2x M3 x 8 Linsenkopf (ISO 7380), 2x Messing-Gewindeeinsatz M3 x 5,7 und 2x M3 x 4 (Loch 4,0 mm),
+   2x Unterlegscheibe M3, mittelfeste Schraubensicherung (z. B. Loctite 243).
+   Löcher für die Einsätze sind fertig im Modell, nicht aufbohren.
 3. Scharnierstift: 1,75-mm-Filament, ca. 11 cm.

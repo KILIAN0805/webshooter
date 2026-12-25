@@ -83,6 +83,7 @@ def build(pkg_path, out_usdz, mit_haube=True):
     glass = material(st, L + "/Glas", (0.08, 0.2, 0.7), 0.12, 0.55)
     white = material(st, L + "/Weiss", (0.92, 0.92, 0.9), 0.4)
     grey = material(st, L + "/Grau", (0.55, 0.56, 0.58), 0.5)
+    brass = material(st, L + "/Messing", (0.79, 0.63, 0.24), 0.3, metal=0.9)
     base = "/Webshooter/CAD"
     add_mesh(st, base + "/Oberschale", geo["halter"], black)
     if "unter" in geo: add_mesh(st, base + "/Unterschale", geo["unter"], black)
@@ -117,6 +118,10 @@ def build(pkg_path, out_usdz, mit_haube=True):
                      (R, np.array([0, s * k["CH1"], k["LINK_Z"] - k["PIV_Z"]])))
         if st8 is not None:
             add_mesh(st, f"{base}/Stift_Achse_{i}", st8, pmat, (R, np.array([k["PIV_X"], s * k["CH1"], k["PIV_Z"]])))
+        if "ins_u" in geo:
+            add_mesh(st, f"{base}/Einsatz_unten_{i}", geo["ins_u"], brass, (R, np.array([k["PIV_X"], s * k["HWF"], k["PIV_Z"]])))
+        if "ins_o" in geo:
+            add_mesh(st, f"{base}/Abzug_dreht/Einsatz_oben_{i}", geo["ins_o"], brass, (R, np.array([0, s * k["CH1"], k["LINK_Z"] - k["PIV_Z"]])))
     # alte Versionen: Laschen
     if "lasche" in geo:
         for i, s in enumerate((1, -1)):

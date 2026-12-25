@@ -2,12 +2,14 @@
 
 Live: https://kilian0805.github.io/webshooter/
 
-## MK4 (Stand 17.12.2026)
-- Echte Schrauben mit Metallgewinde: unten 2x M3x12 + Stoppmutter (fällt in einen Schlitz in der Halterung), oben 2x M3x8 + Mutter (Sechskanttasche innen in der Wange); alle Löcher 3,3 mm, rund
-- Schieber: Druckscheibe wieder 6 mm, liegt direkt am Flaschenboden; hinten eine Zunge im Tunnel der Rückwand -> kann nicht aus dem Lauf
+## MK4 (Stand 25.12.2026)
+- Messing-Gewindeeinsätze statt Muttern: unten 2x M3x5,7 in der Halterung (Loch 4,0 mm), Schraube M3x10 läuft frei durch den Abzug und wird mit Schraubensicherung leicht lose gesichert; oben 2x M3x4 in der Wange, Schraube M3x8 fest
+- Schieber: keine Zunge mehr. Hinten greifen die Bettwände weit über die Druckscheibe (Öffnung 15 mm), vorne bleibt das Bett offen zum Einlegen
+- Rückseite der Halterung ganz plan, Überhänge vorne angefast
 - Armschale 5 mm schmaler, Innenkanten am Arm abgerundet, Plattenschlitz 2,2 mm
-- Varianten (auf der Website als Umschalter): Befestigung Armschale oder Gummiband (keine Armschale, Gummiring in 4 Haken), Haube mit oder ohne
-- Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py` (`WS_CLOSURE=rast|gummi`, `WS_HAUBE=0|1`)
+- Varianten (Umschalter auf der Website): Armschale oder Gummiband (Stoffgummi 30 mm als genähter Ring, 1 oder 2 Kanäle unter der Halterung), Haube mit oder ohne
+- Schrauben mit modelliertem Gewinde, Einsätze als eigene Teile im Viewer und im AR-Modell
+- Quellcode: `quellcode/webshooter_mk4.py`, Export `quellcode/make_mk4.py` (`WS_CLOSURE=rast|gummi`, `WS_BAENDER=1|2`, `WS_HAUBE=0|1`)
 
 ## Neues Modell hinzufügen
 1. Datei in den Ordner `modelle` hochladen (auf github.com: Ordner öffnen → „Add file“ → „Upload files“).

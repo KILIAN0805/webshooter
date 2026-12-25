@@ -6,12 +6,15 @@ import webshooter_mk4 as w, raster
 
 REPO = "/home/claude/webshooter"
 _E = __import__("os").environ
-SLUG = "webshooter-mk4" + ("-gummiband" if _E.get("WS_CLOSURE") == "gummi" else "") + ("-haube" if _E.get("WS_HAUBE") == "1" else "")
+SLUG = "webshooter-mk4" + ((("-gummiband-1band" if w.N_BAND == 1 else "-gummiband-2baender")) if _E.get("WS_CLOSURE") == "gummi" else "") + ("-haube" if _E.get("WS_HAUBE") == "1" else "")
 P = w.parts()
 GUMMI = w.CLOSURE == "gummi"
 HAUBE = w.HAUBE
-NAME = "Webshooter MK4" + (" Gummiband" if GUMMI else "") + (" mit Haube" if HAUBE else "")
+NB = w.N_BAND
+BAND_TXT = "1 Band" if NB == 1 else "2 Bänder"
+NAME = "Webshooter MK4" + (f" Gummiband {BAND_TXT}" if GUMMI else "") + (" mit Haube" if HAUBE else "")
 SC_A, SC_V = w.schraube(w.L_ACHSE), w.schraube(w.L_VORN)
+INS_U, INS_O = w.einsatz(w.INS_U_L), w.einsatz(w.INS_O_L)
 
 
 PRINT = [("01_Oberschale_Halterung", "Oberschale / Halterung", 1, P["1_Oberschale_Halterung"]),
@@ -98,42 +101,53 @@ def enc(wp):
 
 TEILE = {
  "halter": {"txt": ["Obere Hälfte der Armschale mit Flaschenbett, senkrechtem Schlitz für die Platte des Sprühkopfs, Achse des Abzugs und zwei Kanälen für die Schieberarme.",
-                    "Das Flaschenbett umfasst die Flasche etwas mehr als halb: Sie rastet ein. Hinten läuft die Zunge des Schiebers durch einen Tunnel, so kann er nicht nach oben aus dem Lauf.",
-                    ("Statt Armschale: zwei gewölbte Flügel liegen auf dem Unterarm, je zwei Haken links und rechts für einen Gummiring." if GUMMI else "Die Armschale ist 5 mm schmaler als bei MK3, die Kanten am Arm sind innen abgerundet.")],
+                    "Das Flaschenbett umfasst die Flasche etwas mehr als halb: Sie rastet ein. Hinten, wo die Druckscheibe läuft, greifen die Wände weit über die Scheibe (Öffnung oben nur 15 mm). Vorne ist das Bett offen, dort wird der Schieber eingelegt.",
+                    "Unten links und rechts je ein Loch Ø 4,0 mm für einen Messing-Gewindeeinsatz M3 × 5,7. Darin dreht sich die Achse des Abzugs.",
+                    (f"Statt Armschale: gewölbte Flügel auf dem Unterarm. Darunter {'ein Kanal' if NB == 1 else 'zwei Kanäle'} (32 mm breit, 2,5 mm hoch) für ein Stoffgummiband 30 mm, das quer unter der Halterung durchläuft." if GUMMI else "Die Armschale ist 5 mm schmaler als bei MK3, die Kanten am Arm sind innen abgerundet.")],
             "print": "PETG, 25 % Gyroid, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
  "unter": {"txt": [("Klappt auf der Kleinfingerseite am Scharnier auf. Auf der Daumenseite halten zwei Gummibänder über je zwei Knöpfen die Schale zu." if GUMMI else "Klappt auf der Kleinfingerseite am Scharnier auf, auf der Daumenseite rastet die Lippe ein."),
                    "Die Armschale ist 5 mm schmaler als bei MK3, die Kanten am Arm sind innen abgerundet. Endet 4 cm vor dem Handgelenk."], "print": "PETG, 20 %, 3 Wände, steht auf der flachen Rückseite, kein Rand, keine Stützen"},
  "abzug": {"txt": ["Finger drücken die Zunge Richtung Handfläche. Sie dreht sich um die vordere Achse und zieht dabei die Schieberarme nach vorne.",
-                   "Wangen 4,2 mm dick. Unten dreht sie auf einer Schraube M3 (Loch 3,3 mm), oben sitzt eine Schraube fest (Loch 2,6 mm)."],
+                   "Wangen 4,2 mm dick. Unten dreht sie auf der Schraube M3 (Loch 3,3 mm, Schraube läuft frei). Oben je ein Loch Ø 4,0 mm für einen kurzen Messing-Gewindeeinsatz M3 × 4."],
            "print": "PETG, 60 % Gyroid, 5 Wände, flach auf der Unterseite, kein Rand, keine Stützen. Am stärksten belastet"},
  "schieber": {"name": "Schieber mit Armen", "txt": ["Druckplatte hinter dem Flaschenboden und zwei Arme bis vorne zum Abzug, alles ein Teil (früher Schieber + 2 Laschen).",
-                    "Die Druckscheibe ist 7 mm dicker als bei MK3 und liegt direkt am Flaschenboden. Vorne hat jeder Arm ein Langloch für die Schraube des Abzugs."],
+                    "Die Druckscheibe ist 7 mm dicker als bei MK3 und liegt direkt am Flaschenboden. Der Steg über der Scheibe ist schmal (13 mm), damit er zwischen den Überhängen hinten durchpasst; die Querplatte zu den Armen liegt darüber. Vorne hat jeder Arm ein Langloch für die Schraube des Abzugs."],
               "print": "PETG, 50 %, 4 Wände, kopfüber, kein Rand, keine Stützen"},
- "haube": {"name": "Haube", "count": "1×", "txt": ["Deckel über Flasche und Mechanik, rastet auf zwei Pfostenpaaren ein. Innen kleine Vertiefungen für die Schraubenköpfe, hinten eine Aussparung für die Zunge des Schiebers."],
+ "haube": {"name": "Haube", "count": "1×", "txt": ["Deckel über Flasche und Mechanik, rastet auf zwei Pfostenpaaren ein. Innen kleine Vertiefungen für die Schraubenköpfe."],
            "print": "PETG, 15 %, 3 Wände, offen nach unten, Stützen nur unter dem Deckel"},
  "flasche": {"name": "Flasche (nachgemessen)", "txt": ["Glasflasche: Ø 25,5 mm, Deckel Ø 23,6 mm, darüber ein Ring Ø 18,1 mm. Glas 7 mm kürzer als bei MK3 angenommen.",
                     "Fährt beim Drücken 4 mm nach vorne. Nicht drucken."]},
  "kopf": {"name": "Sprühkopf (nachgemessen)", "txt": ["Ovale Platte 30 × 15 × 2 mm, Düse 23 mm lang (unten Ø 12,7, oben Ø 6,4 mm).",
                     "Steckt fest im Schlitz vorne und bewegt sich nicht."]},
- "sachse": {"name": "Schraube Achse M3×12 + Stoppmutter", "count": "2×",
-            "txt": ["Linsenkopfschraube M3 × 12 (ISO 7380) mit Stoppmutter M3 (DIN 985). Die Mutter fällt von oben in einen Schlitz in der Halterung. Schraube durch Abzug und Gehäuse in die Mutter drehen, nur so fest, dass der Abzug leicht dreht. Die Stoppmutter hält die Einstellung."],
+ "sachse": {"name": "Schraube Achse M3×10", "count": "2×",
+            "txt": ["Linsenkopfschraube M3 × 10 (ISO 7380), Innensechskant 2 mm. Geht durch das untere Loch der Wange (3,3 mm, läuft frei) in den Messing-Einsatz der Halterung und greift dort 5,4 mm.",
+                    "Nicht ganz festziehen, sonst klemmt der Abzug: eindrehen bis Anschlag, dann eine Viertel- bis halbe Umdrehung zurück, bis der Abzug leicht dreht. Damit sie sich nicht losdreht, vorher einen Tropfen mittelfeste Schraubensicherung (z. B. Loctite 243) aufs Gewinde. Eine M3-Unterlegscheibe zwischen Kopf und Wange hilft."],
             "print": "Kaufteil"},
- "svorn": {"name": "Schraube vorne M3×8 + Mutter", "count": "2×",
-           "txt": ["Linsenkopfschraube M3 × 8 mit normaler Mutter M3 (DIN 934). Die Mutter sitzt in einer Sechskanttasche innen in der Wange. Die Schraube darf fest angezogen werden, sie klemmt nur die Wange. Ihr Schaft läuft frei im Langloch des Schieberarms."],
+ "svorn": {"name": "Schraube vorne M3×8", "count": "2×",
+           "txt": ["Linsenkopfschraube M3 × 8. Wird von außen in den Messing-Einsatz in der Wange gedreht und darf fest. Ihr glatter Teil steht innen 3,8 mm heraus und läuft im Langloch des Schieberarms."],
+           "print": "Kaufteil"},
+ "eunten": {"name": "Gewindeeinsatz unten M3 × 5,7", "count": "2×",
+            "txt": ["Messing-Gewindeeinsatz (Rändel, für Kunststoff) M3, 5,7 mm lang, außen ca. 4,6 mm. Loch in der Halterung 4,0 mm, 6,3 mm tief.",
+                    "Mit dem Lötkolben (Spitze für Einsätze oder eine alte, ca. 220 °C für PETG) senkrecht von außen einschmelzen, bis er bündig ist. Nicht verkanten, kurz abkühlen lassen."],
+            "print": "Kaufteil"},
+ "eoben": {"name": "Gewindeeinsatz oben M3 × 4", "count": "2×",
+           "txt": ["Kurzer Messing-Gewindeeinsatz M3, 4 mm lang. Loch in der Wange 4,0 mm, geht durch. Von außen bündig einschmelzen, innen darf er nicht überstehen (sonst streift er am Schieberarm)."],
            "print": "Kaufteil"},
 }
 STEPS = [
- {"t": "Halterung bereitlegen", "parts": ["halter"], "x": "Flaschenbett nach oben hinlegen. Du brauchst 2 Linsenkopfschrauben M3 × 12 mit 2 Stoppmuttern M3, 2 × M3 × 8 mit 2 normalen Muttern M3 und einen Inbus 2 mm" + (" sowie einen Gummiring (z. B. Einmachgummi)." if GUMMI else ".")}]
+ {"t": "Halterung bereitlegen", "parts": ["halter"], "x": "Du brauchst 2 Schrauben M3 × 10 und 2 × M3 × 8 (Linsenkopf, Inbus 2 mm), 4 Messing-Gewindeeinsätze M3 (2 × 5,7 mm, 2 × 4 mm lang), 2 Unterlegscheiben M3, mittelfeste Schraubensicherung und einen Lötkolben" + (f", dazu {'einen Ring' if NB == 1 else 'zwei Ringe'} aus Stoffgummiband 30 mm." if GUMMI else ".")},
+ {"t": "Einsätze unten einschmelzen", "parts": ["eunten"], "x": "Halterung auf die Seite legen, Loch nach oben. Den langen Einsatz (5,7 mm) mit der kleinen Seite ins Loch stellen und mit dem Lötkolben (ca. 220 °C) gerade hineindrücken, bis er bündig mit der Außenfläche ist. Andere Seite genauso. Aufquellendes Plastik am Rand mit dem Cutter wegnehmen."},
+ {"t": "Einsätze im Abzug einschmelzen", "parts": ["abzug", "eoben"], "x": "Die kurzen Einsätze (4 mm) von außen in die oberen Löcher der Wangen einschmelzen, bündig. Innen darf nichts überstehen."}]
 if not GUMMI:
     STEPS.append({"t": "Unterschale anbauen", "parts": ["unter", "pin"], "x": "Scharnierglieder ineinanderstecken und das Stück Filament (1,75 mm, ca. 11 cm) durchschieben. Beide Enden kurz anwärmen und platt drücken."})
 STEPS += [
- {"t": "Schieber einsetzen", "parts": ["schieber"], "x": "Den Schieber schräg halten und die Zunge hinten in den Tunnel der Rückwand schieben, dann die Druckscheibe ins Bett legen und die Arme vorne in die Kanäle."},
- {"t": "Abzug ansetzen", "parts": ["abzug", "sachse"], "x": "Je eine Stoppmutter M3 von oben in die Schlitze links und rechts in der Halterung fallen lassen. Dann die Wangen des Abzugs außen anlegen und je eine Schraube M3 × 12 durch das untere Wangenloch in die Mutter drehen. Nur so fest, dass der Abzug noch leicht dreht."},
- {"t": "Abzug mit den Armen verbinden", "parts": ["svorn"], "x": "Vorher je eine M3-Mutter innen in die Sechskanttasche der Wange drücken. Dann das obere Wangenloch über das Langloch im Arm legen und je eine Schraube M3 × 8 von außen in die Mutter drehen. Die darf fest. Abzug bewegen: Er muss leicht laufen."},
+ {"t": "Schieber einsetzen", "parts": ["schieber"], "x": "Den Schieber vorne im offenen Teil des Betts einlegen (Scheibe etwa 7 mm vor den Überhängen), die Arme dabei in die Kanäle. Dann nach hinten schieben: Die Scheibe rutscht unter die Überhänge und kann nicht mehr nach oben raus. Ist später die Flasche drin, kann er auch nicht mehr nach vorne."},
+ {"t": "Abzug ansetzen", "parts": ["sachse"], "x": "Wangen außen an die Halterung legen. Je eine Schraube M3 × 10 mit Unterlegscheibe und einem Tropfen Schraubensicherung durch das untere Wangenloch in den Einsatz drehen. Bis Anschlag, dann eine Viertel- bis halbe Umdrehung zurück, bis der Abzug leicht dreht. Sicherung 10 Minuten anziehen lassen, dabei nicht mehr verdrehen."},
+ {"t": "Abzug mit den Armen verbinden", "parts": ["svorn"], "x": "Das obere Wangenloch über das Langloch im Arm legen und je eine Schraube M3 × 8 von außen durch den Einsatz drehen, bis der Kopf anliegt. Die darf fest, das Ende läuft frei im Langloch. Abzug bewegen: Er muss leicht laufen."},
  {"t": "Flasche einsetzen", "parts": ["flasche", "kopf"], "x": "Erst die Platte des Sprühkopfs senkrecht von oben in den Schlitz vorne stecken, dann die Flasche ins Bett drücken, bis sie einrastet. Der Boden liegt direkt an der Druckscheibe."}]
 if HAUBE:
     STEPS.append({"t": "Haube aufsetzen", "parts": ["haube"], "x": "Gerade von oben aufdrücken, bis sie auf den Pfosten einrastet."})
-STEPS.append({"t": "Am Arm befestigen", "parts": [], "x": ("Auf den Unterarm setzen, den Gummiring unter dem Arm durchführen und links und rechts in die Haken einhängen (vorne und hinten je einen, oder einen langen über Kreuz)." if GUMMI else "Unterschale um den Arm klappen und auf der Daumenseite andrücken, bis die Lippe einrastet. Aufmachen: an der Griffmulde mit dem Fingernagel aufhebeln.")})
+STEPS.append({"t": "Am Arm befestigen", "parts": [], "x": ((f"Den Gummiring durch den Kanal unter der Halterung ziehen, dann die Hand durch den Ring stecken und den Webshooter auf den Unterarm schieben. Der Ring ist aus Stoffgummiband 30 mm zusammengenäht, so lang, dass er straff sitzt, aber nicht einschnürt (etwa Unterarmumfang minus 3 cm)." if NB == 1 else "Je einen Gummiring durch die beiden Kanäle unter der Halterung ziehen, dann die Hand durch beide Ringe stecken und den Webshooter auf den Unterarm schieben. Die Ringe sind aus Stoffgummiband 30 mm zusammengenäht; der hintere ist etwas länger als der vordere, weil der Arm dort dicker ist (je etwa Umfang an der Stelle minus 3 cm).") if GUMMI else "Unterschale um den Arm klappen und auf der Daumenseite andrücken, bis die Lippe einrastet. Aufmachen: an der Griffmulde mit dem Fingernagel aufhebeln.")})
 STEPS.append({"t": "Testen", "parts": [], "press": True, "x": "Zuerst mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 4 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten."})
 
 
@@ -201,13 +215,15 @@ REIHENFOLGE
 ---------------------------------------------------------------------
 1. Alle Teile zusammen auf eine Platte.
    Auf der Website unter Drucken -> Druckplatte sieht man, wie sie liegen.
-2. Kaufen: 2x M3 x 12 und 2x M3 x 8 Linsenkopf (ISO 7380), 2x Stoppmutter M3 (DIN 985), 2x Mutter M3 (DIN 934).
+2. Kaufen: 2x M3 x 10 und 2x M3 x 8 Linsenkopf (ISO 7380), 2x Messing-Gewindeeinsatz M3 x 5,7 und 2x M3 x 4 (Loch 4,0 mm),
+   2x Unterlegscheibe M3, mittelfeste Schraubensicherung (z. B. Loctite 243).
+   Löcher für die Einsätze sind fertig im Modell, nicht aufbohren.
 3. Scharnierstift: 1,75-mm-Filament, ca. 11 cm.
 """
 if GUMMI:
     _a = ANLEITUNG.index("06 Unterschale (1x)"); _b = ANLEITUNG.index("02 Schieber mit Armen")
     ANLEITUNG = ANLEITUNG[:_a] + ANLEITUNG[_b:]
-    ANLEITUNG = ANLEITUNG.replace("3. Scharnierstift: 1,75-mm-Filament, ca. 11 cm.", "3. Gummiring zum Befestigen am Arm (z. B. Einmachgummi).")
+    ANLEITUNG = ANLEITUNG.replace("3. Scharnierstift: 1,75-mm-Filament, ca. 11 cm.", "3. Stoffgummiband 30 mm breit, " + ("ein Ring" if NB == 1 else "zwei Ringe") + " zusammengenäht.")
 if HAUBE:
     _r = ANLEITUNG.index("REIHENFOLGE")
     ANLEITUNG = ANLEITUNG[:_r] + """05 Haube (1x) - offen nach unten, flache Oberseite unten
@@ -229,14 +245,14 @@ def pack(path):
     meshes = {"halter": P["1_Oberschale_Halterung"],
 
               "schieber": P["2_Schieber_mit_Armen"], "abzug": P["3_Abzug"].translate((-w.PIV_X, 0, -w.PIV_Z)),
-              "fl_body": body_only(), "fl_head": head_only(), "screw8": SC_A, "screw5": SC_V}
+              "fl_body": body_only(), "fl_head": head_only(), "screw8": SC_A, "screw5": SC_V, "ins_u": INS_U, "ins_o": INS_O}
     if not GUMMI:
         meshes["unter"] = P["6_Unterschale"]; meshes["pin"] = pin
     if HAUBE:
         meshes["haube"] = P["5_Haube"]
     out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "schrauben", "teile": TEILE, "steps": STEPS, "ar": f"ar/{SLUG}.usdz"}
     out["k"] = dict(PAD_X=w.PAD_X, PIV_X=w.PIV_X, PIV_Z=w.PIV_Z, LINK_Z=w.LINK_Z, ARM_S=w.ARM_S, X_PIN=w.X_BOT - w.PUSH_T / 2,
-                    LK0=w.LK0, LK1=w.LK1, CH1=w.CH1, STROKE=w.STROKE, LEER=w.LEER, HW=w.HW, AZ=w.AZ,
+                    LK0=w.LK0, LK1=w.LK1, CH1=w.CH1, HWF=w.HWF, STROKE=w.STROKE, LEER=w.LEER, HW=w.HW, AZ=w.AZ,
                     hinge=[a.toTuple(), b.toTuple()], pin_len=round(d.Length + 6))
     dr = {}
     for k, p in {kk: meshes[kk] if kk != "abzug" else P["3_Abzug"] for kk in ("halter", "unter", "haube", "schieber", "abzug") if kk in meshes}.items():
@@ -277,9 +293,9 @@ def pack(path):
 
 def downloads():
     d = f"{REPO}/downloads/{SLUG}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
-    hw = ("Dazu kaufen: 2x Linsenkopfschraube M3 x 12 + 2 Stoppmuttern M3, 2x M3 x 8 + 2 Muttern M3. Material PETG (PLA geht auch). "
+    hw = ("Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 8, 2x Messing-Gewindeeinsatz M3 x 5,7, 2x M3 x 4, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). "
           "Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, "
-          + ("Am Arm hält ein Gummiring in 4 Haken." if GUMMI else "Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.") + (" Haube 15 %, Stützen nur unter dem Deckel." if HAUBE else ""))
+          + (("Am Arm hält ein Ring aus Stoffgummiband 30 mm, durch den Kanal unter der Halterung." if NB == 1 else "Am Arm halten zwei Ringe aus Stoffgummiband 30 mm, durch die Kanäle unter der Halterung.") if GUMMI else "Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.") + (" Haube 15 %, Stützen nur unter dem Deckel." if HAUBE else ""))
     man = {"titel": NAME, "teile": [], "hinweis": hw}
     for key, name, count, p in PRINT:
         p = oriented(key[:2], p)                     # schon richtig gedreht fuers Druckbett
@@ -295,7 +311,8 @@ def downloads():
     asm.add(w.flasche(), name="Flasche_nur_Ansicht")
 
     for i, s in enumerate((1, -1)):
-        for st, x, y, z, n in ((SC_A, w.PIV_X, w.CH1, w.PIV_Z, "M3x12_Achse"), (SC_V, w.PIV_X, w.CH1, w.LINK_Z, "M3x8_vorne")):
+        for st, x, y, z, n in ((SC_A, w.PIV_X, w.CH1, w.PIV_Z, "M3x10_Achse"), (SC_V, w.PIV_X, w.CH1, w.LINK_Z, "M3x8_vorne"),
+                               (INS_U, w.PIV_X, w.HWF, w.PIV_Z, "Einsatz_M3x5_7"), (INS_O, w.PIV_X, w.CH1, w.LINK_Z, "Einsatz_M3x4")):
             t = st if s > 0 else st.rotate((0, 0, 0), (0, 0, 1), 180)
             asm.add(t.translate((x, s * y, z)), name=f"Schraube_{n}_{i + 1}")
     asm.save(f"{d}/00_Zusammenbau.step")

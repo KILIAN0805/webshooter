@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 980184,
-    "step": 1086362,
-    "3mf": 310785,
-    "obj": 702972
+    "stl": 800284,
+    "step": 980429,
+    "3mf": 258989,
+    "obj": 573847
    }
   },
   {
@@ -29,10 +29,10 @@
    },
    "key": "02_Schieber_mit_Armen",
    "groesse": {
-    "stl": 138684,
-    "step": 197717,
-    "3mf": 35427,
-    "obj": 92956
+    "stl": 133884,
+    "step": 186111,
+    "3mf": 32918,
+    "obj": 89556
    }
   },
   {
@@ -46,10 +46,10 @@
    },
    "key": "03_Abzug",
    "groesse": {
-    "stl": 3068484,
-    "step": 1657351,
-    "3mf": 1008783,
-    "obj": 2343024
+    "stl": 3066084,
+    "step": 1607827,
+    "3mf": 1010452,
+    "obj": 2341116
    }
   },
   {
@@ -65,15 +65,15 @@
    "groesse": {
     "stl": 346984,
     "step": 423270,
-    "3mf": 121569,
+    "3mf": 121576,
     "obj": 244745
    }
   }
  ],
- "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 12 + 2 Stoppmuttern M3, 2x M3 x 8 + 2 Muttern M3. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 8, 2x Messing-Gewindeeinsatz M3 x 5,7, 2x M3 x 4, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Unterschale 20 %. Scharnierstift: 1,75-mm-Filament, ca. 11 cm, Enden leicht platt drücken.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 3490921,
+ "zusammenbau_groesse": 5705310,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4_alle_Dateien.zip",
- "zip_groesse": 5712919
+ "zip_groesse": 6112443
 }

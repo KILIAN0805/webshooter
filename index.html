@@ -389,7 +389,7 @@ ul{border-radius:14px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
-const ORA=0xf0702a, GRA=0x2b2e34, MECH=0x8d939c, STEEL=0xcfd4db, BOT=0xa9b8c8, PINC=0xe6c65a;
+const ORA=0xf0702a, GRA=0x2b2e34, MECH=0x8d939c, STEEL=0xcfd4db, BOT=0xa9b8c8, PINC=0xe6c65a, BRASS=0xc9a03c;
 const BASE=[
  {id:'haube',grp:'G',name:'Haube',count:'1×',col:ORA,ord:0,txt:['Wird nach oben abgezogen und rastet an vier Nasen ein, die von außen nicht zu sehen sind.','Zwei Stege innen drücken Sprühkopf und Flasche nach unten.'],print:'PETG, auf der Seite liegend, mit Stützen'},
  {id:'halter',grp:'G',name:'Oberschale / Halterung',count:'1×',col:GRA,ord:9,txt:['Obere Hälfte der Armschale. Trägt Flaschenbett, Sprühkopf-Tasche, Achse des Abzugs und die Laschen-Kanäle.'],print:'PETG, aufrecht (Handgelenk-Ende unten), Stützen im Flaschenbett'},
@@ -403,6 +403,8 @@ const BASE=[
  {id:'kopf',grp:'P',name:'Sprühkopf (Platzhalter)',count:'–',col:BOT,ord:1,txt:['Steckt fest in der Tasche vorne und bewegt sich nicht. So bleibt das Zielen ruhig.'],print:'–'},
  {id:'sachse',grp:'K',name:'Schraube Achse M3×8',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf (ISO 7380). Achse des Abzugs, schneidet sich ins Plastik der Halterung.'],print:'Kaufteil'},
  {id:'svorn',grp:'K',name:'Schraube Lasche vorne M3×5',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf. Durch die Wange in die Lasche.'],print:'Kaufteil'},
+ {id:'eunten',grp:'K',name:'Gewindeeinsatz unten M3',count:'2×',col:BRASS,ord:4,txt:['Messing-Gewindeeinsatz, mit dem Lötkolben in die Halterung eingeschmolzen.'],print:'Kaufteil'},
+ {id:'eoben',grp:'K',name:'Gewindeeinsatz oben M3',count:'2×',col:BRASS,ord:4,txt:['Kurzer Messing-Gewindeeinsatz in der Wange des Abzugs.'],print:'Kaufteil'},
  {id:'shint',grp:'K',name:'Schraube Lasche hinten M3×8',count:'2×',col:STEEL,ord:4,txt:['Linsenkopf. Durch die Lasche in den Schieber.'],print:'Kaufteil'},
  {id:'ttest',grp:'-',name:'Toleranz-Testteil',count:'1×',col:0x1b1c1e,ord:9,txt:['Prüft vor dem eigentlichen Druck, ob Stifte und Sprühkopf-Platte passen.'],print:'PETG, 20 %, flach'},
  {id:'pachse',grp:'K',name:'Steckstift Achse',count:'2×',col:PINC,ord:4,txt:['Gedruckter Stift statt Schraube: Schaft 3,0 mm, 8 mm lang, Kopf 5,7 mm.','Dreht sich frei im Abzug und sitzt stramm (Presssitz) in der Halterung. Die Haube liegt direkt vor dem Kopf, dadurch kann er nicht herausrutschen.'],print:'PETG, liegend auf der flachen Seite'},
@@ -436,9 +438,9 @@ function geo(g){const q=b64(g.p,Int16Array),n=b64(g.n,Int8Array),i=b64(g.i,Uint3
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setIndex(new THREE.BufferAttribute(i,1));return G}
 function colorOf(id){return (COLMAP&&COLMAP[id]!=null)?COLMAP[id]:(byId[id]?byId[id].col:0x888888)}
 function paint(it){const base=byId[it.part]?byId[it.part].col:0x888888;const c=colorOf(it.part);const mt=it.m.material;
- const steel=base===STEEL&&c===STEEL,glassy=base===BOT&&c===BOT;mt.color.setHex(c).convertSRGBToLinear();
+ const steel=(base===STEEL&&c===STEEL)||(base===BRASS&&c===BRASS),glassy=base===BOT&&c===BOT;mt.color.setHex(c).convertSRGBToLinear();
  mt.roughness=steel?0.3:glassy?0.32:0.42;mt.metalness=steel?0.85:(c===0xcfd4db?0.6:0.05)}
-function mat(c,id){const steel=c===STEEL,bot=c===BOT;
+function mat(c,id){const steel=c===STEEL||c===BRASS,bot=c===BOT;
  return new THREE.MeshStandardMaterial({clippingPlanes:tool==='schnitt'?[cutPlane]:null,color:new THREE.Color(c).convertSRGBToLinear(),roughness:steel?0.3:bot?0.32:0.42,metalness:steel?0.85:0.05,side:THREE.DoubleSide})}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function add(part,G,parent,o){const m=new THREE.Mesh(G,mat(byId[part].col));m.userData.part=part;
@@ -466,6 +468,8 @@ function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.ma
   const st=!!G.stift8;
   add(st?'pachse':'sachse',st?G.stift8:G.screw8,null,{base:V(K.PIV_X,s*K.CH1,K.PIV_Z),eI:V(56,s*36,-20),eG:V(52,0,-18),rz:s<0?Math.PI:0});
   add(st?'pvorn':'svorn',st?G.stift5:G.screw5,abz.g,{base:V(0,s*K.CH1,K.LINK_Z-K.PIV_Z),eI:V(0,s*32,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
+  if(G.ins_u)add('eunten',G.ins_u,null,{base:V(K.PIV_X,s*K.HWF,K.PIV_Z),eI:V(56,s*29,-20),eG:V(0,0,0),rz:s<0?Math.PI:0});
+  if(G.ins_o)add('eoben',G.ins_o,abz.g,{base:V(0,s*K.CH1,K.LINK_Z-K.PIV_Z),eI:V(0,s*26,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
   if(G.lasche)add(st?'phint':'shint',st?G.stift8:G.screw8,sch.g,{base:V(K.X_PIN,s*(K.LK1),K.LINK_Z),eI:V(0,s*34,0),eG:V(0,0,0),rz:s<0?Math.PI:0});
  }
  const h0=V(...K.hinge[0]),h1=V(...K.hinge[1]),hd=h1.clone().sub(h0).normalize();
@@ -526,11 +530,11 @@ function pretty(f){return f.replace(/\.[^.]+$/,'').split(/[-_ ]+/).map(w=>/^mk\d
 function listFromManifest(){return fetch('modelle/liste.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()})}
 function natural(a,b){return a.name.localeCompare(b.name,'de',{numeric:true})}
 // Varianten: ein Eintrag pro Version (MK1, MK2 ...), Unterschiede als Umschalter darunter
-const VDEF={Befestigung:'Armschale',Haube:'ohne'};const VORD=['Befestigung','Schrauben','Haube'];
+const VDEF={Befestigung:'Armschale',Bänder:'2',Haube:'ohne'};const VORD=['Befestigung','Bänder','Schrauben','Haube'];
 function variantOf(m){const slug=m.file.split('/').pop().replace(/\.[^.]+$/,'').toLowerCase();const mk=slug.match(/mk\d+/);
  const grp=mk?'Webshooter '+mk[0].toUpperCase():m.name;const o={};
  if(/mit-schrauben/.test(slug))o.Schrauben='mit';else if(/ohne-schrauben/.test(slug))o.Schrauben='ohne';
- o.Befestigung=/gummiband/.test(slug)?'Gummiband':'Armschale';o.Haube=/-haube(\b|$|-)/.test(slug)?'mit':'ohne';
+ o.Befestigung=/gummiband/.test(slug)?'Gummiband':'Armschale';if(/gummiband-1band/.test(slug))o['Bänder']='1';else if(/gummiband-2baender/.test(slug))o['Bänder']='2';o.Haube=/-haube(\b|$|-)/.test(slug)?'mit':'ohne';
  m.grp=grp;m.opt=o;return m}
 let VGROUPS={},CUR=null;
 function fillPicker(list){MODELS=list.sort(natural);VGROUPS={};
@@ -538,15 +542,15 @@ function fillPicker(list){MODELS=list.sort(natural);VGROUPS={};
  pickEl.innerHTML='';for(const g of Object.keys(VGROUPS).sort((a,b)=>a.localeCompare(b,'de',{numeric:true}))){const o=document.createElement('option');o.value=g;o.textContent=g;pickEl.append(o)}
  pickEl.hidden=!MODELS.length}
 function dimsOf(g){const ms=VGROUPS[g]||[];return VORD.filter(d=>new Set(ms.map(m=>m.opt[d])).size>1)}
-function bestIn(g,want){const ms=VGROUPS[g]||[];let best=null,bs=-1;
- for(const m of ms){let sc=0;for(const d of VORD){const w=want&&want[d]!==undefined?want[d]:VDEF[d];if(m.opt[d]===w)sc+=(want&&want[d]!==undefined)?2:1}
+function bestIn(g,want,must){const ms=VGROUPS[g]||[];let best=null,bs=-1;
+ for(const m of ms){if(must&&m.opt[must]!==want[must])continue;let sc=0;for(const d of VORD){const w=want&&want[d]!==undefined?want[d]:VDEF[d];if(m.opt[d]===w)sc+=(want&&want[d]!==undefined)?2:1}
   if(/\.json$/i.test(m.file))sc+=0.5;if(sc>bs){bs=sc;best=m}}return best}
 function renderVar(){const bar=document.getElementById('varBar');bar.innerHTML='';if(!CUR)return;
- for(const d of dimsOf(CUR.grp)){const vals=[...new Set(VGROUPS[CUR.grp].map(m=>m.opt[d]))].sort((a,b)=>(a===VDEF[d]?-1:b===VDEF[d]?1:a.localeCompare(b)));
+ for(const d of dimsOf(CUR.grp)){if(CUR.opt[d]===undefined)continue;const vals=[...new Set(VGROUPS[CUR.grp].map(m=>m.opt[d]).filter(v=>v!==undefined))].sort((a,b)=>(a===VDEF[d]?-1:b===VDEF[d]?1:a.localeCompare(b)));
   const row=document.createElement('div');row.className='vrow';const lab=document.createElement('span');lab.textContent=d;
   const sg=document.createElement('div');sg.className='seg';sg.style.setProperty('--n',vals.length);sg.setAttribute('role','group');sg.setAttribute('aria-label',d);
-  for(const v of vals){const b=document.createElement('button');b.textContent=v.charAt(0).toUpperCase()+v.slice(1);b.setAttribute('aria-pressed',CUR.opt[d]===v);
-   b.onclick=()=>{if(CUR.opt[d]===v)return;const want=Object.assign({},CUR.opt,{[d]:v});const m=VGROUPS[CUR.grp].find(x=>VORD.every(k=>x.opt[k]===want[k]))||bestIn(CUR.grp,{[d]:v});if(m)openMember(m)};sg.append(b)}
+  for(const v of vals){const b=document.createElement('button');b.textContent=d==='Bänder'?(v==='1'?'1 Band':v+' Bänder'):v.charAt(0).toUpperCase()+v.slice(1);b.setAttribute('aria-pressed',CUR.opt[d]===v);
+   b.onclick=()=>{if(CUR.opt[d]===v)return;const want=Object.assign({},CUR.opt,{[d]:v});const m=VGROUPS[CUR.grp].find(x=>VORD.every(k=>x.opt[k]===want[k]))||bestIn(CUR.grp,want,d);if(m)openMember(m)};sg.append(b)}
   row.append(lab,sg);bar.append(row)}}
 function openMember(m){CUR=m;pickEl.value=m.grp;renderVar();openModel(m);try{history.replaceState(null,'','#'+m.file.split('/').pop().replace(/\.[^.]+$/,''))}catch(e){}}
 let DLM=null;
@@ -996,7 +1000,7 @@ function renderTool(){const P=document.getElementById('toolPanel');P.hidden=!too
    row('Blau zeigen (andere Version):',ids=>!ids.some(id=>CMPHIDE.has(id)),(ids,on)=>ids.forEach(id=>on?CMPHIDE.delete(id):CMPHIDE.add(id)));
    row('Aktuelle Version zeigen:',ids=>!ids.some(id=>hidden.has(id)),(ids,on)=>{ids.forEach(id=>on?hidden.delete(id):hidden.add(id));buildList()});
    P.append(box)}}}
-const CMPG=[['Oberschale',['halter']],['Unterschale',['unter','pin']],['Haube',['haube']],['Schieber',['schieber','lasche','phint','shint']],['Abzug',['abzug','pachse','pvorn','sachse','svorn']],['Flasche',['flasche','kopf']]];
+const CMPG=[['Oberschale',['halter','eunten']],['Unterschale',['unter','pin']],['Haube',['haube']],['Schieber',['schieber','lasche','phint','shint']],['Abzug',['abzug','pachse','pvorn','sachse','svorn','eoben']],['Flasche',['flasche','kopf']]];
 const CMPHIDE=new Set();
 function placeCut(){const s3=sphereOf(items.filter(i=>i.m.visible));if(!s3)return;
  const nC=cutAxis==='laengs'?V(0,1,0):cutAxis==='quer'?V(-1,0,0):V(0,0,-1);let n=V(nC.x,nC.z,-nC.y);if(cutFlip)n.negate();

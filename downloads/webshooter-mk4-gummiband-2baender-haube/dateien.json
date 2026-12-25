@@ -1,0 +1,79 @@
+{
+ "titel": "Webshooter MK4 Gummiband 2 Bänder mit Haube",
+ "teile": [
+  {
+   "name": "Oberschale / Halterung",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "01_Oberschale_Halterung.stl",
+    "step": "01_Oberschale_Halterung.step",
+    "3mf": "01_Oberschale_Halterung.3mf",
+    "obj": "01_Oberschale_Halterung.obj"
+   },
+   "key": "01_Oberschale_Halterung",
+   "groesse": {
+    "stl": 574084,
+    "step": 824864,
+    "3mf": 160738,
+    "obj": 408837
+   }
+  },
+  {
+   "name": "Schieber mit Armen",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "02_Schieber_mit_Armen.stl",
+    "step": "02_Schieber_mit_Armen.step",
+    "3mf": "02_Schieber_mit_Armen.3mf",
+    "obj": "02_Schieber_mit_Armen.obj"
+   },
+   "key": "02_Schieber_mit_Armen",
+   "groesse": {
+    "stl": 133884,
+    "step": 186111,
+    "3mf": 32918,
+    "obj": 89556
+   }
+  },
+  {
+   "name": "Abzug (Zunge)",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "03_Abzug.stl",
+    "step": "03_Abzug.step",
+    "3mf": "03_Abzug.3mf",
+    "obj": "03_Abzug.obj"
+   },
+   "key": "03_Abzug",
+   "groesse": {
+    "stl": 3066084,
+    "step": 1607827,
+    "3mf": 1010451,
+    "obj": 2341116
+   }
+  },
+  {
+   "name": "Haube",
+   "anzahl": 1,
+   "dateien": {
+    "stl": "05_Haube.stl",
+    "step": "05_Haube.step",
+    "3mf": "05_Haube.3mf",
+    "obj": "05_Haube.obj"
+   },
+   "key": "05_Haube",
+   "groesse": {
+    "stl": 949134,
+    "step": 1223680,
+    "3mf": 289988,
+    "obj": 684285
+   }
+  }
+ ],
+ "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 8, 2x Messing-Gewindeeinsatz M3 x 5,7, 2x M3 x 4, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm halten zwei Ringe aus Stoffgummiband 30 mm, durch die Kanäle unter der Halterung. Haube 15 %, Stützen nur unter dem Deckel.",
+ "zusammenbau": "00_Zusammenbau.step",
+ "zusammenbau_groesse": 6304667,
+ "anleitung": "Druckanleitung_Bambu_H2D.txt",
+ "zip": "webshooter-mk4-gummiband-2baender-haube_alle_Dateien.zip",
+ "zip_groesse": 6569699
+}
