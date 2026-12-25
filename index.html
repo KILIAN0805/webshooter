@@ -169,6 +169,7 @@ button:focus-visible,input:focus-visible,li:focus-visible{outline:2px solid var(
 .nbform input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px Archivo,sans-serif;padding:0 10px}
 .nbb{display:inline-block;margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:#f1d95c;color:#2b2618;font:700 11px/18px Archivo,sans-serif;text-align:center;padding:0 5px;vertical-align:1px}
 .nbme{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.buy{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.buy li{display:grid;grid-template-columns:2.6em 1fr;column-gap:8px;line-height:1.35}.buy li b{font-variant-numeric:tabular-nums}.buy li span{font-weight:600}.buy li small{grid-column:2;opacity:.7;font-size:.85em}.buy li:not(:has(b)) span{grid-column:1/-1;font-weight:400}
 .stepcard{display:flex;flex-direction:column;gap:12px;padding-top:6px}
 .stepcard .prog{display:flex;gap:4px}.stepcard .prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}.stepcard .prog i.on{background:var(--acc)}
 .stepcard h3{margin:0;font-size:22px;line-height:1.15}.stepcard .k{font-size:13px;color:var(--mut);font-weight:600}
@@ -364,6 +365,7 @@ ul{border-radius:14px}
     </div>
 
     <div class="tab" data-tab="aufbau" hidden>
+      <details class="sec" data-k="kaufen" open><summary>Das brauchst du</summary><div class="body" id="buyBox"></div></details>
       <details class="sec" data-k="anleitung" open><summary>Anleitung</summary><div class="body"><div class="stepcard" id="stepCard"></div></div></details>
       <details class="sec" data-k="ideen"><summary>Ideen für später</summary><div class="body"><p class="note">Noch nicht eingebaut. Kommt erst nach dem Test von MK3.</p>
         <div class="ideas" id="ideas"></div>
@@ -449,10 +451,10 @@ function add(part,G,parent,o){const m=new THREE.Mesh(G,mat(byId[part].col));m.us
  const it=Object.assign({part,g,m,base:V(0,0,0),eI:V(0,0,0),eG:V(0,0,0),rz:0},o);paint(it);
  if(it.rz)g.rotation.z=it.rz; items.push(it);return it}
 let abz, sch;
-function clearAll(){for(const it of items)it.g.parent.remove(it.g);items.length=0;hidden.clear();detail=null;sel=null;
+function clearAll(){KAUF=[];for(const it of items)it.g.parent.remove(it.g);items.length=0;hidden.clear();detail=null;sel=null;
  document.getElementById('back').hidden=true;imp.rotation.set(0,0,0);for(let i=0;i<NP;i++)sp.l[i]=0}
-let PKGSTEPS=null,PKGOFF=[];
-function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.map(p=>T[p.id]?Object.assign({},p,T[p.id]):p);PKGSTEPS=D.steps||null;PKGOFF=D.abwahl||[];setAR(D.ar||null);
+let PKGSTEPS=null,PKGOFF=[],KAUF=[];
+function loadPackage(D,label){clearAll();const T=D.teile||{};const BASEV=BASE.map(p=>T[p.id]?Object.assign({},p,T[p.id]):p);PKGSTEPS=D.steps||null;KAUF=Array.isArray(D.kaufen)?D.kaufen:[];PKGOFF=D.abwahl||[];setAR(D.ar||null);
  PARTS=BASEV.slice();byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
  K=D.k;DRUCK=D.druck||null;loadColors();const G={};for(const k in D.geo)G[k]=geo(D.geo[k]);buildBed(D.bett||null,G);
  add('halter',G.halter,null,{});
@@ -483,7 +485,7 @@ function afterLoad(label,first,custom){
  document.getElementById('srcNote').textContent='Angezeigt: '+label+'.';
  document.getElementById('pressCtl').hidden=!K;document.getElementById('flip').hidden=!custom;
 
- prEl.value=0;exEl.value=0;step=null;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null;cmpFile=null}if(tool==='vergleich')setTool('vergleich');buildList();select(null);recolor();applyTools();listenNotes();refreshNotes();update();setView('iso',false);renderCalc();renderSteps();startShared();renderTests();applyPending()}
+ prEl.value=0;exEl.value=0;step=null;if(cmpGroup){root.remove(cmpGroup);cmpGroup=null;cmpFile=null}if(tool==='vergleich')setTool('vergleich');buildList();select(null);recolor();applyTools();listenNotes();refreshNotes();update();setView('iso',false);renderCalc();renderSteps();renderBuy();startShared();renderTests();applyPending()}
 const PAL=[0xf0702a,0x8d939c,0x3d6fd8,0x2e9e6b,0xd8b23d,0xb0506d,0x5ab4c4,0xcfd4db];
 function loadMeshes(list,label){clearAll();K=null;DRUCK=null;
  PARTS=list.map((m,i)=>({id:'f'+i,grp:'E',name:m.name,count:'1×',col:PAL[i%PAL.length],ord:(i%5)*0.6,txt:['Importiert aus '+m.file+'.'],print:'–'}));
@@ -880,7 +882,7 @@ tab=LS.get('ws-tab','ansehen');
 function setTab(t){tab=t;requestAnimationFrame(()=>fitIdeas());document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
  document.querySelectorAll('.tab').forEach(d=>d.hidden=d.dataset.tab!==t);
  if(t!=='aufbau'&&step!==null){step=null;update();aim(curDir())}
- userZoom=false;if(t==='drucken')renderCalc();update();if(bedMode())aim(V(0.25,1.25,1.0));else if(t!=='drucken'&&BED)aim(curDir());if(t==='aufbau'){renderSteps();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
+ userZoom=false;if(t==='drucken')renderCalc();update();if(bedMode())aim(V(0.25,1.25,1.0));else if(t!=='drucken'&&BED)aim(curDir());if(t==='aufbau'){renderSteps();renderBuy();renderTests()}LS.set('ws-tab',t);document.querySelector('aside').scrollTop=0}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 // ---- Farben
@@ -1143,6 +1145,15 @@ function curSteps(){if(PKGSTEPS)return PKGSTEPS.filter(s=>s.press||!s.parts.leng
  {t:'Testen',parts:[],press:true,x:'Zuerst nur mit Wasser testen. Abzug langsam drücken: Die Flasche fährt 7 mm nach vorne und sprüht. Nie auf Gesicht oder Augen richten.'}]
  .filter(s=>s.press||s.parts.some(id=>items.some(i=>i.part===id)))}
 function goStep(i){if(detail)closeDetail();colFilter=null;step=i;stepT=0;stepPress=0;userZoom=false;update();renderSteps()}
+function renderBuy(){const B=document.getElementById('buyBox');if(!B)return;
+ const bought=PARTS.filter(p=>p.grp==='K'&&(p.print==='Kaufteil'||p.id==='pin'));
+ const printed=PARTS.filter(p=>p.grp==='K'&&!bought.includes(p));
+ if(!bought.length&&!printed.length&&!KAUF.length){B.innerHTML='<p class="note">Für dieses Modell sind keine Schrauben oder Kaufteile hinterlegt.</p>';return}
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ const row=p=>`<li><b>${esc(p.count||'')}</b> <span>${esc(p.name)}</span></li>`;
+ B.innerHTML=(bought.length?`<ul class="buy">${bought.map(row).join('')}</ul>`:'<p class="note">Keine Schrauben nötig.</p>')
+  +(printed.length?`<p class="note">Wird mitgedruckt statt gekauft:</p><ul class="buy">${printed.map(row).join('')}</ul>`:'')
+  +(KAUF.length?`<p class="note">Außerdem:</p><ul class="buy">${KAUF.map(t=>`<li><span>${esc(t)}</span></li>`).join('')}</ul>`:'')}
 function renderSteps(){const C=document.getElementById('stepCard');if(!C)return;
  if(!K){C.innerHTML='<p class="note">Eine Anleitung gibt es nur für die Webshooter-Modelle.</p>';return}
  const S=curSteps();

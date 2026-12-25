@@ -123,7 +123,7 @@ TEILE = {
             "txt": ["Linsenkopfschraube M3 × 10 (ISO 7380), Innensechskant 2 mm. Geht durch das untere Loch der Wange (3,3 mm, läuft frei) in den Messing-Einsatz der Halterung und greift dort 5,4 mm.",
                     "Nicht ganz festziehen, sonst klemmt der Abzug: eindrehen bis Anschlag, dann eine Viertel- bis halbe Umdrehung zurück, bis der Abzug leicht dreht. Damit sie sich nicht losdreht, vorher einen Tropfen mittelfeste Schraubensicherung (z. B. Loctite 243) aufs Gewinde. Eine M3-Unterlegscheibe zwischen Kopf und Wange hilft."],
             "print": "Kaufteil"},
- "svorn": {"name": "Schraube oben M3×14 + Stoppmutter", "count": "2×",
+ "svorn": {"name": "Schraube oben M3×14", "count": "2×",
            "txt": ["Linsenkopfschraube M3 × 14 von außen durch das obere Wangenloch (3,3 mm) und das Langloch im Schieberarm. Innen am Arm kommt eine Stoppmutter M3 (DIN 985) drauf. Nicht festziehen: Der Arm muss im Langloch gleiten und der Abzug drehen können. Die Stoppmutter hält von selbst, auch wenn sie locker sitzt."],
            "print": "Kaufteil"},
  "eunten": {"name": "Gewindeeinsatz unten M3 × 5,7", "count": "2×",
@@ -237,6 +237,11 @@ if HAUBE:
 """ + ANLEITUNG[_r:]
 
 
+KAUFEN = ["2× Unterlegscheibe M3 (unter die Köpfe der Achsschrauben)", "Schraubensicherung mittelfest, z. B. Loctite 243",
+          "Werkzeug: Inbus 2 mm, Lötkolben (für die Messing-Einsätze), Spitzzange oder Gabelschlüssel 5,5 mm"]
+if GUMMI:
+    KAUFEN.append("Stoffgummiband 30 mm breit, " + ("1 Stück" if NB == 1 else "2 Stücke") + ", je etwa Unterarmumfang minus 3 cm plus 2 cm zum Nähen, dazu Nadel und Faden")
+
 
 def pack(path):
     a, b = w.hinge_axis(); d = b - a
@@ -249,7 +254,7 @@ def pack(path):
         meshes["unter"] = P["6_Unterschale"]; meshes["pin"] = pin
     if HAUBE:
         meshes["haube"] = P["5_Haube"]
-    out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "schrauben", "teile": TEILE, "steps": STEPS, "ar": f"ar/{SLUG}.usdz"}
+    out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "schrauben", "teile": TEILE, "steps": STEPS, "kaufen": KAUFEN, "ar": f"ar/{SLUG}.usdz"}
     out["k"] = dict(PAD_X=w.PAD_X, PIV_X=w.PIV_X, PIV_Z=w.PIV_Z, LINK_Z=w.LINK_Z, ARM_S=w.ARM_S, X_PIN=w.X_BOT - w.PUSH_T / 2,
                     LK0=w.LK0, LK1=w.LK1, CH1=w.CH1, HWF=w.HWF, STROKE=w.STROKE, LEER=w.LEER, HW=w.HW, AZ=w.AZ,
                     hinge=[a.toTuple(), b.toTuple()], pin_len=round(d.Length + 6))
