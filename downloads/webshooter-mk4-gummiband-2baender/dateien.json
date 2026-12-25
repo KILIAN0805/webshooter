@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 277084,
-    "step": 333016,
-    "3mf": 79644,
-    "obj": 194484
+    "stl": 277184,
+    "step": 333141,
+    "3mf": 79557,
+    "obj": 194493
    }
   },
   {
@@ -30,9 +30,9 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 133884,
-    "step": 186119,
-    "3mf": 32948,
-    "obj": 89556
+    "step": 186111,
+    "3mf": 32944,
+    "obj": 89554
    }
   },
   {
@@ -55,8 +55,8 @@
  ],
  "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 14, 2x Stoppmutter M3, 2x Messing-Gewindeeinsatz M3 x 5,7, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm halten zwei Ringe aus Stoffgummiband 30 mm, durch die Tunnel unter der Halterung, zusammengenäht.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 5139271,
+ "zusammenbau_groesse": 5139336,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4-gummiband-2baender_alle_Dateien.zip",
- "zip_groesse": 4940479
+ "zip_groesse": 4940687
 }

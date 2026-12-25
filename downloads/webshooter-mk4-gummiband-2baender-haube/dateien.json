@@ -12,10 +12,10 @@
    },
    "key": "01_Oberschale_Halterung",
    "groesse": {
-    "stl": 447084,
-    "step": 686341,
-    "3mf": 123978,
-    "obj": 315632
+    "stl": 447184,
+    "step": 686525,
+    "3mf": 124042,
+    "obj": 315641
    }
   },
   {
@@ -30,9 +30,9 @@
    "key": "02_Schieber_mit_Armen",
    "groesse": {
     "stl": 133884,
-    "step": 186119,
-    "3mf": 32950,
-    "obj": 89556
+    "step": 186111,
+    "3mf": 32947,
+    "obj": 89554
    }
   },
   {
@@ -48,7 +48,7 @@
    "groesse": {
     "stl": 3066084,
     "step": 1607834,
-    "3mf": 1009473,
+    "3mf": 1009471,
     "obj": 2341116
    }
   },
@@ -63,17 +63,17 @@
    },
    "key": "05_Haube",
    "groesse": {
-    "stl": 953834,
-    "step": 1489414,
-    "3mf": 292956,
-    "obj": 687616
+    "stl": 949634,
+    "step": 1223820,
+    "3mf": 289691,
+    "obj": 684658
    }
   }
  ],
  "hinweis": "Dazu kaufen: 2x Linsenkopfschraube M3 x 10, 2x M3 x 14, 2x Stoppmutter M3, 2x Messing-Gewindeeinsatz M3 x 5,7, 2 Unterlegscheiben M3, Schraubensicherung mittelfest. Material PETG (PLA geht auch). Infill: Abzug 60 % Gyroid mit 5 Wänden, Schieber 50 % mit 4 Wänden, Oberschale 25 % mit 3 Wänden, Am Arm halten zwei Ringe aus Stoffgummiband 30 mm, durch die Tunnel unter der Halterung, zusammengenäht. Haube 15 %, Stützen nur unter dem Deckel.",
  "zusammenbau": "00_Zusammenbau.step",
- "zusammenbau_groesse": 6957612,
+ "zusammenbau_groesse": 6692128,
  "anleitung": "Druckanleitung_Bambu_H2D.txt",
  "zip": "webshooter-mk4-gummiband-2baender-haube_alle_Dateien.zip",
- "zip_groesse": 6731238
+ "zip_groesse": 6558932
 }

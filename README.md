@@ -5,7 +5,7 @@ Live: https://kilian0805.github.io/webshooter/
 ## MK4 (Stand 25.12.2026, abends)
 - Unten: Messing-Gewindeeinsatz M3x5,7 in der Halterung (Loch 4,0 mm), Schraube M3x10 läuft frei durch den Abzug, mit Schraubensicherung leicht lose gesichert
 - Oben: Schraube M3x14 von außen durch Wange und Langloch, Stoppmutter innen am Schieberarm (nicht festziehen)
-- Schieber: Druckscheibe 11 mm, hinten greifen die Bettwände weit drüber; bei vollem Hub stecken noch ca. 6 mm darunter. Halterung dafür 5 mm länger
+- Schieber: Druckscheibe 9 mm, hinten greifen die Bettwände weit drüber; bei vollem Hub stecken noch 4,4 mm darunter. Rückwand 2,5 mm, Halterung insgesamt 1 mm länger als am Mittag
 - Kopf vorne neu: ein Block, weich aus dem Flaschenbett herausgeformt, keine Keile, Stufen und Kanalreste mehr; Bettkante läuft bei x = -40 schräg aus statt mit Sprung
 - Rückseite der Halterung plan
 - Varianten (Umschalter): Armschale oder Gummiband (Stoffgummi 30 mm, 1 oder 2 geschlossene Tunnel, Band durchfädeln und zum Ring nähen), Haube mit oder ohne

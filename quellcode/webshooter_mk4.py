@@ -24,7 +24,7 @@ PUSH_MAX = STROKE + 0.3     # Mechanik schafft etwas mehr als den Hub
 # ---------------- Arm (16 / 21 cm) ----------------
 WRIST_C, FORE_C, FORE_D = 168.0, 218.0, 120.0
 R_ARM = 50.0
-S_X0, S_X1 = -99.0, -40.0      # Armroehre buendig mit dem Gehaeuse hinten (stehend druckbar)
+S_X0, S_X1 = -95.0, -40.0      # Armroehre buendig mit dem Gehaeuse hinten (stehend druckbar)
 S_CL, S_T = 1.5, 2.8
 NARROW = 2.5               # Schale je Seite 2,5 mm schmaler (MK4)
 U_X1 = -40.0               # Unterschale endet 4 cm vor dem Handgelenk (Oberschale: 1,4 cm)
@@ -50,10 +50,10 @@ INS_U_L = 5.7                            # Einsatz unten (Halterung)
 LOCK_AF, LOCK_T = 5.5, 4.0               # Stoppmutter M3 DIN 985 oben, sitzt innen am Schieberarm
 X_CAP = X_FL_BACK - GAP
 X_BOT = X_CAP - L_CAP - L_BODY
-PUSH_T = 11.0             # lang, damit sie auch bei vollem Hub tief unter den Ueberhaengen bleibt
-LEER = 1.0                 # kaum Luft hinter dem Schieber (Flasche wird von oben eingeklickt)
+PUSH_T = 9.0              # bei vollem Hub noch 4,4 mm unter den Ueberhaengen
+LEER = 0.5                 # kaum Luft hinter dem Schieber (Flasche wird von oben eingeklickt)
 X_REAR = X_BOT - PUSH_T - LEER
-X_END = X_REAR - 4.0          # Rueckwand 4 mm
+X_END = X_REAR - 2.5          # Rueckwand 2,5 mm
 assert abs(S_X0 - X_END) < 0.01, (S_X0, X_END)
 LINK_Z = RAIL_TOP + 9.0           # 5 mm tiefer als vorher, Arme nur noch 6 mm hoch
 LIP_OP = 7.5                  # halbe Oeffnung der Ueberhaenge hinten (Scheibe hat 12,6)
