@@ -163,7 +163,7 @@ STEPS += [
        "Der Boden liegt jetzt direkt an der Druckscheibe, der Schieber kann nicht mehr nach vorne raus. Zum Wechseln: Flasche hinten mit dem Daumen aus dem Bett hebeln und nach oben herausziehen."}]
 if HAUBE:
     STEPS.append({"t": "Haube aufsetzen", "parts": ["haube"], "x": "Die Haube gerade von oben aufsetzen, sodass sie über die Pfosten links und rechts greift, und gleichmäßig andrücken, bis sie einrastet. Zum Flaschenwechsel die Haube an den Seiten leicht auseinanderziehen und nach oben abnehmen."})
-STEPS.append({"t": "Am Arm befestigen", "parts": [], "x": BAND_STEP if GUMMI else "Webshooter auf den linken Unterarm legen, Abzug zur Hand. Die Unterschale unter dem Arm herumklappen und auf der Daumenseite andrücken, bis die Lippe einrastet. Aufmachen: an der Griffmulde mit dem Fingernagel aufhebeln."})
+STEPS.append({"t": "Am Arm befestigen", "parts": ["band"] if GUMMI else [], "x": BAND_STEP if GUMMI else "Webshooter auf den linken Unterarm legen, Abzug zur Hand. Die Unterschale unter dem Arm herumklappen und auf der Daumenseite andrücken, bis die Lippe einrastet. Aufmachen: an der Griffmulde mit dem Fingernagel aufhebeln."})
 STEPS.append({"t": "Testen", "parts": [], "press": True, "x": "Zuerst mit Wasser in der Flasche testen. Die Zunge langsam mit Mittel- und Ringfinger Richtung Handfläche drücken: Die Flasche fährt 4 mm nach vorne und sprüht. Beim Loslassen drückt die Feder der Pumpe Flasche, Schieber und Abzug wieder zurück. Nie auf Gesicht oder Augen richten."})
 
 
@@ -257,7 +257,19 @@ if HAUBE:
 KAUFEN = ["2× Unterlegscheibe M3 (unter die Köpfe der Achsschrauben)", "Schraubensicherung mittelfest, z. B. Loctite 243",
           "Werkzeug: Inbus 2 mm, Lötkolben (für die Messing-Einsätze), Spitzzange oder Gabelschlüssel 5,5 mm"]
 if GUMMI:
-    KAUFEN.append("Stoffgummiband 30 mm breit, " + ("1 Stück" if NB == 1 else "2 Stücke") + ", je etwa Unterarmumfang minus 3 cm plus 2 cm zum Nähen, dazu Nadel und Faden")
+    KAUFEN.append("Nadel und Faden zum Zusammennähen des Bands")
+    TEILE["band"] = {"name": "Stoffgummiband 30 mm", "count": f"{NB}×",
+                     "txt": ["Je Stück etwa Unterarmumfang an der Stelle minus 3 cm, plus 2 cm Überlappung zum Nähen. Wird offen durch den Tunnel gefädelt, zum Ring genäht und die Naht in den Tunnel gedreht."],
+                     "print": "Kaufteil"}
+
+
+def band_ring():
+    rs = w.R_ARM - w.BAND_PAD + 0.25                       # liegt im Tunnel auf dem Boden
+    b = None
+    for xc in w.BAND_X:
+        r = w.xcyl(rs + 1.2, xc - 15, xc + 15, 0, -w.R_ARM).cut(w.xcyl(rs, xc - 16, xc + 16, 0, -w.R_ARM))
+        b = r if b is None else b.union(r)
+    return b
 
 
 def pack(path):
@@ -271,6 +283,8 @@ def pack(path):
         meshes["unter"] = P["6_Unterschale"]; meshes["pin"] = pin
     if HAUBE:
         meshes["haube"] = P["5_Haube"]
+    if GUMMI:
+        meshes["band"] = band_ring()
     out = {"geo": {k: enc(v) for k, v in meshes.items()}, "variant": "schrauben", "teile": TEILE, "steps": STEPS, "kaufen": KAUFEN, "ar": f"ar/{SLUG}.usdz"}
     out["k"] = dict(PAD_X=w.PAD_X, PIV_X=w.PIV_X, PIV_Z=w.PIV_Z, LINK_Z=w.LINK_Z, ARM_S=w.ARM_S, X_PIN=w.X_BOT - w.PUSH_T / 2,
                     LK0=w.LK0, LK1=w.LK1, CH1=w.CH1, HWF=w.HWF, STROKE=w.STROKE, LEER=w.LEER, HW=w.HW, AZ=w.AZ,
