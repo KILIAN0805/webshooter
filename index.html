@@ -389,7 +389,7 @@ ul{border-radius:14px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
-const ORA=0xf0702a, GRA=0x2b2e34, MECH=0x8d939c, STEEL=0xcfd4db, BOT=0xdfe8f1, PINC=0xe6c65a;
+const ORA=0xf0702a, GRA=0x2b2e34, MECH=0x8d939c, STEEL=0xcfd4db, BOT=0xa9b8c8, PINC=0xe6c65a;
 const BASE=[
  {id:'haube',grp:'G',name:'Haube',count:'1×',col:ORA,ord:0,txt:['Wird nach oben abgezogen und rastet an vier Nasen ein, die von außen nicht zu sehen sind.','Zwei Stege innen drücken Sprühkopf und Flasche nach unten.'],print:'PETG, auf der Seite liegend, mit Stützen'},
  {id:'halter',grp:'G',name:'Oberschale / Halterung',count:'1×',col:GRA,ord:9,txt:['Obere Hälfte der Armschale. Trägt Flaschenbett, Sprühkopf-Tasche, Achse des Abzugs und die Laschen-Kanäle.'],print:'PETG, aufrecht (Handgelenk-Ende unten), Stützen im Flaschenbett'},
@@ -412,7 +412,7 @@ const BASE=[
 let PARTS=BASE.slice();let byId=Object.fromEntries(PARTS.map(p=>[p.id,p]));
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.localClippingEnabled=true;
 const cutPlane=new THREE.Plane(new THREE.Vector3(0,0,1),0);let tab='ansehen';let idle=0,tool=null,step=null,stepT=1,stepPress=0,DRUCK=null,slugCur='';
 stage.prepend(renderer.domElement);
@@ -437,9 +437,9 @@ function geo(g){const q=b64(g.p,Int16Array),n=b64(g.n,Int8Array),i=b64(g.i,Uint3
 function colorOf(id){return (COLMAP&&COLMAP[id]!=null)?COLMAP[id]:(byId[id]?byId[id].col:0x888888)}
 function paint(it){const base=byId[it.part]?byId[it.part].col:0x888888;const c=colorOf(it.part);const mt=it.m.material;
  const steel=base===STEEL&&c===STEEL,glassy=base===BOT&&c===BOT;mt.color.setHex(c).convertSRGBToLinear();
- mt.roughness=steel?0.3:glassy?0.2:0.42;mt.metalness=steel?0.85:(c===0xcfd4db?0.6:0.05)}
+ mt.roughness=steel?0.3:glassy?0.32:0.42;mt.metalness=steel?0.85:(c===0xcfd4db?0.6:0.05)}
 function mat(c,id){const steel=c===STEEL,bot=c===BOT;
- return new THREE.MeshStandardMaterial({clippingPlanes:tool==='schnitt'?[cutPlane]:null,color:new THREE.Color(c).convertSRGBToLinear(),roughness:steel?0.3:bot?0.2:0.42,metalness:steel?0.85:0.05,transparent:true,opacity:bot?0.8:1,side:THREE.DoubleSide})}
+ return new THREE.MeshStandardMaterial({clippingPlanes:tool==='schnitt'?[cutPlane]:null,color:new THREE.Color(c).convertSRGBToLinear(),roughness:steel?0.3:bot?0.32:0.42,metalness:steel?0.85:0.05,side:THREE.DoubleSide})}
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function add(part,G,parent,o){const m=new THREE.Mesh(G,mat(byId[part].col));m.userData.part=part;
  const g=new THREE.Group();g.add(m);(parent||root).add(g);
@@ -659,8 +659,8 @@ function update(){idle=0;syncBed();if(!items.length)return;
    const tilt=Math.atan2(zf-K.LINK_Z,xf-xr);pos.add(V(xr,it.s>0?K.LK0:-K.LK1,K.LINK_Z));it.g.rotation.y=-tilt;}
   it.g.position.copy(pos);
   let vis=detail?it===detail:!hidden.has(it.part);if(stepNow&&!detail)vis=stepNow.includes(it.part)||stepDone.has(it.part);if(colFilter!=null&&!detail&&!stepNow)vis=vis&&colorOf(it.part)===colFilter;if(printView&&!detail)vis=vis&&calcSel.has(it.part);it.g.visible=true;it.m.visible=vis;
-  const dim=!detail&&isolate&&sel&&it.part!==sel;const bo=byId[it.part].col===BOT?0.8:1;
-  it.m.material.opacity=dim?0.08:bo;it.m.material.depthWrite=!dim&&bo===1;
+  const dim=!detail&&isolate&&sel&&it.part!==sel;
+  it.m.material.opacity=dim?0.08:1;it.m.material.transparent=dim;it.m.material.depthWrite=!dim;
   it.m.material.emissive.setHex(it.part===sel&&!isolate&&!detail?(blackModel?0x26292e:0x3a1a08):0);}
  if(cmpGroup&&cmpGroup.visible){const EX={lasche:{eI:V(0,44,24),eG:V(-36,0,46)}};
   for(const ms of cmpGroup.children){const u=ms.userData;if(!u.part)continue;const it=items.find(i=>i.part===u.part);
@@ -817,15 +817,17 @@ renderer.domElement.addEventListener('dblclick',e=>{if(detail)return;const id=pi
 document.querySelectorAll('.views button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 
 // ---------- Sprühnetz ----------
-const NP=2600,AZ=17.5,TIP=V(27,0,AZ);
+const NP=2600;
 const sp={p:new Float32Array(NP*3),v:new Float32Array(NP*3),l:new Float32Array(NP),n:0,acc:0};
 const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
  const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(0.45,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');
  g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 const pG=new THREE.BufferGeometry();pG.setAttribute('position',new THREE.BufferAttribute(sp.p,3));
-const pts=new THREE.Points(pG,new THREE.PointsMaterial({size:3.2,map:dotTex,transparent:true,depthWrite:false,color:0xf4f7ff,opacity:0.9}));
+const pC=new Float32Array(NP*4).fill(1);pG.setAttribute('color',new THREE.BufferAttribute(pC,4));
+const pts=new THREE.Points(pG,new THREE.PointsMaterial({size:3.2,map:dotTex,vertexColors:true,transparent:true,depthWrite:false,color:0xf4f7ff,opacity:0.9}));
 const lP=new Float32Array(NP*6);const lG=new THREE.BufferGeometry();lG.setAttribute('position',new THREE.BufferAttribute(lP,3));
-const lines=new THREE.LineSegments(lG,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false}));
+const lC=new Float32Array(NP*8).fill(1);lG.setAttribute('color',new THREE.BufferAttribute(lC,4));
+const lines=new THREE.LineSegments(lG,new THREE.LineBasicMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:0.7,depthWrite:false}));
 pts.frustumCulled=lines.frustumCulled=false;root.add(pts);root.add(lines);
 function sprayStep(dt){
  const p=prEl.value/100, inten=Math.max(0,Math.min(1,(p-0.08)/0.92));
@@ -833,24 +835,28 @@ function sprayStep(dt){
  const show=sprayOn&&!!K&&kopf&&kopf.m.visible&&(!detail||detail.part==='kopf');
  if(!show){pts.visible=lines.visible=false;return}
  pts.visible=lines.visible=show;
- const o=kopf?kopf.g.position.clone().add(TIP):TIP;
+ const kg=kopf.m.geometry;if(!kg.boundingBox)kg.computeBoundingBox();const kb=kg.boundingBox;
+ const o=kopf.g.position.clone().add(V(kb.max.x,0,(kb.min.z+kb.max.z)/2));
  sp.acc+=(inten*inten*1500+inten*60)*dt;
  let spawn=Math.floor(sp.acc);sp.acc-=spawn;
  for(let i=0;i<NP&&spawn>0;i++){if(sp.l[i]>0)continue;
   const th=Math.random()*Math.PI*2,ph=Math.sqrt(Math.random())*(0.08+0.4*inten),v=90+420*inten+Math.random()*160*inten;
-  sp.p[i*3]=o.x;sp.p[i*3+1]=o.y;sp.p[i*3+2]=o.z;
   sp.v[i*3]=v*Math.cos(ph);sp.v[i*3+1]=v*Math.sin(ph)*Math.cos(th);sp.v[i*3+2]=v*Math.sin(ph)*Math.sin(th);
+  // über das ganze Zeitintervall verteilt starten, sonst fliegt pro Bild ein Klumpen
+  const u=Math.random()*dt;sp.p[i*3]=o.x+sp.v[i*3]*u;sp.p[i*3+1]=o.y+sp.v[i*3+1]*u;sp.p[i*3+2]=o.z+sp.v[i*3+2]*u;
   sp.l[i]=0.5+0.9*inten+Math.random()*0.5;spawn--}
- let nl=0;
+ let nl=0;const k=Math.exp(-2.2*dt);
  for(let i=0;i<NP;i++){
   if(sp.l[i]<=0){sp.p[i*3]=1e6;continue}
-  sp.l[i]-=dt;const k=Math.exp(-2.2*dt);
+  sp.l[i]-=dt;pC[i*4+3]=Math.max(0,Math.min(1,sp.l[i]*3));
   sp.v[i*3]*=k;sp.v[i*3+1]*=k;sp.v[i*3+2]=sp.v[i*3+2]*k-160*dt;
   sp.p[i*3]+=sp.v[i*3]*dt;sp.p[i*3+1]+=sp.v[i*3+1]*dt;sp.p[i*3+2]+=sp.v[i*3+2]*dt;
   const j=(i+1)%NP;
   if(sp.l[j]>0){const dx=sp.p[j*3]-sp.p[i*3],dy=sp.p[j*3+1]-sp.p[i*3+1],dz=sp.p[j*3+2]-sp.p[i*3+2];
-   if(dx*dx+dy*dy+dz*dz<900){lP.set([sp.p[i*3],sp.p[i*3+1],sp.p[i*3+2],sp.p[j*3],sp.p[j*3+1],sp.p[j*3+2]],nl*6);nl++}}}
- lG.setDrawRange(0,nl*2);lG.attributes.position.needsUpdate=true;pG.attributes.position.needsUpdate=true;
+   const q=1-(dx*dx+dy*dy+dz*dz)/900;
+   if(q>0){for(let a=0;a<3;a++){lP[nl*6+a]=sp.p[i*3+a];lP[nl*6+3+a]=sp.p[j*3+a]}
+    lC[nl*8+3]=lC[nl*8+7]=Math.min(1,q*2)*Math.max(0,Math.min(1,sp.l[i]*3,sp.l[j]*3));nl++}}}
+ lG.setDrawRange(0,nl*2);for(const g of [lG,pG])g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;
  const st=document.getElementById('spr');if(st)st.textContent=inten>0?('Sprühmenge '+Math.round(inten*100)+' %'):'';
 }
 let play=null;
@@ -1416,17 +1422,19 @@ function applyPending(){if(!PENDING||PENDING.m!==slugCur)return;const o=PENDING;
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);
 function sprayBusy(){if(prEl.value>0&&sprayOn)return true;for(let i=0;i<NP;i++)if(sp.l[i]>0)return true;return false}
-function loop(){requestAnimationFrame(loop);
+let lastT=0;
+function loop(now=0){requestAnimationFrame(loop);
+ const dt=Math.min(0.05,Math.max(0,(now-lastT)/1000));lastT=now;
  if(document.hidden)return;
  if(tween||play||step!==null||(items.length&&sprayBusy()))idle=0;
  if(++idle>90)return;
- if(tween){tween.t=Math.min(1,tween.t+0.04);const k=ease(tween.t);cam.position.lerpVectors(tween.from,tween.to,k);ctr.target.lerpVectors(tween.tf,tween.tt,k);if(tween.t>=1)tween=null}
- if(play){play.t+=1/60;const T=play.t;let ex,pr;
+ if(tween){tween.t=Math.min(1,tween.t+2.4*dt);const k=ease(tween.t);cam.position.lerpVectors(tween.from,tween.to,k);ctr.target.lerpVectors(tween.tf,tween.tt,k);if(tween.t>=1)tween=null}
+ if(play){play.t+=dt;const T=play.t;let ex,pr;
   if(detail)closeDetail();if(!K&&T>=5){play=null}if(T<2){ex=T/2;pr=0}else if(T<3){ex=1;pr=0}else if(T<5){ex=1-(T-3)/2;pr=0}else if(T<6.5){ex=0;pr=Math.sin((T-5)/1.5*Math.PI)}else{ex=0;pr=0;play=null}
   exEl.value=Math.round(ex*100);prEl.value=Math.round(Math.max(0,pr)*100);update()}
- if(step!==null){if(stepT<1){stepT=Math.min(1,stepT+1/55);update()}else if(curSteps()[step].press){stepPress=(Math.sin(performance.now()/450)+1)/2;update()}}
+ if(step!==null){if(stepT<1){stepT=Math.min(1,stepT+1.1*dt);update()}else if(curSteps()[step].press){stepPress=(Math.sin(performance.now()/450)+1)/2;update()}}
  if(tool==='schnitt')placeCut();
- if(items.length)sprayStep(1/60);autoFit();ctr.update();renderer.render(scene,cam);
+ if(items.length)sprayStep(dt);autoFit();ctr.update();renderer.render(scene,cam);
  if(lp&&lp.lx!=null){const W=stage.clientWidth,H=stage.clientHeight,w=LPS/LPZ;
   cam.setViewOffset(W,H,lp.x-w/2,lp.y-w/2,w,w);renderer.setScissorTest(true);
   renderer.setViewport(lp.lx,H-lp.ly-LPS,LPS,LPS);renderer.setScissor(lp.lx,H-lp.ly-LPS,LPS,LPS);renderer.clear();
